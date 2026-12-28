@@ -19,7 +19,7 @@ on:
         default: application/octet-stream
     secrets:
       GPG_PRIVATE_KEY:
-        required: true
+        required: false
 
 permissions:
   contents: write
@@ -35,46 +35,18 @@ jobs:
         name: ${{ inputs.artifact_name }}
         path: dist
 
-    - name: Import GPG private key
-      shell: bash
+    - name: Upload release files
       env:
-        GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-      run: |
-        set -euo pipefail
-        install -m 700 -d ~/.gnupg
-        printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
-
-    - name: Sign release files
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        TAG: ${{ inputs.release_tag }}
       shell: bash
       run: |
         set -euo pipefail
-        cd dist
         shopt -s globstar nullglob
-        files=( ${{ inputs.file_pattern }} )
-        (( ${#files[@]} )) || { echo "No files matched: ${{ inputs.file_pattern }}"; exit 1; }
+        files=( dist/${{ inputs.file_pattern }} )
+        (( ${#files[@]} )) || { echo "No files matched: dist/${{ inputs.file_pattern }}"; exit 1; }
         for f in "${files[@]}"; do
           [[ -f "$f" ]] || continue
-          gpg --batch --yes --armor --detach-sign --output "$f.sig" "$f"
+          gh release upload "$TAG" "$f" --clobber
         done
-
-    - name: Upload release files
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: dist/${{ inputs.file_pattern }}
-        tag: ${{ inputs.release_tag }}
-        release_name: PattN v${{ inputs.release_tag }}
-        body: "."
-        file_glob: true
-        prerelease: true
-        overwrite: true
-
-    - name: Upload release signatures
-      uses: svenstaro/upload-release-action@v2
-      with:
-        file: dist/${{ inputs.file_pattern }}.sig
-        tag: ${{ inputs.release_tag }}
-        release_name: PattN v${{ inputs.release_tag }}
-        body: "."
-        file_glob: true
-        prerelease: true
-        overwrite: true
