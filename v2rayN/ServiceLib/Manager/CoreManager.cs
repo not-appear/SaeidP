@@ -52,6 +52,27 @@ public class CoreManager
         }
     }
 
+    /// <summary>
+    /// SaeidN: whether the main core process is actually running now. The
+    /// power button's colour comes from this, not from the toggle position,
+    /// so a failed start or a core that exited on its own shows as stopped.
+    /// </summary>
+    public bool IsCoreRunning
+    {
+        get
+        {
+            try
+            {
+                return _processService is { HasExited: false };
+            }
+            catch (InvalidOperationException)
+            {
+                // Stopped and released meanwhile.
+                return false;
+            }
+        }
+    }
+
     // PattN: the interface the configuration of the running TUN names (AetherUplink.TunInterfaceOf); null when it names
     // none (sing-box's TUN on macOS) or no TUN runs
     private volatile string? _tunInterface;
@@ -67,6 +88,25 @@ public class CoreManager
     {
         _config = config;
         _updateFunc = updateFunc;
+
+        // SaeidN: create the kill-on-close job up front and say so if it
+        // fails. It used to be created lazily on first core start with
+        // every failure swallowed, so cores could silently survive the
+        // GUI being end-tasked and keep holding the local port.
+        if (Utils.IsWindows() && _processJob == null)
+        {
+            try
+            {
+                _processJob = new WindowsJobService();
+            }
+            catch (Exception ex)
+            {
+                Logging.SaveLog(_tag, ex);
+                await UpdateFunc(false,
+                    $"Warning: could not create the job object that stops cores with SaeidN ({ex.Message}). " +
+                    "A core may keep running after SaeidN closes; leftover cores are stopped on the next start.");
+            }
+        }
 
         // PattN: the Aether cores' output goes to the message view, and a session core that exits on its own takes
         // Xray with it (design 2.6.4)
@@ -169,7 +209,11 @@ public class CoreManager
     private async Task LoadCoreInTurn(CoreConfigContext mainContext, CoreConfigContext? preContext)
     {
         var node = mainContext.Node;
-        var fileName = Utils.GetBinConfigPath(Global.CoreConfigFileName);
+        // SaeidN: Concord gets a .yaml name so it parses the Clash YAML as YAML
+        var configFileName = AppManager.Instance.GetCoreType(node, node.ConfigType) == ECoreType.concord
+            ? "config.yaml"
+            : Global.CoreConfigFileName;
+        var fileName = Utils.GetBinConfigPath(configFileName);
         var result = await CoreConfigHandler.GenerateClientConfig(mainContext, fileName);
         if (result.Success != true)
         {
@@ -188,6 +232,17 @@ public class CoreManager
         await UpdateFunc(false, string.Format(ResUI.StartService, DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")));
         await CoreStopInTurn(); // PattN: in the turn of this load
         await Task.Delay(100);
+        // SaeidN: the previous core may still hold the local port — it
+        // did not die with the GUI (end-tasked, another SaeidN folder),
+        // or stopping it failed. Terminate leftover cores of ours and
+        // verify the ports are free; a foreign holder refuses the start
+        // with a clear message instead of a bind crash. This is what
+        // made the TUN toggle fail on 127.0.0.1:10808 while a p-xray-p
+        // from the previous session still held it.
+        if (!await EnsureCorePortsFreeAsync(mainContext, preContext))
+        {
+            return;
+        }
         // PattN: nothing starts while a port the Aether core or Xray's inbound for it listens on is taken (D3)
         if (!await AetherCoreLoad.BeforeXrayAsync(aether))
         {
@@ -200,9 +255,20 @@ public class CoreManager
             await WindowsUtils.RemoveTunDevice();
         }
 
-        if (!await CoreStart(mainContext))
+        if (!await CoreStart(mainContext, configFileName))
         {
             return;
+        }
+        // SaeidN S17: the Per-App balancer override is in-memory only, so
+        // re-apply the saved state immediately after every core start.
+        // No-op when the generated config carries no balancer/API (TUN
+        // off, empty list, sing-box/mihomo/Concord, unsafe Custom); on
+        // failure the listed apps stay proxy-side, never direct.
+        if (mainContext.IsTunEnabled)
+        {
+            await PerAppHotToggle.ApplyInitialAsync(
+                _config?.PerAppItem?.Enabled == true,
+                Utils.GetBinConfigPath(configFileName));
         }
         // PattN: Xray's own TUN runs with the main core (IsTunRunning), on the interface its configuration names (TunInterface)
         if (mainContext.IsTunEnabled)
@@ -291,6 +357,27 @@ public class CoreManager
         return await RunProcess(coreInfo, fileName, true, false);
     }
 
+    // SaeidN: one short-lived core for a Custom profile's delay test,
+    // listening only on its test port (see GenerateCustomSpeedtestConfig).
+    public async Task<ProcessService?> LoadCoreConfigSpeedtestCustom(ServerTestItem testItem)
+    {
+        var initPort = AppManager.Instance.GetLocalPort(EInboundProtocol.speedtest);
+        var port = Utils.GetFreePort(initPort + testItem.QueueNum);
+        port = AetherPorts.Unreserved(port, AetherPorts.ListenPortOf(_config.CoreBasicItem.AetherListenPort));
+        testItem.Port = port;
+
+        var fileName = string.Format(Global.CoreSpeedtestConfigFileName, Utils.GetGuid(false));
+        var configPath = Utils.GetBinConfigPath(fileName);
+        var result = await CoreConfigHandler.GenerateCustomSpeedtestConfig(testItem.Profile, port, configPath);
+        if (result.Success != true)
+        {
+            await UpdateFunc(false, result.Msg);
+            return null;
+        }
+        var coreInfo = CoreInfoManager.Instance.GetCoreInfo(testItem.CoreType);
+        return await RunProcess(coreInfo, fileName, true, false);
+    }
+
     public async Task CoreStop()
     {
         // PattN: in its turn, as a new generation of the cores (critique 15)
@@ -340,14 +427,14 @@ public class CoreManager
 
     #region Private
 
-    private async Task<bool> CoreStart(CoreConfigContext context)
+    private async Task<bool> CoreStart(CoreConfigContext context, string configFileName = Global.CoreConfigFileName)
     {
         var node = context.Node;
         var coreType = AppManager.Instance.GetCoreType(node, node.ConfigType);
         var coreInfo = CoreInfoManager.Instance.GetCoreInfo(coreType);
 
         var displayLog = node.ConfigType != EConfigType.Custom || node.DisplayLog;
-        var proc = await RunProcess(coreInfo, Global.CoreConfigFileName, displayLog, true, context.IsTunEnabled);
+        var proc = await RunProcess(coreInfo, configFileName, displayLog, true, context.IsTunEnabled);
         if (proc is null)
         {
             return false;
@@ -394,6 +481,56 @@ public class CoreManager
     private async Task UpdateFunc(bool notify, string msg)
     {
         await _updateFunc?.Invoke(notify, msg);
+    }
+
+    // SaeidN: before the main core starts, no leftover core of ours may
+    // survive (it would hold the local port and/or the TUN device) and
+    // the ports the cores bind must be free. The pre core binds the
+    // local port and dials the main core on the pre-socks port (the
+    // custom config's own inbound), so both are checked while nothing
+    // of this load runs yet. Returns false — refusing the start — when
+    // a foreign program holds a port; it is never killed.
+    private async Task<bool> EnsureCorePortsFreeAsync(CoreConfigContext mainContext, CoreConfigContext? preContext)
+    {
+        var excludePids = new List<int>();
+        foreach (var service in new[] { _processService, _processPreService })
+        {
+            try
+            {
+                if (service is { HasExited: false })
+                {
+                    excludePids.Add(service.Id);
+                }
+            }
+            catch (InvalidOperationException)
+            {
+                // Stopped and released meanwhile.
+            }
+        }
+
+        Task Log(string message) => UpdateFunc(false, message);
+        await OrphanCoreReaper.ReapLeftoverCoresAsync(excludePids, Log);
+
+        var ports = new SortedSet<int> { AppManager.Instance.GetLocalPort(EInboundProtocol.socks) };
+        if (preContext?.Node is { Port: > 0 and <= 65535 } preNode)
+        {
+            ports.Add(preNode.Port);
+        }
+        if (mainContext.Node is { PreSocksPort: > 0 and <= 65535 } mainNode)
+        {
+            ports.Add(mainNode.PreSocksPort.Value);
+        }
+
+        foreach (var port in ports)
+        {
+            var result = await OrphanCoreReaper.EnsurePortFreeAsync(port, excludePids, Log);
+            if (!result.IsFree)
+            {
+                await UpdateFunc(true, result.Message);
+                return false;
+            }
+        }
+        return true;
     }
 
     private static async Task WaitForProxyPort(CoreConfigContext? preContext)
@@ -478,7 +615,7 @@ public class CoreManager
     public static bool ShouldRunAsSudo(bool isTunLaunch, ECoreType? coreType, bool isNonWindows)
     {
         return isTunLaunch
-            && coreType is ECoreType.sing_box or ECoreType.mihomo or ECoreType.Xray
+            && coreType is ECoreType.sing_box or ECoreType.mihomo or ECoreType.concord or ECoreType.Xray
             && isNonWindows;
     }
 
@@ -539,27 +676,53 @@ public class CoreManager
         await procService.StartAsync();
         startHold?.Dispose();
 
+        // SaeidN: put the core in the kill-on-close job immediately and
+        // verify it. This used to happen after a delay with the result
+        // ignored, so a failed assignment left the core running after
+        // the GUI was end-tasked, holding the local port.
+        if (Utils.IsWindows() && !AddProcessJob(procService.Handle))
+        {
+            await UpdateFunc(false,
+                $"Warning: core process {procService.Id} could not be put in the job object that stops " +
+                "cores with SaeidN; it may keep running after SaeidN closes. Leftover cores are stopped " +
+                "on the next start.");
+        }
+
         await Task.Delay(100);
 
         if (procService is null or { HasExited: true })
         {
             throw new Exception(ResUI.FailedToRunCore);
         }
-        AddProcessJob(procService.Handle);
 
         return procService;
     }
 
-    private void AddProcessJob(nint processHandle)
+    private bool AddProcessJob(nint processHandle)
     {
-        if (Utils.IsWindows())
+        if (!Utils.IsWindows())
         {
-            _processJob ??= new();
-            try
+            return true;
+        }
+        try
+        {
+            _processJob ??= new WindowsJobService();
+            if (!_processJob.AddProcess(processHandle))
             {
-                _processJob?.AddProcess(processHandle);
+                Logging.SaveLog($"{_tag}: AssignProcessToJobObject failed for core process");
+                return false;
             }
-            catch { }
+            if (!_processJob.Contains(processHandle))
+            {
+                Logging.SaveLog($"{_tag}: core process is not in the kill-on-close job after assignment");
+                return false;
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+            return false;
         }
     }
 

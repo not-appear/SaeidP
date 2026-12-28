@@ -18,7 +18,9 @@ public static class CoreConfigHandler
             result = node.CoreType switch
             {
                 ECoreType.mihomo => await new CoreConfigClashService(config, context.IsTunEnabled).GenerateClientCustomConfig(node, fileName),
-                _ => await GenerateClientCustomConfig(node, fileName)
+                // SaeidN: Concord reads the same Clash/mihomo YAML (experimental)
+                ECoreType.concord => await new CoreConfigClashService(config, context.IsTunEnabled, isConcord: true).GenerateClientCustomConfig(node, fileName),
+                _ => await GenerateClientCustomConfig(context, node, fileName)
             };
         }
         else if (context.RunCoreType == ECoreType.sing_box)
@@ -41,7 +43,7 @@ public static class CoreConfigHandler
         return result;
     }
 
-    private static async Task<RetResult> GenerateClientCustomConfig(ProfileItem node, string? fileName)
+    private static async Task<RetResult> GenerateClientCustomConfig(CoreConfigContext context, ProfileItem node, string? fileName)
     {
         var ret = new RetResult();
         try
@@ -70,7 +72,45 @@ public static class CoreConfigHandler
                 ret.Msg = message;
                 return ret;
             }
-            File.Copy(addressFileName, fileName);
+            // SaeidN: a verbatim custom config may still use legacy
+            // vnext/servers outbound settings current Xray removed; migrate
+            // on the way through, plain copy when it does not parse. Also
+            // ensure the app's mixed/TUN inbounds exist: a custom config
+            // from a phone subscription has neither on this machine, so the
+            // core started but no traffic could enter in either mode.
+            try
+            {
+                var customContent = await File.ReadAllTextAsync(addressFileName);
+                var migrated = LegacyOutboundMigrator.Migrate(customContent);
+                var config = ConfigTextHandler.Config;
+                migrated = CustomConfigInboundInjector.Inject(migrated,
+                    AppManager.Instance.GetLocalPort(EInboundProtocol.socks),
+                    context.IsTunEnabled,
+                    config.TunModeItem.Mtu,
+                    // SaeidN S17: the list always goes in (the balancer
+                    // rule is emitted on or off; the override decides),
+                    // with the enabled flag for the unsafe-shape fallback
+                    config.PerAppItem?.Apps,
+                    // SaeidN S11: Iran preset applies to Custom configs too
+                    iranPreset: config.SmartItem?.IranPresetEnabled == true,
+                    perAppEnabled: config.PerAppItem?.Enabled == true,
+                    // SaeidN S21: direct exceptions apply to Custom too
+                    // S23: EntriesOf is empty while Own List is off
+                    directExceptions: DirectExceptionsLogic.EntriesOf(config)
+                        .Select(t => t.Text).ToList());
+                if (migrated != customContent)
+                {
+                    await File.WriteAllTextAsync(fileName, migrated);
+                }
+                else
+                {
+                    File.Copy(addressFileName, fileName);
+                }
+            }
+            catch
+            {
+                File.Copy(addressFileName, fileName, true);
+            }
             File.SetAttributes(fileName, FileAttributes.Normal); //Copy will keep the attributes of addressFileName, so we need to add write permissions to fileName just in case of addressFileName is a read-only file.
 
             //check again
@@ -142,6 +182,40 @@ public static class CoreConfigHandler
         }
         await File.WriteAllTextAsync(fileName, result.Data.ToString());
         return result;
+    }
+
+    // SaeidN: delay-test config for a Custom profile: its own full config
+    // with the mixed inbound ensured on the test port (no TUN), so the
+    // real-ping check can speak HTTP proxy to it like any other profile.
+    public static async Task<RetResult> GenerateCustomSpeedtestConfig(ProfileItem node, int testPort, string fileName)
+    {
+        var ret = new RetResult();
+        try
+        {
+            var addressFileName = node.Address;
+            if (!File.Exists(addressFileName))
+            {
+                addressFileName = Utils.GetConfigPath(addressFileName);
+            }
+            if (!File.Exists(addressFileName))
+            {
+                ret.Msg = $"{ResUI.FailedReadConfiguration}: {addressFileName}";
+                return ret;
+            }
+            var content = await File.ReadAllTextAsync(addressFileName);
+            var migrated = LegacyOutboundMigrator.Migrate(content);
+            migrated = CustomConfigInboundInjector.Inject(migrated, testPort, false, 0, null,
+                onlyLocalInbound: true);
+            await File.WriteAllTextAsync(fileName, migrated);
+            ret.Success = true;
+            return ret;
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+            ret.Msg = ResUI.FailedGenDefaultConfiguration;
+            return ret;
+        }
     }
 
     public static async Task<RetResult> GenerateClientSpeedtestConfig(Config config, CoreConfigContext context, ServerTestItem testItem, string fileName)

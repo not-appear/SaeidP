@@ -9,7 +9,6 @@ public partial class ProfilesSelectWindow
     public ProfilesSelectWindow()
     {
         InitializeComponent();
-        lstGroup.MaxHeight = Math.Floor(SystemParameters.WorkArea.Height * 0.20 / 40) * 40;
 
         btnAutofitColumnWidth.Click += BtnAutofitColumnWidth_Click;
         txtServerFilter.PreviewKeyDown += TxtServerFilter_PreviewKeyDown;
@@ -22,8 +21,9 @@ public partial class ProfilesSelectWindow
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
 
-            this.OneWayBind(ViewModel, vm => vm.SubItems, v => v.lstGroup.ItemsSource).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedSub, v => v.lstGroup.SelectedItem).DisposeWith(disposables);
+            // SaeidN: searchable group dropdown
+            GroupSelector.Attach(cmbGroup, ViewModel.SubItems, () => ViewModel.SelectedSub).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.SelectedSubGroup, v => v.cmbGroup.SelectedItem).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.ServerFilter, v => v.txtServerFilter.Text).DisposeWith(disposables);
 
             this.BindCommand(ViewModel, vm => vm.SaveCmd, v => v.btnSave).DisposeWith(disposables);
@@ -34,8 +34,11 @@ public partial class ProfilesSelectWindow
 
             ViewModel.ProfilesFocusInteraction.RegisterHandler(interaction =>
             {
-                lstProfiles.Focus();
+                // SaeidN: answer immediately; focus via the dispatcher (the
+                // handler may run off the UI thread — see ProfilesView).
                 interaction.SetOutput(RxVoid.Default);
+                Application.Current?.Dispatcher.BeginInvoke(
+                    () => lstProfiles.Focus(), DispatcherPriority.Background);
             }).DisposeWith(disposables);
         });
 
@@ -151,4 +154,11 @@ public partial class ProfilesSelectWindow
     }
 
     #endregion Event
+
+    // SaeidN S26: persisted category collapse (see SubCategoryExpander).
+    private void CategoryExpander_Expanded(object sender, System.Windows.RoutedEventArgs e)
+        => SubCategoryExpander.OnExpanded(sender, e);
+
+    private void CategoryExpander_Collapsed(object sender, System.Windows.RoutedEventArgs e)
+        => SubCategoryExpander.OnCollapsed(sender, e);
 }

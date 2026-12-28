@@ -40,7 +40,7 @@ public sealed class AppManager
         switch (type)
         {
             case ECoreType.Xray when RunningCoreType is ECoreType.Xray or ECoreType.v2fly or ECoreType.v2fly_v5:
-            case ECoreType.sing_box when RunningCoreType is ECoreType.sing_box or ECoreType.mihomo:
+            case ECoreType.sing_box when RunningCoreType is ECoreType.sing_box or ECoreType.mihomo or ECoreType.concord:
                 return true;
 
             default:
@@ -80,10 +80,18 @@ public sealed class AppManager
         }
 
         SQLiteHelper.Instance.CreateTable<SubItem>();
+        // SaeidN S25: subscription categories (CreateTable also adds the
+        // SubItem.CategoryId column to a pre-S25 guiNDB.db).
+        SQLiteHelper.Instance.CreateTable<SubCategoryItem>();
+        SQLiteHelper.Instance.CreateTable<SubCategoryMetaItem>();
         SQLiteHelper.Instance.CreateTable<ProfileItem>();
+        // SaeidN: group filtering/counts over 10k+ profiles need this index.
+        SQLiteHelper.Instance.Execute("CREATE INDEX IF NOT EXISTS IX_ProfileItem_Subid ON ProfileItem(Subid)");
         SQLiteHelper.Instance.CreateTable<ServerStatItem>();
         SQLiteHelper.Instance.CreateTable<RoutingItem>();
         SQLiteHelper.Instance.CreateTable<ProfileExItem>();
+        // SaeidN S32: download+upload speed-test history.
+        SQLiteHelper.Instance.CreateTable<SpeedTestHistoryItem>();
         SQLiteHelper.Instance.CreateTable<DNSItem>();
         SQLiteHelper.Instance.CreateTable<FullConfigTemplateItem>();
 #pragma warning disable CS0618
@@ -102,6 +110,9 @@ public sealed class AppManager
         _ = StatePort2;
 
         Task.Run(async () => await ConfigDbHandler.MigrateSubItemTypes()).Wait();
+
+        // SaeidN S25: preset subscription categories, seeded once.
+        Task.Run(async () => await ConfigDbHandler.EnsureSubCategoriesSeeded()).Wait();
 
         Task.Run(async () => await ConfigDbHandler.MigrateProfileExtra()).Wait();
 
@@ -198,13 +209,28 @@ public sealed class AppManager
 
     public ECoreType GetCoreType(ProfileItem? profileItem, EConfigType eConfigType)
     {
-        if (profileItem?.CoreType != null)
-        {
-            return (ECoreType)profileItem.CoreType;
-        }
+        return GetCoreChoice(profileItem, eConfigType).Core;
+    }
 
+    /// <summary>
+    /// SaeidN S10: the core for a profile and why — user pick first, then the
+    /// Settings per-protocol pick, then the auto protocol -&gt; core table
+    /// (<see cref="CoreRouting" />). An impossible pick (TUIC on Xray, XHTTP
+    /// on sing-box) is rerouted instead of failing validation.
+    /// </summary>
+    public CoreRouting.CoreChoice GetCoreChoice(ProfileItem? profileItem, EConfigType eConfigType)
+    {
+        // SaeidN S31: a translatable Decoy222 profile cannot run on Xray
+        // on Windows at all; sing-box runs it with tls.spoof. This wins
+        // over user/Settings picks, which could only fail.
+        if (Decoy222Logic.IsSpoofableHere(profileItem))
+        {
+            return new CoreRouting.CoreChoice(ECoreType.sing_box,
+                "Decoy222 SNI spoofing runs on sing-box (tls.spoof) on Windows");
+        }
         var item = CurrentConfig.CoreTypeItem?.FirstOrDefault(it => it.ConfigType == eConfigType);
-        return item?.CoreType ?? ECoreType.Xray;
+        return CoreRouting.Resolve(profileItem?.CoreType, item?.CoreType, eConfigType,
+            profileItem?.GetNetwork());
     }
 
     #endregion Core Type

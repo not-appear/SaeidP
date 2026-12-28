@@ -32,6 +32,23 @@ public partial class ProfilesSelectViewModel : MyReactiveObject, ICloseable
     [Reactive]
     public partial SubItem SelectedSub { get; set; }
 
+    // SaeidN: binding target for the searchable group dropdown; typing a
+    // search can transiently null the control's selection, which must not
+    // clear the real selected group.
+    public SubItem SelectedSubGroup
+    {
+        get => SelectedSub;
+        set
+        {
+            // SaeidN: same acceptance rule as the main profiles view —
+            // transient nulls and no-op re-sets must not re-notify.
+            if (ProfilesViewModel.ShouldAcceptSubSelection(SelectedSub, value))
+            {
+                SelectedSub = value;
+            }
+        }
+    }
+
     [Reactive]
     public partial string ServerFilter { get; set; }
 
@@ -62,6 +79,10 @@ public partial class ProfilesSelectViewModel : MyReactiveObject, ICloseable
         });
 
         this.WhenAnyValue(x => x.SelectedSub)
+            .DistinctUntilChanged()
+            .Subscribe(_ => this.RaisePropertyChanged(nameof(SelectedSubGroup)));
+        this.WhenAnyValue(x => x.SelectedSub)
+            .DistinctUntilChanged()
             .Where(y => y != null && !y.Remarks.IsNullOrEmpty() && _subIndexId != y.Id)
             .SubscribeAsync(async _ => await SubSelectedChangedAsync());
 
@@ -170,7 +191,13 @@ public partial class ProfilesSelectViewModel : MyReactiveObject, ICloseable
     private async Task RefreshSubscriptions()
     {
         var subItems = await ConfigDbQuery.SubItems();
-        subItems.Insert(0, new SubItem { Remarks = ResUI.AllGroupServers });
+        // SaeidN S28: Favorites is pickable here too, beside "All".
+        subItems.Insert(0, FavoritesLogic.CreateGroupItem());
+        // S30: headerless top display fields (see ProfilesViewModel).
+        subItems.Insert(0, SubCategoryLogic.CreateAllGroupItem(ResUI.AllGroupServers));
+
+        // SaeidN: per-group server counts for the group selector dropdown.
+        await ConfigDbQuery.FillServerCounts(subItems);
 
         SubItems.ReplaceRange(subItems);
 
@@ -198,6 +225,13 @@ public partial class ProfilesSelectViewModel : MyReactiveObject, ICloseable
                         StreamSecurity = t.StreamSecurity,
                         Subid = t.Subid,
                         SubRemarks = t.SubRemarks,
+                        IsFavorite = t.IsFavorite,
+                        DialMode = t.DialMode,
+                        IsSpoofable = Decoy222Logic.IsTranslatable(t.ConfigType, t.Network,
+                            t.StreamSecurity, t.DialMode),
+                        IsDecoy222 = !Decoy222Logic.IsTranslatable(t.ConfigType, t.Network,
+                                         t.StreamSecurity, t.DialMode)
+                                     && Decoy222Logic.IsDecoy222DialMode(t.DialMode),
                         IsActive = t.IndexId == _config.IndexId,
                         Sort = t33?.Sort ?? 0,
                         Delay = t33?.Delay ?? 0,

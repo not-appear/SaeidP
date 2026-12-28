@@ -99,20 +99,22 @@ public class TaskManager
 
         Logging.SaveLog("Execute update subscription");
 
+        // SaeidN: one batched update for every due subscription. Updating
+        // them one by one fired a full profile refresh + core reload per
+        // subscription (after a restore, up to ~157 reloads in a row).
+        var handler = new SubscriptionHandler(_config, true, async (success, msg) =>
+        {
+            await _updateFunc?.Invoke(success, msg);
+            if (success)
+            {
+                Logging.SaveLog($"Update subscription end. {msg}");
+            }
+        });
+        await handler.UpdateProcess(lstSubs.Select(t => t.Id).ToList());
         foreach (var item in lstSubs)
         {
-            var handler = new SubscriptionHandler(_config, true, async (success, msg) =>
-            {
-                await _updateFunc?.Invoke(success, msg);
-                if (success)
-                {
-                    Logging.SaveLog($"Update subscription end. {msg}");
-                }
-            });
-            await handler.UpdateProcess(item.Id);
             item.UpdateTime = updateTime;
             await ConfigDbHandler.AddSubItem(item);
-            await Task.Delay(1000);
         }
     }
 
@@ -137,7 +139,7 @@ public class TaskManager
         using var downloadService = await DownloadService.CreateDownloadServiceWithCheck(_config.CheckUpdateItem.UpdateViaProxy);
         var updateService = new UpdateService(downloadService, _config, async (success, msg) => await Task.CompletedTask);
 
-        var msgs = await updateService.CheckHasUpdateOnlyAll();
+        var msgs = await updateService.CheckHasUpdateOnlyAll(appOnly: true);
         foreach (var msg in msgs)
         {
             await _updateFunc?.Invoke(false, msg);

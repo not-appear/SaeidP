@@ -16,7 +16,22 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
 
         _config = ConfigTextHandler.Config;
 
+        // SaeidN: after searching the group dropdown without picking, show the
+        // real selected group again.
+        cmbGroup.LostFocus += (_, _) =>
+        {
+            if (ViewModel?.SelectedSub != null && cmbGroup.SelectedItem == null)
+            {
+                cmbGroup.SelectedItem = ViewModel.SelectedSub;
+                cmbGroup.Text = ViewModel.SelectedSub.Remarks;
+            }
+        };
         menuSelectAll.Click += menuSelectAll_Click;
+        // SaeidN S28: Favorites menu header follows the selection.
+        if (lstProfiles.ContextMenu != null)
+        {
+            lstProfiles.ContextMenu.Opening += LstProfiles_ContextMenuOpening;
+        }
         btnAutofitColumnWidth.Click += BtnAutofitColumnWidth_Click;
         txtServerFilter.KeyDown += TxtServerFilter_KeyDown;
         lstProfiles.KeyDown += LstProfiles_KeyDown;
@@ -30,14 +45,43 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
 
-            // this.OneWayBind(ViewModel, vm => vm.SubItems, v => v.lstGroup.ItemsSource).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.SelectedSub, v => v.lstGroup.SelectedItem).DisposeWith(disposables);
+            // SaeidN: searchable group dropdown (ItemsSource in XAML) + recent chips.
+            // SelectedSubGroup ignores the transient null while typing a search.
+            this.Bind(ViewModel, vm => vm.SelectedSubGroup, v => v.cmbGroup.SelectedItem).DisposeWith(disposables);
+            // SaeidN S20: selected sub's config count beside the box.
+            this.OneWayBind(ViewModel, vm => vm.SelectedSubCountText, v => v.txtSelectedSubCount.Text).DisposeWith(disposables);
+            ViewModel.WhenAnyValue(x => x.SelectedSub)
+                .Subscribe(sub =>
+                {
+                    if (sub != null && cmbGroup.Text != sub.Remarks)
+                    {
+                        cmbGroup.Text = sub.Remarks;
+                    }
+                })
+                .DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.ServerFilter, v => v.txtServerFilter.Text).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddSubCmd, v => v.btnAddSub).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.EditSubCmd, v => v.btnEditSub).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.EditSubCmd, v => v.menuSubEdit).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddSubCmd, v => v.menuSubAdd).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.DeleteSubCmd, v => v.menuSubDelete).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.TogglePinSelectedSubCmd, v => v.btnPinSub).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.CanPinSelectedSub, v => v.btnPinSub.IsEnabled).DisposeWith(disposables);
+            // SaeidN S28: no edit-subscription in Favorites/"All".
+            this.OneWayBind(ViewModel, vm => vm.CanEditSelectedSub, v => v.btnEditSub.IsEnabled).DisposeWith(disposables);
+            // SaeidN S29: star button beside the filter box (toggle into
+            // Favorites / back), its ☆/★ + count text, amber highlight
+            // while Favorites is selected.
+            this.BindCommand(ViewModel, vm => vm.ToggleFavoritesGroupCmd, v => v.btnFavorites).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.FavoritesButtonText, v => v.txtFavoritesButton.Text).DisposeWith(disposables);
+            ViewModel.WhenAnyValue(x => x.IsFavoritesSelected)
+                .Subscribe(active => btnFavorites.Classes.Set("favoritesActive", active))
+                .DisposeWith(disposables);
+            // SaeidN S12: Stop test button, visible only while testing
+            this.BindCommand(ViewModel, vm => vm.StopSpeedtestCmd, v => v.btnStopSpeedtest).DisposeWith(disposables);
+            ViewModel.WhenAnyValue(x => x.IsSpeedTesting)
+                .Subscribe(testing => btnStopSpeedtest.IsVisible = testing)
+                .DisposeWith(disposables);
 
             //servers delete
             this.BindCommand(ViewModel, vm => vm.EditServerCmd, v => v.menuEditServer).DisposeWith(disposables);
@@ -47,6 +91,7 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
             // this.BindCommand(ViewModel, vm => vm.RemoveInsecureServerCmd, v => v.menuRemoveInsecureServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.CopyServerCmd, v => v.menuCopyServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SetDefaultServerCmd, v => v.menuSetDefaultServer).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.ToggleFavoriteCmd, v => v.menuToggleFavorite).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.ShareServerCmd, v => v.menuShareServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.GenGroupAllServerCmd, v => v.menuGenGroupAllServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.GenGroupRegionServerCmd, v => v.menuGenGroupRegionServer).DisposeWith(disposables);
@@ -68,6 +113,8 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
             this.BindCommand(ViewModel, vm => vm.SpeedServerCmd, v => v.menuSpeedServer).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SortServerResultCmd, v => v.menuSortServerResult).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.RemoveInvalidServerResultCmd, v => v.menuRemoveInvalidServerResult).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.KeepTop100Cmd, v => v.menuKeepTop100).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.KeepTop200Cmd, v => v.menuKeepTop200).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.FastRealPingCmd, v => v.btnFastRealPing).DisposeWith(disposables);
 
             //servers export
@@ -140,6 +187,20 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
 
+            // SaeidN S11: smart select / auto-fallback moved the selection;
+            // scroll the winner into view.
+            ViewModel.ScrollToSelectedInteraction.RegisterHandler(interaction =>
+            {
+                interaction.SetOutput(RxVoid.Default);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (lstProfiles.SelectedItem != null)
+                    {
+                        lstProfiles.ScrollIntoView(lstProfiles.SelectedItem, null);
+                    }
+                }, DispatcherPriority.Background);
+            }).DisposeWith(disposables);
+
             ViewModel.AdjustMainLvColWidthInteraction.RegisterHandler(interaction =>
             {
                 //AutofitColumnWidth();
@@ -183,7 +244,9 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
 
     public void RefreshServersBiz()
     {
-        if (lstProfiles.SelectedIndex >= 0)
+        // SaeidN: only scroll for near rows; deep ScrollIntoView in a
+        // 10k-row grid can force measuring thousands of rows.
+        if (lstProfiles.SelectedIndex is >= 0 and < 500)
         {
             lstProfiles.ScrollIntoView(lstProfiles.SelectedItem, null);
         }
@@ -199,6 +262,11 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
 
     private void LstProfiles_DoubleTapped(object? sender, TappedEventArgs e)
     {
+        // SaeidN S28: double-clicking the star must not connect/edit.
+        if ((e.Source as Control)?.FindAncestorOfType<Button>() != null)
+        {
+            return;
+        }
         var source = e.Source as Border;
         if (source?.Name == "HeaderBackground")
         {
@@ -226,6 +294,46 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
     //    var colName = ((MyDGTextColumn)colHeader.Column).ExName;
     //    ViewModel?.SortServer(colName);
     //}
+
+    // SaeidN S12: pinned chip click switches group (same path as dropdown).
+    private void PinnedChip_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SubItem sub })
+        {
+            ViewModel?.SelectSubCmd.Execute(sub).Subscribe();
+        }
+    }
+
+    // SaeidN: right-click a pinned chip to unpin it.
+    private void PinnedChipUnpin_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SubItem sub })
+        {
+            ViewModel?.TogglePinSubCmd.Execute(sub).Subscribe();
+        }
+    }
+
+    // SaeidN S28: star button on a row toggles Favorites for that config.
+    private void FavoriteStar_Click(object? sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is Control { DataContext: ProfileItemModel row })
+        {
+            _ = ViewModel?.ToggleFavoriteAsync(row);
+        }
+    }
+
+    private void LstProfiles_ContextMenuOpening(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        var rows = ViewModel?.SelectedProfiles is { Count: > 0 } selected
+            ? selected
+            : ViewModel?.SelectedProfile != null
+                ? new List<ProfileItemModel> { ViewModel.SelectedProfile }
+                : [];
+        menuToggleFavorite.Header = rows.Count > 0 && rows.All(t => t.IsFavorite)
+            ? "☆ Remove from Favorites"
+            : "★ Add to Favorites";
+    }
 
     private void menuSelectAll_Click(object? sender, RoutedEventArgs e)
     {
@@ -315,6 +423,11 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
 
     private void AutofitColumnWidth()
     {
+        // SaeidN: autofit measures every row; skip it for very large lists.
+        if (ViewModel?.ProfileItems.Count > 1000)
+        {
+            return;
+        }
         try
         {
             //First scroll horizontally to the initial position to avoid the control crash bug
@@ -392,6 +505,16 @@ public partial class ProfilesView : ReactiveUserControl<ProfilesViewModel>
                             item2.IsVisible = _config.SpeedTestItem.IPAPIUrl.IsNotEmpty() && !_config.UiItem.HideColumnIpInfo;
                         }
                     }
+                }
+            }
+            // SaeidN S28: saved column order predating the star column
+            // would push it aside; it belongs first.
+            if (!lvColumnItem.Any(t => t.Name == "Favorite"))
+            {
+                var star = lstProfiles.Columns.FirstOrDefault(t => t.Tag?.ToString() == "Favorite");
+                if (star != null)
+                {
+                    star.DisplayIndex = 0;
                 }
             }
             lstProfiles.FrozenColumnCount = _config.UiItem.FrozenColumnCount ?? 0;

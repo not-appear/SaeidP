@@ -2095,6 +2095,24 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   SaeidN: pin a subscription group beside the selector.
+        /// </summary>
+        public static string menuSubPin {
+            get {
+                return ResourceManager.GetString("menuSubPin", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN: unpin a subscription group.
+        /// </summary>
+        public static string menuSubUnpin {
+            get {
+                return ResourceManager.GetString("menuSubUnpin", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   查找类似 Share 的本地化字符串。
         /// </summary>
         public static string menuSubShare {
@@ -5662,6 +5680,177 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   SaeidN power button: Enable
+        /// </summary>
+        public static string TbPowerEnable {
+            get {
+                return ResourceManager.GetString("TbPowerEnable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   SaeidN power button: Disable
+        /// </summary>
+        public static string TbPowerDisable {
+            get {
+                return ResourceManager.GetString("TbPowerDisable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   SaeidN power button: Starting…
+        /// </summary>
+        public static string TbPowerStarting {
+            get {
+                return ResourceManager.GetString("TbPowerStarting", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   SaeidN power button: Stopping…
+        /// </summary>
+        public static string TbPowerStopping {
+            get {
+                return ResourceManager.GetString("TbPowerStopping", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   SaeidN power button: Core is running — click to disable
+        /// </summary>
+        public static string TbPowerToolTipOn {
+            get {
+                return ResourceManager.GetString("TbPowerToolTipOn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   SaeidN power button: Core is stopped — click to enable
+        /// </summary>
+        public static string TbPowerToolTipOff {
+            get {
+                return ResourceManager.GetString("TbPowerToolTipOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   SaeidN power button: Core stopped
+        /// </summary>
+        public static string MsgCoreStopped {
+            get {
+                return ResourceManager.GetString("MsgCoreStopped", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnostics {
+            get {
+                return ResourceManager.GetString("TbDiagnostics", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsTitle {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsHint {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsRun {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsRun", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsCancel {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsCancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsCopy {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsCopy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsRunning {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsRunning", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsCancelled {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsCancelled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsDoneOk {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsDoneOk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsDoneWarn {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsDoneWarn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsDoneFail {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsDoneFail", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN diagnostics string.
+        /// </summary>
+        public static string TbDiagnosticsSummary {
+            get {
+                return ResourceManager.GetString("TbDiagnosticsSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 FakeIP 的本地化字符串。
         /// </summary>
         public static string TbFakeIP {
@@ -8297,5 +8486,257 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("XdriveService", resourceCulture);
             }
         }
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string TbSmartSelect {
+            get {
+                return ResourceManager.GetString("TbSmartSelect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string TbSmartSelectHint {
+            get {
+                return ResourceManager.GetString("TbSmartSelectHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string TbSmartAuto {
+            get {
+                return ResourceManager.GetString("TbSmartAuto", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string TbIranPreset {
+            get {
+                return ResourceManager.GetString("TbIranPreset", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string TbIranPresetHint {
+            get {
+                return ResourceManager.GetString("TbIranPresetHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgSmartBusy {
+            get {
+                return ResourceManager.GetString("MsgSmartBusy", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgSmartNoProfiles {
+            get {
+                return ResourceManager.GetString("MsgSmartNoProfiles", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgSmartTesting {
+            get {
+                return ResourceManager.GetString("MsgSmartTesting", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgSmartNoneWorking {
+            get {
+                return ResourceManager.GetString("MsgSmartNoneWorking", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgSmartConnected {
+            get {
+                return ResourceManager.GetString("MsgSmartConnected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgSmartFailed {
+            get {
+                return ResourceManager.GetString("MsgSmartFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgSmartFallback {
+            get {
+                return ResourceManager.GetString("MsgSmartFallback", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgIranPresetOn {
+            get {
+                return ResourceManager.GetString("MsgIranPresetOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgIranPresetOff {
+            get {
+                return ResourceManager.GetString("MsgIranPresetOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgIranPresetOffNoPrevious {
+            get {
+                return ResourceManager.GetString("MsgIranPresetOffNoPrevious", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S8 string.
+        /// </summary>
+        public static string MsgIranPresetCustom {
+            get {
+                return ResourceManager.GetString("MsgIranPresetCustom", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string LvMirrorUrl {
+            get {
+                return ResourceManager.GetString("LvMirrorUrl", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string MsgSubUpdateProgress {
+            get {
+                return ResourceManager.GetString("MsgSubUpdateProgress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string MsgSubUpdateFailedKeep {
+            get {
+                return ResourceManager.GetString("MsgSubUpdateFailedKeep", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string MsgSubUpdateUnchanged {
+            get {
+                return ResourceManager.GetString("MsgSubUpdateUnchanged", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string MsgSubUpdateCancelled {
+            get {
+                return ResourceManager.GetString("MsgSubUpdateCancelled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string MsgSubNever {
+            get {
+                return ResourceManager.GetString("MsgSubNever", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string menuKeepTop100 {
+            get {
+                return ResourceManager.GetString("menuKeepTop100", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string menuKeepTop200 {
+            get {
+                return ResourceManager.GetString("menuKeepTop200", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string MsgKeepTopConfirm {
+            get {
+                return ResourceManager.GetString("MsgKeepTopConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string MsgKeepTopDone {
+            get {
+                return ResourceManager.GetString("MsgKeepTopDone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string MsgKeepTopNothing {
+            get {
+                return ResourceManager.GetString("MsgKeepTopNothing", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidN S9 string.
+        /// </summary>
+        public static string MsgDelayTestProgress {
+            get {
+                return ResourceManager.GetString("MsgDelayTestProgress", resourceCulture);
+            }
+        }
+
     }
 }

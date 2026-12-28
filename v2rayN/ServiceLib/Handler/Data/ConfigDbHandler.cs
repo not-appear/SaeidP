@@ -142,6 +142,34 @@ public static class ConfigDbHandler
         return 0;
     }
 
+    // SaeidN S28: star/unstar configs (Favorites). Column-only update,
+    // so a stale in-memory profile can never overwrite other fields.
+    public static async Task<int> SetProfileFavorite(string? indexId, bool isFavorite)
+    {
+        if (indexId.IsNullOrEmpty())
+        {
+            return -1;
+        }
+        var rows = await SQLiteHelper.Instance.ExecuteAsync(
+            "update ProfileItem set IsFavorite = ? where IndexId = ?",
+            isFavorite ? 1 : 0, indexId);
+        return rows > 0 ? 0 : -1;
+    }
+
+    public static async Task<int> SetProfilesFavorite(IEnumerable<string> indexIds, bool isFavorite)
+    {
+        var ids = indexIds.Where(id => id.IsNotEmpty()).Distinct().ToList();
+        if (ids.Count == 0)
+        {
+            return -1;
+        }
+        foreach (var id in ids)
+        {
+            await SetProfileFavorite(id, isFavorite);
+        }
+        return 0;
+    }
+
     /// <summary>
     /// Clone server profiles
     /// Creates copies of the specified server profiles with "-clone" appended to the remarks
@@ -162,6 +190,9 @@ public static class ConfigDbHandler
             var profileItem = JsonUtils.DeepCopy(item);
             profileItem.IndexId = string.Empty;
             profileItem.Remarks = $"{item.Remarks}-clone";
+            // SaeidN S28: a clone starts unstarred; starring it is a
+            // separate, explicit action (no duplicate favorites).
+            profileItem.IsFavorite = false;
 
             if (profileItem.ConfigType == EConfigType.Custom)
             {
@@ -1026,8 +1057,17 @@ public static class ConfigDbHandler
                 continue;
             }
 
-            if (lstKeep.Exists(i => CompareProfileItem(i, item, false)))
+            var twin = lstKeep.FirstOrDefault(i => CompareProfileItem(i, item, false));
+            if (twin != null)
             {
+                // SaeidN S28: if the duplicate being removed was starred
+                // and the kept twin was not, the star moves to the twin
+                // instead of vanishing with the duplicate.
+                if (item.IsFavorite && !twin.IsFavorite)
+                {
+                    twin.IsFavorite = true;
+                    await SetProfileFavorite(twin.IndexId, true);
+                }
                 lstRemove.Add(item);
             }
             else
@@ -1075,6 +1115,16 @@ public static class ConfigDbHandler
     public static async Task<int> AddServerCommon(ProfileItem profileItem, bool toFile = true)
     {
         profileItem.ConfigVersion = 4;
+
+        // SaeidN S28: a profile created while the virtual Favorites
+        // group is selected arrives with Subid = the synthetic group id.
+        // It has no subscription; starring it is what puts it in
+        // Favorites (and keeps it out of a non-existent group).
+        if (FavoritesLogic.IsFavoritesGroup(profileItem.Subid))
+        {
+            profileItem.Subid = string.Empty;
+            profileItem.IsFavorite = true;
+        }
 
         if (profileItem.StreamSecurity.IsNotEmpty())
         {
@@ -2011,6 +2061,22 @@ public static class ConfigDbHandler
         {
             return -1;
         }
+        // SaeidN S28: Favorites is virtual, never a subscription to
+        // replace; a manual import while it is selected imports
+        // ungrouped and stars the new configs, so they land where the
+        // user is looking instead of in a non-existent group.
+        var importToFavorites = !isSub && FavoritesLogic.IsFavoritesGroup(subid);
+        if (isSub && FavoritesLogic.IsFavoritesGroup(subid))
+        {
+            return -1;
+        }
+        HashSet<string>? idsBeforeImport = null;
+        if (importToFavorites)
+        {
+            idsBeforeImport = (await ConfigDbQuery.ProfileItemIndexes(string.Empty) ?? [])
+                .ToHashSet();
+            subid = string.Empty;
+        }
         List<ProfileItem>? lstOriSub = null;
         ProfileItem? activeProfile = null;
         if (isSub && subid.IsNotEmpty())
@@ -2113,6 +2179,44 @@ public static class ConfigDbHandler
             }
         }
 
+        // SaeidN S28: favorites survive the update. The old starred
+        // profiles were just replaced (new IndexIds); carry each star
+        // to its replacement by identity matching within this
+        // subscription (FavoritesLogic.MatchCarryOver tiers). Manual
+        // (non-sub) profiles in the group keep their rows and stars, so
+        // only replaced sub profiles take part, as sources and targets.
+        if (counter > 0 && lstOriSub is { Count: > 0 })
+        {
+            var oldFavorites = lstOriSub.Where(item => item.IsSub && item.IsFavorite).ToList();
+            if (oldFavorites.Count > 0)
+            {
+                var candidates = (await ConfigDbQuery.ProfileItems(subid) ?? [])
+                    .Where(item => item.IsSub).ToList();
+                var carry = FavoritesLogic.MatchCarryOver(
+                    oldFavorites,
+                    candidates,
+                    (old, candidate) => CompareProfileItem(old, candidate, true),
+                    (old, candidate) => CompareProfileItem(old, candidate, false));
+                if (carry.Count > 0)
+                {
+                    await SetProfilesFavorite(carry.Select(item => item.IndexId), true);
+                    Logging.SaveLog(
+                        $"Favorites carry-over sub={subid} starred={oldFavorites.Count} carried={carry.Count}");
+                }
+            }
+        }
+
+        // SaeidN S28: manual import into Favorites stars the new configs.
+        if (importToFavorites && counter > 0 && idsBeforeImport != null)
+        {
+            var newIds = (await ConfigDbQuery.ProfileItemIndexes(string.Empty) ?? [])
+                .Where(id => !idsBeforeImport.Contains(id)).ToList();
+            if (newIds.Count > 0)
+            {
+                await SetProfilesFavorite(newIds, true);
+            }
+        }
+
         return counter;
     }
 
@@ -2196,6 +2300,12 @@ public static class ConfigDbHandler
             item.OverrideAddress = subItem.OverrideAddress;
             item.OverridePort = subItem.OverridePort;
             item.PreResolver = subItem.PreResolver;
+            item.MirrorUrl = subItem.MirrorUrl;
+            // SaeidN S9: the last-good health fields are owned by the
+            // subscription updater, never by an edit/save round-trip.
+            // SaeidN S25: CategoryId (and Pinned) likewise stay as stored;
+            // assignment goes through SetSubCategory only, so a stale
+            // item here cannot wipe a category.
         }
 
         if (item.Id.IsNullOrEmpty())
@@ -2222,6 +2332,311 @@ public static class ConfigDbHandler
             return -1;
         }
     }
+
+    // SaeidN S9: record the outcome of a subscription update on the sub
+    // itself (last-good time/hash/count, or the failure reason), without
+    // touching any other field. A failure keeps the previous last-good
+    // values, so the UI/log can show when it last worked.
+    public static async Task<int> SetSubUpdateHealth(
+        string id, bool success, string? contentHash, int profileCount, string? failureReason)
+    {
+        var item = await ConfigDbQuery.GetSubItem(id);
+        if (item is null)
+        {
+            return -1;
+        }
+        if (success)
+        {
+            item.LastSuccessTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (contentHash.IsNotEmpty())
+            {
+                item.LastContentHash = contentHash;
+            }
+            if (profileCount > 0)
+            {
+                item.LastProfileCount = profileCount;
+            }
+            item.LastFailureReason = null;
+        }
+        else
+        {
+            item.LastFailureReason = failureReason;
+        }
+        return await SQLiteHelper.Instance.UpdateAsync(item) > 0 ? 0 : -1;
+    }
+
+    // SaeidN: pin/unpin a subscription group (chip stays beside the selector).
+    public static async Task<int> SetSubPinned(string id, bool pinned)
+    {
+        var item = await ConfigDbQuery.GetSubItem(id);
+        if (item is null)
+        {
+            return -1;
+        }
+        item.Pinned = pinned;
+        return await SQLiteHelper.Instance.UpdateAsync(item) > 0 ? 0 : -1;
+    }
+
+    #region Sub categories (SaeidN S25)
+
+    private static bool _subCategoriesSeedChecked;
+    private static readonly SemaphoreSlim _subCategorySeedLock = new(1, 1);
+
+    /// <summary>
+    /// Seed Saeid's preset categories exactly once: only while the
+    /// 'seeded' marker row is absent. Deleting a preset afterwards
+    /// never resurrects it, and a backup a script pre-categorized
+    /// (categories already present, marker absent) is left untouched —
+    /// the marker is simply written. Tables are created here too, so a
+    /// restored pre-S25 / converter-made guiNDB.db gains them.
+    /// </summary>
+    public static async Task EnsureSubCategoriesSeeded()
+    {
+        if (_subCategoriesSeedChecked)
+        {
+            return;
+        }
+        await _subCategorySeedLock.WaitAsync();
+        try
+        {
+            if (_subCategoriesSeedChecked)
+            {
+                return;
+            }
+            SQLiteHelper.Instance.CreateTable<SubCategoryItem>();
+            SQLiteHelper.Instance.CreateTable<SubCategoryMetaItem>();
+            var marker = await SQLiteHelper.Instance.TableAsync<SubCategoryMetaItem>()
+                .FirstOrDefaultAsync(t => t.Id == SubCategoryLogic.SeededMetaId);
+            if (marker == null)
+            {
+                var existing = await SQLiteHelper.Instance.TableAsync<SubCategoryItem>().CountAsync();
+                if (existing == 0)
+                {
+                    foreach (var preset in SubCategoryLogic.Presets)
+                    {
+                        await SQLiteHelper.Instance.ReplaceAsync(new SubCategoryItem
+                        {
+                            Id = preset.Id,
+                            Name = preset.Name,
+                            Sort = preset.Sort,
+                        });
+                    }
+                }
+                await SQLiteHelper.Instance.ReplaceAsync(new SubCategoryMetaItem
+                {
+                    Id = SubCategoryLogic.SeededMetaId,
+                    Value = "1",
+                });
+            }
+            _subCategoriesSeedChecked = true;
+        }
+        finally
+        {
+            _subCategorySeedLock.Release();
+        }
+    }
+
+    // Forget the seed check so seeding can run again against a changed
+    // database (unit tests; a restore restarts the app anyway).
+    public static void ResetSubCategorySeedCheck() => _subCategoriesSeedChecked = false;
+
+    public static async Task<CategoryOpResult> CreateSubCategory(string? name)
+    {
+        var categories = await ConfigDbQuery.SubCategories();
+        if (SubCategoryLogic.ValidateName(name, categories) is { } error)
+        {
+            return CategoryOpResult.Fail(error);
+        }
+        var item = new SubCategoryItem
+        {
+            Id = Utils.GetGuid(false),
+            Name = SubCategoryLogic.NormalizeName(name)!,
+            Sort = (categories.Count > 0 ? categories.Max(t => t.Sort) : 0) + 10,
+        };
+        await SQLiteHelper.Instance.InsertAsync(item);
+        return CategoryOpResult.Success(item);
+    }
+
+    /// <summary>The named category, created when it does not exist yet
+    /// (typing a new name in the sub editor / assign menu).</summary>
+    public static async Task<CategoryOpResult> GetOrCreateSubCategory(string? name)
+    {
+        var categories = await ConfigDbQuery.SubCategories();
+        var existing = SubCategoryLogic.FindByName(categories, name);
+        return existing != null
+            ? CategoryOpResult.Success(existing)
+            : await CreateSubCategory(name);
+    }
+
+    public static async Task<CategoryOpResult> RenameSubCategory(string id, string? name)
+    {
+        var categories = await ConfigDbQuery.SubCategories();
+        var item = categories.FirstOrDefault(t => t.Id == id);
+        if (item == null)
+        {
+            return CategoryOpResult.Fail("Category not found.");
+        }
+        if (SubCategoryLogic.ValidateName(name, categories, id) is { } error)
+        {
+            return CategoryOpResult.Fail(error);
+        }
+        item.Name = SubCategoryLogic.NormalizeName(name)!;
+        await SQLiteHelper.Instance.UpdateAsync(item);
+        return CategoryOpResult.Success(item);
+    }
+
+    /// <summary>
+    /// Delete a category. Its subscriptions become uncategorized;
+    /// subscriptions themselves are never deleted here.
+    /// </summary>
+    public static async Task<CategoryOpResult> DeleteSubCategory(string id)
+    {
+        await EnsureSubCategoriesSeeded();
+        var item = await SQLiteHelper.Instance.TableAsync<SubCategoryItem>()
+            .FirstOrDefaultAsync(t => t.Id == id);
+        if (item == null)
+        {
+            return CategoryOpResult.Fail("Category not found.");
+        }
+        await SQLiteHelper.Instance.ExecuteAsync(
+            "update SubItem set CategoryId = null where CategoryId = ?", id);
+        await SQLiteHelper.Instance.DeleteAsync(item);
+        return CategoryOpResult.Success(item);
+    }
+
+    /// <summary>Assign one subscription to a category (null/empty id
+    /// = uncategorized). Touches CategoryId only.</summary>
+    public static async Task<int> SetSubCategory(string subId, string? categoryId)
+        => await SetSubsCategory([subId], categoryId);
+
+    public static async Task<int> SetSubsCategory(IEnumerable<string> subIds, string? categoryId)
+    {
+        await EnsureSubCategoriesSeeded();
+        var ids = subIds.Where(t => t.IsNotEmpty()).Distinct().ToList();
+        if (ids.Count == 0)
+        {
+            return -1;
+        }
+        if (categoryId.IsNotEmpty())
+        {
+            var exists = await SQLiteHelper.Instance.TableAsync<SubCategoryItem>()
+                .CountAsync(t => t.Id == categoryId);
+            if (exists == 0)
+            {
+                return -1;
+            }
+        }
+        foreach (var id in ids)
+        {
+            await SQLiteHelper.Instance.ExecuteAsync(
+                "update SubItem set CategoryId = ? where Id = ?",
+                categoryId.IsNotEmpty() ? categoryId : null, id);
+        }
+        return 0;
+    }
+
+    // SaeidN S26: show/hide a category in the top group selector.
+    // Writes Hidden only; subscriptions, order and assignments are
+    // untouched, and an active config in a hidden category keeps
+    // working (nothing about running/selecting it changes).
+    public static async Task<CategoryOpResult> SetSubCategoryHidden(string id, bool hidden)
+    {
+        await EnsureSubCategoriesSeeded();
+        // SaeidN S26: hiding also collapses the section, so its subs
+        // stay folded in subscription settings too (expandable by
+        // hand there; showing the category again leaves it collapsed
+        // until he expands it).
+        var changed = hidden
+            ? await SQLiteHelper.Instance.ExecuteAsync(
+                "update SubCategoryItem set Hidden = 1, Collapsed = 1 where Id = ?", id)
+            : await SQLiteHelper.Instance.ExecuteAsync(
+                "update SubCategoryItem set Hidden = 0 where Id = ?", id);
+        return changed > 0
+            ? CategoryOpResult.Success()
+            : CategoryOpResult.Fail("Category not found.");
+    }
+
+    // SaeidN S26: persist a category section's collapsed state,
+    // addressed by its (unique) display name because that is what a
+    // WPF group header knows. Uncategorized goes to the meta table;
+    // the synthetic "All" group (empty name) is never collapsed.
+    public static async Task<bool> SetSubCategoryCollapsedByName(string? name, bool collapsed)
+    {
+        if (name.IsNullOrEmpty())
+        {
+            return false;
+        }
+        await EnsureSubCategoriesSeeded();
+        if (string.Equals(name, SubCategoryLogic.UncategorizedName, StringComparison.OrdinalIgnoreCase))
+        {
+            await SQLiteHelper.Instance.ReplaceAsync(new SubCategoryMetaItem
+            {
+                Id = SubCategoryLogic.UncategorizedCollapsedMetaId,
+                Value = collapsed ? "1" : "0",
+            });
+            return true;
+        }
+        var changed = await SQLiteHelper.Instance.ExecuteAsync(
+            "update SubCategoryItem set Collapsed = ? where Name = ?", collapsed ? 1 : 0, name);
+        return changed > 0;
+    }
+
+    // SaeidN S26: reorder categories. Persists Sort only (10, 20, ... in
+    // the new display order), so the order travels in guiNDB.db through
+    // backup/restore and a subscription update never touches it.
+    // Uncategorized is synthetic and always last. Returns false when the
+    // move changes nothing (already at the edge / unknown id).
+    public static async Task<bool> MoveSubCategory(string id, EMove move)
+    {
+        var categories = await ConfigDbQuery.SubCategories();
+        var before = categories.ToDictionary(t => t.Id, t => t.Sort);
+        var moved = SubCategoryLogic.MovedCategories(categories, id, move);
+        if (moved == null)
+        {
+            return false;
+        }
+        foreach (var category in moved.Where(t => before[t.Id] != t.Sort))
+        {
+            await SQLiteHelper.Instance.ExecuteAsync(
+                "update SubCategoryItem set Sort = ? where Id = ?", category.Sort, category.Id);
+        }
+        return true;
+    }
+
+    // SaeidN S26: reorder one subscription within its own category.
+    // Persists SubItem.Sort only (renumbered 10, 20, ... over the whole
+    // flat list, other categories keep their relative order), so the
+    // order survives backup/restore (guiNDB.db) and subscription updates
+    // (the updater never writes Sort). Returns false on a no-op move.
+    public static async Task<bool> MoveSubWithinCategory(string subId, EMove move)
+    {
+        var subs = await ConfigDbQuery.SubItems() ?? [];
+        var categories = await ConfigDbQuery.SubCategories();
+        var before = subs.ToDictionary(t => t.Id, t => t.Sort);
+        var moved = SubCategoryLogic.MovedSubsWithinCategory(subs, categories, subId, move);
+        if (moved == null)
+        {
+            return false;
+        }
+        await SaveSubSorts(moved.Where(t => before[t.Id] != t.Sort));
+        return true;
+    }
+
+    /// <summary>
+    /// Persist subscription order: writes Sort only, never any other
+    /// field, so a stale row object cannot wipe category, pin or
+    /// update-health state (the Avalonia drag-drop path uses this too).
+    /// </summary>
+    public static async Task SaveSubSorts(IEnumerable<SubItem> subs)
+    {
+        foreach (var sub in subs.Where(t => t.Id.IsNotEmpty()))
+        {
+            await SQLiteHelper.Instance.ExecuteAsync(
+                "update SubItem set Sort = ? where Id = ?", sub.Sort, sub.Id);
+        }
+    }
+
+    #endregion Sub categories
 
     /// <summary>
     /// Remove servers associated with a subscription ID
@@ -2287,6 +2702,13 @@ public static class ConfigDbHandler
     /// <returns>0 if successful</returns>
     public static async Task<int> MoveToGroup(List<ProfileItem> lstProfile, string subid)
     {
+        // SaeidN S28: "Move to group > ★ Favorites" stars the configs;
+        // they stay in their own subscription (Favorites is a view, and
+        // writing the synthetic id as Subid would orphan them).
+        if (FavoritesLogic.IsFavoritesGroup(subid))
+        {
+            return await SetProfilesFavorite(lstProfile.Select(item => item.IndexId), true);
+        }
         foreach (var item in lstProfile)
         {
             item.Subid = subid;

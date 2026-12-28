@@ -27,6 +27,9 @@ public class SimpleViewLocator : IViewLocator
         Register<MainWindowViewModel, MainWindow>();
         Register<MsgViewModel, MsgView>();
         Register<OptionSettingViewModel, OptionSettingWindow>();
+        Register<PerAppPickerViewModel, PerAppPickerWindow>(); // SaeidN
+        Register<DirectExceptionsViewModel, DirectExceptionsWindow>(); // SaeidN S21
+        Register<DiagnosticsViewModel, DiagnosticsWindow>(); // SaeidN S7
         Register<ProfilesSelectViewModel, ProfilesSelectWindow>();
         Register<ProfilesViewModel, ProfilesView>();
         Register<RoutingRuleDetailsViewModel, RoutingRuleDetailsWindow>();
@@ -35,6 +38,8 @@ public class SimpleViewLocator : IViewLocator
         Register<StatusBarViewModel, StatusBarView>();
         Register<SubEditViewModel, SubEditWindow>();
         Register<SubSettingViewModel, SubSettingWindow>();
+        Register<SubCategoriesViewModel, SubCategoriesWindow>(); // SaeidN S25
+        Register<SpeedTestViewModel, SpeedTestWindow>(); // SaeidN S32
         Register<SubscriptionWorkflowViewModel, SubscriptionWorkflowView>();
         Register<ThemeSettingViewModel, ThemeSettingView>();
     }

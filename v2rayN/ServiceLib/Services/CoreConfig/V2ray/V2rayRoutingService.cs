@@ -6,6 +6,35 @@ public partial class CoreConfigV2rayService
     {
         try
         {
+            // SaeidN S21: «استثناهای مستقیم» first of all user-facing rules —
+            // ahead of the Per-App balancer, the Iran-preset routing set and
+            // any manual routing set, in TUN and proxy mode alike. (GenDns
+            // still inserts the DNS module's own inbound rules above these;
+            // those are internal queries, not user traffic.)
+            var directExceptions = DirectExceptionsLogic.EntriesOf(_config);
+            if (directExceptions.Count > 0)
+            {
+                var domains = directExceptions.Select(t => t.XrayDomain)
+                    .Where(t => t != null).Cast<string>().ToList();
+                var ips = directExceptions.Select(t => t.XrayIp)
+                    .Where(t => t != null).Cast<string>().ToList();
+                if (domains.Count > 0)
+                {
+                    _coreConfig.routing.rules.Add(new()
+                    {
+                        domain = domains,
+                        outboundTag = Global.DirectTag,
+                    });
+                }
+                if (ips.Count > 0)
+                {
+                    _coreConfig.routing.rules.Add(new()
+                    {
+                        ip = ips,
+                        outboundTag = Global.DirectTag,
+                    });
+                }
+            }
             if (context.IsTunEnabled)
             {
                 var tunRules = JsonUtils.Deserialize<List<RulesItem4Ray>>(EmbedUtils.GetEmbedText(Global.V2raySampleTunRules));
@@ -25,6 +54,47 @@ public partial class CoreConfigV2rayService
                     _coreConfig.routing.rules.Add(new()
                     {
                         process = lstDirectExe,
+                        outboundTag = Global.DirectTag,
+                    });
+                }
+                // SaeidN: per-app bypass - listed apps go direct (their DNS still goes to the
+                // DNS outbound, like the manual Process rule Saeid tested on PattN).
+                // S17: on Xray the rule is always emitted when the list is
+                // non-empty, pointing at the perapp-balancer; the toggle
+                // flips its override (direct / removed) through the API
+                // instead of restarting the core. The balancer only ever
+                // picks proxy-side outbounds by itself (selector "proxy",
+                // mirroring the group balancer's strategy), so before the
+                // initial override lands the listed apps use the tunnel.
+                var perAppApps = _config.PerAppItem?.Apps?.Where(t => t.IsNotEmpty()).ToList() ?? [];
+                if (perAppApps.Count > 0 && context.RunCoreType == ECoreType.Xray
+                    && GenPerAppBalancer() is { } perAppBalancerTag)
+                {
+                    _coreConfig.routing.rules.Add(new()
+                    {
+                        port = "53",
+                        process = perAppApps,
+                        outboundTag = Global.DnsOutboundTag,
+                    });
+                    _coreConfig.routing.rules.Add(new()
+                    {
+                        process = perAppApps,
+                        balancerTag = perAppBalancerTag,
+                    });
+                }
+                else if (perAppApps.Count > 0 && _config.PerAppItem is { Enabled: true })
+                {
+                    // v2fly (no balancer override API): old direct rule,
+                    // only while enabled; toggling reloads.
+                    _coreConfig.routing.rules.Add(new()
+                    {
+                        port = "53",
+                        process = perAppApps,
+                        outboundTag = Global.DnsOutboundTag,
+                    });
+                    _coreConfig.routing.rules.Add(new()
+                    {
+                        process = perAppApps,
                         outboundTag = Global.DirectTag,
                     });
                 }
@@ -64,12 +134,23 @@ public partial class CoreConfigV2rayService
                         GenRoutingUserRule(item2);
                     }
                 }
+                // S21: an IP exception must also catch a domain that
+                // resolves into it; AsIs never resolves for routing.
+                if (directExceptions.Any(t => t.XrayIp != null)
+                    && (_coreConfig.routing.domainStrategy.IsNullOrEmpty()
+                        || _coreConfig.routing.domainStrategy == Global.AsIs))
+                {
+                    _coreConfig.routing.domainStrategy = Global.IPIfNonMatch;
+                }
                 var balancerTagList = _coreConfig.routing.balancers
                     ?.Select(p => p.tag)
                     .ToList() ?? [];
                 if (balancerTagList.Count > 0)
                 {
-                    foreach (var rulesItem in _coreConfig.routing.rules.Where(r => balancerTagList.Contains(r.outboundTag + Global.BalancerTagSuffix)))
+                    // S17: never rewrite a user rule onto the Per-App balancer
+                    foreach (var rulesItem in _coreConfig.routing.rules.Where(r =>
+                                 r.outboundTag + Global.BalancerTagSuffix != Global.PerAppBalancerTag
+                                 && balancerTagList.Contains(r.outboundTag + Global.BalancerTagSuffix)))
                     {
                         rulesItem.balancerTag = rulesItem.outboundTag + Global.BalancerTagSuffix;
                         rulesItem.outboundTag = null;
@@ -81,6 +162,76 @@ public partial class CoreConfigV2rayService
         {
             Logging.SaveLog(_tag, ex);
         }
+    }
+
+    // SaeidN S17: the Per-App balancer + RoutingService API. Returns the
+    // balancer tag, or null when there is no proxy/direct outbound to
+    // flip between (the caller then keeps the old direct rule).
+    private string? GenPerAppBalancer()
+    {
+        var outboundTags = _coreConfig.outbounds.Select(t => t.tag).ToList();
+        var proxyTag = outboundTags.FirstOrDefault(t => t == Global.ProxyTag)
+            ?? outboundTags.FirstOrDefault(t => t.StartsWith(Global.ProxyTag, StringComparison.Ordinal));
+        if (proxyTag == null || !outboundTags.Contains(Global.DirectTag))
+        {
+            return null;
+        }
+        _coreConfig.routing.balancers ??= [];
+        if (_coreConfig.routing.balancers.All(t => t.tag != Global.PerAppBalancerTag))
+        {
+            // Mirror the group balancer's strategy when there is one, so
+            // the listed apps follow the same node choice as everything
+            // else while Per-App is off; a single proxy needs no strategy
+            // beyond picking it.
+            var groupStrategy = _coreConfig.routing.balancers
+                .FirstOrDefault(t => t.tag == Global.ProxyTag + Global.BalancerTagSuffix)?.strategy;
+            _coreConfig.routing.balancers.Add(new BalancersItem4Ray
+            {
+                tag = Global.PerAppBalancerTag,
+                selector = [Global.ProxyTag],
+                strategy = groupStrategy != null
+                    ? JsonUtils.Deserialize<BalancersStrategy4Ray>(JsonUtils.Serialize(groupStrategy))
+                    : new BalancersStrategy4Ray { type = "random" },
+                fallbackTag = proxyTag,
+            });
+        }
+        // S18: a random/roundRobin balancer with a fallbackTag
+        // requires a burstObservatory in Xray 26.x, or the core
+        // refuses to start. Pair it, covering the proxy selector.
+        if (_coreConfig.burstObservatory == null)
+        {
+            _coreConfig.burstObservatory = new BurstObservatory4Ray
+            {
+                subjectSelector = [Global.ProxyTag],
+                pingConfig = new()
+                {
+                    destination = ConfigTextHandler.Config.SpeedTestItem.SpeedPingTestUrl,
+                    interval = "5m",
+                    timeout = "30s",
+                    sampling = 2,
+                }
+            };
+        }
+        else
+        {
+            _coreConfig.burstObservatory.subjectSelector ??= [];
+            if (!_coreConfig.burstObservatory.subjectSelector.Contains(Global.ProxyTag))
+            {
+                _coreConfig.burstObservatory.subjectSelector.Add(Global.ProxyTag);
+            }
+        }
+        var localPort = _config.Inbound?.FirstOrDefault(t => t.Protocol == nameof(EInboundProtocol.socks))?.LocalPort
+            ?? 10808;
+        var apiPort = AetherPorts.Unreserved(
+            Utils.GetFreePort(localPort + (int)EInboundProtocol.perAppApi),
+            AetherPorts.ListenPortOf(_config.CoreBasicItem.AetherListenPort));
+        _coreConfig.api = new Api4Ray
+        {
+            tag = Global.PerAppApiTag,
+            listen = $"{Global.Loopback}:{apiPort}",
+            services = ["RoutingService"],
+        };
+        return Global.PerAppBalancerTag;
     }
 
     private void GenRoutingUserRule(RulesItem4Ray? userRule)

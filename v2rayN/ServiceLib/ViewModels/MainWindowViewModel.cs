@@ -296,10 +296,25 @@ public partial class MainWindowViewModel : MyReactiveObject
 
         #endregion AppEvents
 
+        // SaeidN: not SubscribeAsync — that queues every request and runs
+        // each full profile-list load in turn, so rapid group switching
+        // stacked up renders and looked like a hang. The coalescer is
+        // latest-wins; just hand it the request.
         ProfilesViewModel.RefreshServersRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SubscribeAsync(async _ => await RefreshServersDispatcherAsync());
+            .Subscribe(x => { _ = RefreshServersDispatcherAsync(); });
+
+        // SaeidN S11: smart select / auto-fallback changed the default
+        // server; move the grid highlight to the winner.
+        SmartSelectService.Instance.DefaultServerChangedAsync =
+            indexId => ProfilesViewModel.SelectDefaultProfileAsync(indexId);
+
+        // SaeidN S21: «برو به کانفیگ فعال» from the status bar.
+        StatusBarViewModel.GoToActiveRequested
+            .AsObservable()
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
+            .SubscribeAsync(async _ => await ProfilesViewModel.GoToActiveProfileAsync());
 
         var vmReloadRequestedList = new List<IObservable<RxVoid>>
         {
@@ -414,7 +429,11 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     #region Servers && Groups
 
-    private readonly SemaphoreSlim _refreshServersSemaphore = new(1, 1);
+    // SaeidN: coalesce refresh storms (10k+ profiles): requests during a
+    // refresh collapse into one extra refresh instead of queueing each.
+    private CoalescingRunner? _refreshCoalescer;
+
+    private CoalescingRunner RefreshCoalescer => _refreshCoalescer ??= new CoalescingRunner(RefreshServers);
 
     private async Task RefreshServers()
     {
@@ -426,21 +445,15 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     private async Task RefreshServersDispatcherAsync()
     {
-        //await Observable.Start(async () => await RefreshServers(), RxSchedulers.MainThreadScheduler);
-        await _refreshServersSemaphore.WaitAsync();
+        // SaeidN: latest-wins; the heavy profile load runs off the UI thread
+        // inside RefreshServersBiz, only the collection swap is marshalled.
         try
         {
-            await Signal.FromAsync(async () =>
-            {
-                await RefreshServers();
-                return RxVoid.Default;
-            })
-                .SubscribeOn(RxSchedulers.MainThreadScheduler)
-                .ToTask();
+            await RefreshCoalescer.RequestAsync();
         }
-        finally
+        catch (Exception ex)
         {
-            _refreshServersSemaphore.Release();
+            Logging.SaveLog("RefreshServersDispatcherAsync", ex);
         }
     }
 
@@ -591,13 +604,44 @@ public partial class MainWindowViewModel : MyReactiveObject
         }
     }
 
+    // SaeidN S9: the running subscription update, if any. Asking for an
+    // update while one is running cancels it (unfinished subs keep their
+    // last-good profiles) instead of stacking a second update-all.
+    private CancellationTokenSource? _subUpdateCts;
+
     public async Task UpdateSubscriptionProcess(string subId, bool blProxy)
     {
-        await Task.Run(async () =>
+        // SaeidN S28: "update current subscription" while the virtual
+        // Favorites group is selected has no single subscription to
+        // update; say so instead of a misleading "no valid subscription".
+        if (FavoritesLogic.IsFavoritesGroup(subId))
         {
-            var handler = new SubscriptionHandler(_config, blProxy, UpdateTaskHandler);
-            await handler.UpdateProcess(subId);
-        });
+            NoticeManager.Instance.Enqueue(
+                "Favorites is a virtual group — open a subscription to update it, or update all subscriptions.");
+            return;
+        }
+        var running = Interlocked.Exchange(ref _subUpdateCts, null);
+        if (running != null)
+        {
+            running.Cancel();
+            NoticeManager.Instance.Enqueue(ResUI.MsgSubUpdateCancelled);
+            return;
+        }
+
+        using var cts = new CancellationTokenSource();
+        _subUpdateCts = cts;
+        try
+        {
+            await Task.Run(async () =>
+            {
+                var handler = new SubscriptionHandler(_config, blProxy, UpdateTaskHandler);
+                await handler.UpdateProcess(subId, cts.Token);
+            });
+        }
+        finally
+        {
+            Interlocked.CompareExchange(ref _subUpdateCts, null, cts);
+        }
     }
 
     #endregion Subscription
@@ -702,7 +746,18 @@ public partial class MainWindowViewModel : MyReactiveObject
 
         try
         {
+            // SaeidN: powered off from the status-bar power button. Reloads
+            // (server/routing/TUN/Per-App changes, subscription updates)
+            // must not restart the core until it is enabled again.
+            if (!StatusBarViewModel.IsPowerEnabled)
+            {
+                StatusBarViewModel.RefreshPowerState();
+                StatusBarViewModel.SetPowerBusy(false);
+                return;
+            }
+
             SetReloadEnabled(false);
+            StatusBarViewModel.SetPowerBusy(true);
 
             RxSchedulers.MainThreadScheduler.Schedule(() =>
             {
@@ -723,10 +778,64 @@ public partial class MainWindowViewModel : MyReactiveObject
                 return;
             }
 
+            // SaeidN S28: Decoy222 guard — Xray refuses any generated
+            // config containing a Decoy222 outbound on Windows/macOS
+            // (selected config, group child, chain hop, custom/ECH
+            // outbound). Refuse here, before LoadCore stops anything:
+            // a running core keeps running on its previous config.
+            var decoy = Decoy222Logic.FindUnsupportedInContext(allResult.MainResult.Context)
+                        ?? Decoy222Logic.FindUnsupportedInContext(allResult.PreSocksResult?.Context);
+            if (decoy != null)
+            {
+                NoticeManager.Instance.SendMessageAndEnqueue(
+                    Decoy222Logic.UnsupportedMessage(decoy.Remarks));
+                Logging.SaveLog(
+                    $"Decoy222 guard: reload refused, offender {decoy.Remarks} ({decoy.IndexId}), default {profileItem.Remarks}");
+                return;
+            }
+
+            // SaeidN S31: translatable Decoy222 connects via sing-box
+            // tls.spoof (WinDivert) — proxy mode + administrator only.
+            // Refuse before LoadCore so TUN cannot crash Windows and a
+            // running core keeps running.
+            var spoof = Decoy222Logic.FindSpoofableInContext(allResult.MainResult.Context)
+                        ?? Decoy222Logic.FindSpoofableInContext(allResult.PreSocksResult?.Context);
+            if (spoof != null && allResult.MainResult.Context.IsTunEnabled)
+            {
+                NoticeManager.Instance.SendMessageAndEnqueue(Decoy222Logic.TunMessage(spoof.Remarks));
+                Logging.SaveLog($"SNI spoof guard: reload refused with TUN on, {spoof.Remarks} ({spoof.IndexId})");
+                return;
+            }
+            if (spoof != null && !Utils.IsAdministrator())
+            {
+                NoticeManager.Instance.SendMessageAndEnqueue(Decoy222Logic.AdminMessage(spoof.Remarks));
+                Logging.SaveLog($"SNI spoof guard: reload refused without administrator, {spoof.Remarks} ({spoof.IndexId})");
+                return;
+            }
+
             await Task.Run(async () =>
             {
                 await LoadCore(allResult.MainResult.Context, allResult.PreSocksResult?.Context);
-                await SysProxyHandler.UpdateSysProxy(_config, false);
+                // SaeidN S12: toggling options repeatedly could leave no
+                // core running at all (stale TUN adapter/routes or a
+                // leftover core from the previous reload), and every
+                // later toggle kept failing the same way. Verify the
+                // core actually runs after a reload; if not, retry once
+                // — LoadCore reaps orphans and removes the TUN device
+                // first, so the retry starts from a clean slate.
+                if (!CoreManager.Instance.IsCoreRunning && StatusBarViewModel.IsPowerEnabled)
+                {
+                    Logging.SaveLog("Reload: core not running after load, retrying once");
+                    NoticeManager.Instance.Enqueue("Core did not start; retrying once...");
+                    await Task.Delay(500);
+                    await LoadCore(allResult.MainResult.Context, allResult.PreSocksResult?.Context);
+                    Logging.SaveLog(CoreManager.Instance.IsCoreRunning
+                        ? "Reload: core running after retry"
+                        : "Reload: core still not running after retry");
+                }
+                // SaeidN: a failed start must not leave the system proxy
+                // pointing at a dead local port.
+                await SysProxyHandler.UpdateSysProxy(_config, !CoreManager.Instance.IsCoreRunning);
                 await Task.Delay(1000);
             });
             // PattN: the Aether core of the configuration is tested once it carries traffic (design 2.6.4)
@@ -773,6 +882,13 @@ public partial class MainWindowViewModel : MyReactiveObject
         finally
         {
             SetReloadEnabled(true);
+            // SaeidN: the power button now shows the real process state;
+            // stay busy only when a queued reload is about to run.
+            StatusBarViewModel.RefreshPowerState();
+            if (!_hasNextReloadJob)
+            {
+                StatusBarViewModel.SetPowerBusy(false);
+            }
             _reloadSemaphore.Release();
             //If there is a next reload job, execute it.
             if (_hasNextReloadJob)

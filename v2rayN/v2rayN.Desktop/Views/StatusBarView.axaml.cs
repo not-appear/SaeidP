@@ -13,7 +13,7 @@ public partial class StatusBarView : ReactiveUserControl<StatusBarViewModel>
 
         _config = ConfigTextHandler.Config;
 
-        txtRunningServerDisplay.Tapped += TxtRunningServerDisplay_Tapped;
+        txtActiveConfig.Tapped += TxtRunningServerDisplay_Tapped;
         txtRunningInfoDisplay.Tapped += TxtRunningServerDisplay_Tapped;
 
         this.WhenActivated(disposables =>
@@ -21,11 +21,38 @@ public partial class StatusBarView : ReactiveUserControl<StatusBarViewModel>
             //status bar
             this.OneWayBind(ViewModel, vm => vm.InboundDisplay, v => v.txtInboundDisplay.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.InboundLanDisplay, v => v.txtInboundLanDisplay.Text).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.RunningServerDisplay, v => v.txtRunningServerDisplay.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.ActiveConfigText, v => v.txtActiveConfig.Text).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.GoToActiveCmd, v => v.btnGoToActive).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.RunningInfoDisplay, v => v.txtRunningInfoDisplay.Text).DisposeWith(disposables);
+            ViewModel.WhenAnyValue(x => x.RunningInfoToolTipText)
+                .Subscribe(t => ToolTip.SetTip(brdRunningInfo, t)).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.SpeedProxyDisplay, v => v.txtSpeedProxyDisplay.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.SpeedDirectDisplay, v => v.txtSpeedDirectDisplay.Text).DisposeWith(disposables);
+            // SaeidN: power button. S11: drive the circle colour from
+            // code-behind too, so ON is unmistakably green.
+            this.BindCommand(ViewModel, vm => vm.PowerToggleCmd, v => v.btnPower).DisposeWith(disposables);
+            ViewModel.WhenAnyValue(x => x.IsCoreRunning)
+                .Subscribe(running =>
+                {
+                    var brush = new SolidColorBrush(Color.Parse(running ? "#16A34A" : "#737373"));
+                    powerCircle.Background = brush;
+                    txtPower.Foreground = brush;
+                })
+                .DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.EnableTun, v => v.togEnableTun.IsChecked).DisposeWith(disposables);
+            // SaeidN: per-app bypass toggle
+            this.Bind(ViewModel, vm => vm.EnablePerApp, v => v.togEnablePerApp.IsChecked).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.PerAppAppsCmd, v => v.btnPerAppApps).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.PerAppAppsText, v => v.btnPerAppApps.Content).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.DiagnosticsCmd, v => v.btnDiagnostics).DisposeWith(disposables); // SaeidN S7
+            // SaeidN S8: smart select + auto-fallback + Iran preset
+            this.BindCommand(ViewModel, vm => vm.SmartSelectCmd, v => v.btnSmartSelect).DisposeWith(disposables);
+            // SaeidN S23: Own List toggle + editor
+            this.Bind(ViewModel, vm => vm.EnableOwnList, v => v.togOwnList.IsChecked).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.OwnListText, v => v.togOwnList.Content).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.OwnListEditCmd, v => v.btnOwnListEdit).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.EnableSmartAuto, v => v.togSmartAuto.IsChecked).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.EnableIranPreset, v => v.togIranPreset.IsChecked).DisposeWith(disposables);
 
             this.Bind(ViewModel, vm => vm.SystemProxySelected, v => v.cmbSystemProxy.SelectedIndex).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedRouting, v => v.cmbRoutings2.SelectedItem).DisposeWith(disposables);

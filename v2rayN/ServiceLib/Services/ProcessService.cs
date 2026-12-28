@@ -93,22 +93,31 @@ public class ProcessService : IDisposable
                 catch { }
             }
 
+            // SaeidN: whole tree on every platform; a surviving child
+            // core keeps holding the local port for the next start.
             try
             {
-                if (Utils.IsNonWindows())
+                _process.Kill(true);
+            }
+            catch
+            {
+                try
                 {
-                    _process.Kill(true);
+                    _process.Kill();
                 }
+                catch { }
             }
-            catch { }
 
+            // SaeidN: wait until the core is really gone; starting the
+            // next core while this one still holds the local port made
+            // TUN-mode restarts die on bind ("Only one usage of each
+            // socket address...").
             try
             {
-                _process.Kill();
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await _process.WaitForExitAsync(cts.Token);
             }
             catch { }
-
-            await Task.Delay(100);
         }
         catch (Exception ex)
         {
@@ -164,7 +173,14 @@ public class ProcessService : IDisposable
                 }
                 catch { }
 
-                _process.Kill();
+                try
+                {
+                    _process.Kill(true);
+                }
+                catch
+                {
+                    _process.Kill();
+                }
             }
 
             _process.Dispose();

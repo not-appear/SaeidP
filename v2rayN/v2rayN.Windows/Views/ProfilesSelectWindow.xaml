@@ -20,6 +20,17 @@
 
     <Window.Resources>
         <conv:DelayColorConverter x:Key="DelayColorConverter" />
+        <!--  SaeidN S19: active profile is NOT a blue row (that is selection
+              only); it gets a green left bar, a green row number and bold
+              text, so active and selected stay distinguishable, including
+              when the active row is also selected.  -->
+        <Style x:Key="ActiveBoldTextBlock" TargetType="{x:Type TextBlock}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
     <DockPanel Margin="{StaticResource Margin8}">
@@ -45,19 +56,109 @@
         <Grid>
             <DockPanel>
                 <WrapPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top">
-                    <ListBox
-                        x:Name="lstGroup"
-                        MaxHeight="200"
+                    <!--  SaeidN: searchable group selector; one row however many subscriptions exist  -->
+                    <ComboBox
+                        x:Name="cmbGroup"
+                        Width="280"
+                        Margin="{StaticResource MarginLeftRight4}"
+                        VerticalAlignment="Center"
+                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.menuSubscription}"
                         AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}"
-                        FontSize="{DynamicResource StdFontSize}"
-                        ItemContainerStyle="{StaticResource MyChipListBoxItem}"
-                        Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBox}">
-                        <ListBox.ItemTemplate>
+                        IsEditable="True"
+                        IsTextSearchEnabled="False"
+                        MaxDropDownHeight="420"
+                        StaysOpenOnEdit="True"
+                        Style="{StaticResource MyOutlinedTextComboBox}"
+                        TextSearch.TextPath="Remarks"
+                        ToolTip="{x:Static resx:ResUI.menuSubscription}"
+                        VirtualizingPanel.IsVirtualizing="False">
+                        <ComboBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Remarks}" />
+                                <DockPanel MinWidth="240">
+                                    <TextBlock
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center"
+                                        DockPanel.Dock="Right"
+                                        Opacity="0.55"
+                                        Text="{Binding ServerCount}" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Text="{Binding Remarks}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
                             </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                        </ComboBox.ItemTemplate>
+                    <!--  SaeidN S25: collapsible category sections with counts.
+                          The synthetic "All" group has an empty name and
+                          renders without a header, first in the list.  -->
+                    <ComboBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="{x:Type GroupItem}">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="{x:Type GroupItem}">
+                                                <!--  SaeidN S32: alternating category section shade (subtle grey overlay, readable in light and dark); selection/hover still paint on the item itself  -->
+                                                <Border>
+                                                    <Border.Style>
+                                                        <Style TargetType="{x:Type Border}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Items[0].CategoryShadeAlt}" Value="True">
+                                                                    <Setter Property="Background" Value="#14808080" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                <!--  SaeidN S26: persisted collapse state  -->
+                                                <Expander
+                                                    Collapsed="CategoryExpander_Collapsed"
+                                                    Expanded="CategoryExpander_Expanded"
+                                                    IsExpanded="{Binding Items[0].CategoryExpanded, Mode=TwoWay}">
+                                                    <Expander.Header>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock FontWeight="Bold" Text="{Binding Name}" />
+                                                            <TextBlock Margin="6,0,0,0" Opacity="0.55" Text="{Binding ItemCount, StringFormat='({0})'}" />
+                                                        </StackPanel>
+                                                    </Expander.Header>
+                                                    <ItemsPresenter Margin="12,0,0,0" />
+                                                </Expander>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Name}" Value="">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="{x:Type GroupItem}">
+                                                        <ItemsPresenter />
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ComboBox.GroupStyle>
+                    <!--  SaeidN S32: shade the rows of alternate categories too (in case the item template paints its own background); hover/selection triggers come after, so they still win  -->
+                    <ComboBox.ItemContainerStyle>
+                        <Style BasedOn="{StaticResource MaterialDesignComboBoxItemStyle}" TargetType="{x:Type ComboBoxItem}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CategoryShadeAlt}" Value="True">
+                                    <Setter Property="Background" Value="#14808080" />
+                                </DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#26808080" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                    <Setter Property="Foreground" Value="Black" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ComboBox.ItemContainerStyle>
+                    </ComboBox>
 
                     <Button
                         x:Name="btnAutofitColumnWidth"
@@ -107,14 +208,37 @@
                             <EventSetter Event="Click" Handler="LstProfiles_ColumnHeader_Click" />
                         </Style>
 
+                        <!--  S19: themed row header with the green active bar,
+                              same as the main profiles grid  -->
+                        <Style TargetType="DataGridRowHeader">
+                            <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
+                            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
+                            <Style.Triggers>
+                                <Trigger Property="IsRowSelected" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                    <Setter Property="Foreground" Value="Black" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                    <Setter Property="BorderBrush" Value="#16A34A" />
+                                    <Setter Property="BorderThickness" Value="5,0,0,0" />
+                                    <Setter Property="Foreground" Value="#16A34A" />
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
                         <Style BasedOn="{StaticResource MaterialDesignDataGridCell}" TargetType="DataGridCell">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                    <Setter Property="FontWeight" Value="Bold" />
+                                </DataTrigger>
+                                <Trigger Property="IsSelected" Value="True">
                                     <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
                                     <Setter Property="Foreground" Value="Black" />
                                     <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                </DataTrigger>
+                                </Trigger>
                             </Style.Triggers>
                         </Style>
                     </DataGrid.Resources>
@@ -123,36 +247,43 @@
                             Width="80"
                             Binding="{Binding ConfigType}"
                             ExName="ConfigType"
+                            ElementStyle="{StaticResource ActiveBoldTextBlock}"
                             Header="{x:Static resx:ResUI.LvServiceType}" />
                         <base:MyDGTextColumn
                             Width="200"
                             Binding="{Binding Remarks}"
                             ExName="Remarks"
+                            ElementStyle="{StaticResource ActiveBoldTextBlock}"
                             Header="{x:Static resx:ResUI.LvRemarks}" />
                         <base:MyDGTextColumn
                             Width="200"
                             Binding="{Binding Address}"
                             ExName="Address"
+                            ElementStyle="{StaticResource ActiveBoldTextBlock}"
                             Header="{x:Static resx:ResUI.LvAddress}" />
                         <base:MyDGTextColumn
                             Width="100"
                             Binding="{Binding Port}"
                             ExName="Port"
+                            ElementStyle="{StaticResource ActiveBoldTextBlock}"
                             Header="{x:Static resx:ResUI.LvPort}" />
                         <base:MyDGTextColumn
                             Width="100"
                             Binding="{Binding Network}"
                             ExName="Network"
+                            ElementStyle="{StaticResource ActiveBoldTextBlock}"
                             Header="{x:Static resx:ResUI.LvTransportProtocol}" />
                         <base:MyDGTextColumn
                             Width="100"
                             Binding="{Binding StreamSecurity}"
                             ExName="StreamSecurity"
+                            ElementStyle="{StaticResource ActiveBoldTextBlock}"
                             Header="{x:Static resx:ResUI.LvTLS}" />
                         <base:MyDGTextColumn
                             Width="100"
                             Binding="{Binding SubRemarks}"
                             ExName="SubRemarks"
+                            ElementStyle="{StaticResource ActiveBoldTextBlock}"
                             Header="{x:Static resx:ResUI.LvSubscription}" />
                         <base:MyDGTextColumn
                             Width="100"
@@ -164,6 +295,13 @@
                                 <Style TargetType="{x:Type TextBlock}">
                                     <Setter Property="HorizontalAlignment" Value="Right" />
                                     <Setter Property="Foreground" Value="{Binding Delay, Converter={StaticResource DelayColorConverter}}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter Property="FontWeight" Value="Bold" />
+                                            <!-- S35: green delay on the green active fill was unreadable -->
+                                            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </base:MyDGTextColumn>
@@ -175,6 +313,11 @@
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="{x:Type TextBlock}">
                                     <Setter Property="HorizontalAlignment" Value="Right" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter Property="FontWeight" Value="Bold" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </base:MyDGTextColumn>

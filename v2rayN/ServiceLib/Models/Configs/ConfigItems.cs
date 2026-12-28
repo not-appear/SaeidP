@@ -76,6 +76,12 @@ public class GUIItem
 
     public bool EnableHWA { get; set; } = false;
     public bool EnableLog { get; set; } = true;
+
+    // SaeidN: the main-window power button. False means the user disabled
+    // the core: reloads (server/routing/TUN/Per-App changes, subscription
+    // updates) must not restart it until the power button enables it again.
+    // Defaults to true so existing configs keep starting the core as before.
+    public bool CoreEnabled { get; set; } = true;
     public string? RootCertProvider { get; set; }
     public string? SubConvertUrl { get; set; }
 }
@@ -156,6 +162,31 @@ public class TunModeItem
     public string IPv4Address { get; set; }
     public string IPv6Address { get; set; }
     public bool EnableBridge { get; set; }
+}
+
+// SaeidN: per-app bypass in TUN mode - the listed apps (exe names or full paths) go direct,
+// everything else follows the normal routing. Edited with the app picker beside the main-page
+// toggle (or in guiNConfig.json). BypassMode is always true for now; an include mode
+// (only the listed apps through the proxy) may come later.
+public class PerAppItem
+{
+    public bool Enabled { get; set; }
+    public bool BypassMode { get; set; } = true;
+    public List<string> Apps { get; set; } = ["firefox.exe"];
+}
+
+// SaeidN S21: «استثناهای مستقیم» — domains/IPs the user lists by hand that
+// always go direct, ahead of every routing set and the Iran preset, in TUN
+// and proxy mode alike. Edited in the window behind the status-bar button
+// (one entry per line); stored here in guiNConfig.json, so backup/restore
+// carries the list. Entries are stored normalized (see DirectExceptionsLogic).
+public class DirectExceptionsItem
+{
+    // SaeidN S23: the "Own List" pill toggle. Default true so lists saved
+    // by S21/S22 (no flag in guiNConfig.json) stay active; turning it off
+    // keeps the entries but stops injecting them.
+    public bool Enabled { get; set; } = true;
+    public List<string> Entries { get; set; } = [];
 }
 
 public class SpeedTestItem

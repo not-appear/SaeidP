@@ -64,7 +64,12 @@ public partial class CoreConfigContextBuilder
 
     private static async Task<CoreConfigContext> CreateContextAsync(Config config, ProfileItem node)
     {
-        var runCoreType = AppManager.Instance.GetCoreType(node, node.ConfigType);
+        // SaeidN S10: auto protocol -> core routing, with the reason logged
+        // once per connect/test build (not per GetCoreType call).
+        var choice = await ResolveCoreChoiceAsync(node);
+        var runCoreType = choice.Core;
+        Logging.SaveLog(
+            $"CoreRouting: '{node.Remarks}' [{node.ConfigType}] -> {runCoreType} ({choice.Reason})");
         var coreType = runCoreType == ECoreType.sing_box ? ECoreType.sing_box : ECoreType.Xray;
         return new CoreConfigContext
         {
@@ -367,6 +372,42 @@ public partial class CoreConfigContextBuilder
             };
         }
         return new CoreConfigContextBuilderAllResult(resolvedMainResult, preResult);
+    }
+
+    /// <summary>
+    ///     SaeidN S10: the core a node runs on. A single profile resolves by
+    ///     <see cref="CoreRouting.Resolve" /> (user pick, Settings, auto table);
+    ///     a group/chain with no explicit core pick resolves from its members,
+    ///     so a TUIC/AnyTLS/Naive member puts the whole group on sing-box
+    ///     instead of failing validation on Xray.
+    /// </summary>
+    private static async Task<CoreRouting.CoreChoice> ResolveCoreChoiceAsync(ProfileItem node)
+    {
+        if (!node.ConfigType.IsGroupType() || node.CoreType != null)
+        {
+            return AppManager.Instance.GetCoreChoice(node, node.ConfigType);
+        }
+
+        var childIds = (node.GetProtocolExtra().ChildItems ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (childIds.Length == 0)
+        {
+            return AppManager.Instance.GetCoreChoice(node, node.ConfigType);
+        }
+
+        var members = await ConfigDbQuery.GetProfileItemsByIndexIdsAsMap(childIds);
+        var memberTypes = members.Values
+            .Select(m => (m.ConfigType, (string?)m.GetNetwork()))
+            .ToList();
+        // SaeidN S31: a group holding a translatable Decoy222 member
+        // belongs on sing-box (tls.spoof), unless a member needs Xray.
+        if (members.Values.Any(Decoy222Logic.IsSpoofableHere)
+            && members.Values.All(m => CoreRouting.CanRun(ECoreType.sing_box, m.ConfigType, m.GetNetwork())))
+        {
+            return new CoreRouting.CoreChoice(ECoreType.sing_box,
+                "auto: a group member uses Decoy222 SNI spoofing (sing-box tls.spoof)");
+        }
+        return CoreRouting.ResolveGroup(null, node.ConfigType, memberTypes);
     }
 
     /// <summary>

@@ -31,6 +31,17 @@ global using ServiceLib.Models.Dto;
 global using ServiceLib.Models.Entities;
 global using ServiceLib.Resx;
 global using ServiceLib.Services;
+global using ServiceLib.Services.Diagnostics; // SaeidN S7: diagnostics
+global using ServiceLib.Services.Smart; // SaeidN S8: smart select + Iran preset
+global using ServiceLib.Services.Resilient; // SaeidN S9: resilient sub update + large-list pack
+global using ServiceLib.Services.CoreRouting; // SaeidN S10: auto protocol -> core routing
+global using ServiceLib.Services.DirectExceptions;
+global using ServiceLib.Services.SubCategories;
+global using ServiceLib.Services.Favorites; // SaeidN S28: Favorites // SaeidN S25: subscription categories // SaeidN S21
+global using ServiceLib.ViewModels; // SaeidN S21
 global using ServiceLib.Services.CoreConfig;
 global using ServiceLib.Services.Statistics;
 global using SQLite;
+global using ServiceLib.Services.SpeedTest; // SaeidN S32
+global using ServiceLib.Services.SelfUpdate; // SaeidN S33
+global using SaeidN.SelfUpdate; // SaeidN S33

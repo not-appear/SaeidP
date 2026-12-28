@@ -29,6 +29,9 @@ public class SimpleViewLocator : IDataTemplate
         RegisterViewFactory<MainWindowViewModel, MainWindow>();
         RegisterViewFactory<MsgViewModel, MsgView>();
         RegisterViewFactory<OptionSettingViewModel, OptionSettingWindow>();
+        RegisterViewFactory<PerAppPickerViewModel, PerAppPickerWindow>(); // SaeidN
+        RegisterViewFactory<DirectExceptionsViewModel, DirectExceptionsWindow>(); // SaeidN S21
+        RegisterViewFactory<DiagnosticsViewModel, DiagnosticsWindow>(); // SaeidN S7
         RegisterViewFactory<ProfilesSelectViewModel, ProfilesSelectWindow>();
         RegisterViewFactory<ProfilesViewModel, ProfilesView>();
         RegisterViewFactory<RoutingRuleDetailsViewModel, RoutingRuleDetailsWindow>();
@@ -37,6 +40,7 @@ public class SimpleViewLocator : IDataTemplate
         RegisterViewFactory<StatusBarViewModel, StatusBarView>();
         RegisterViewFactory<SubEditViewModel, SubEditWindow>();
         RegisterViewFactory<SubSettingViewModel, SubSettingWindow>();
+        RegisterViewFactory<SubCategoriesViewModel, SubCategoriesWindow>(); // SaeidN S25
         RegisterViewFactory<ThemeSettingViewModel, ThemeSettingView>();
     }
 
