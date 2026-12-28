@@ -3,7 +3,7 @@ using System.Windows.Media.Imaging;
 
 namespace v2rayN.Converters;
 
-// SaeidN: app icon PNG bytes -> ImageSource for the Per-App picker.
+// SaeidP: app icon PNG bytes -> ImageSource for the Per-App picker.
 public class ByteArrayToImageConverter : IValueConverter
 {
     public object? Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)

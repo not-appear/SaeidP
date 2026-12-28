@@ -48,31 +48,28 @@ public partial class StatusBarView
             this.OneWayBind(ViewModel, vm => vm.RunningInfoToolTipText, v => v.brdRunningInfo.ToolTip).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.SpeedProxyDisplay, v => v.txtSpeedProxyDisplay.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.SpeedDirectDisplay, v => v.txtSpeedDirectDisplay.Text).DisposeWith(disposables);
-            // SaeidN: power button. S11: drive the circle colour from
+            // SaeidP: power button. S11: drive the circle colour from
             // code-behind — the XAML DataTrigger bound against the view's
             // DataContext (never set to the view model here), so the
             // button stayed grey while the core was running.
+            // SaeidPG layer: 3-state calm AMOLED colours — connected emerald
+            // #2DD4A0, connecting amber #F59E0B/#FBBF24, off neutral slate.
             this.BindCommand(ViewModel, vm => vm.PowerToggleCmd, v => v.btnPower).DisposeWith(disposables);
-            ViewModel.WhenAnyValue(x => x.IsCoreRunning)
-                .Subscribe(running =>
-                {
-                    var brush = new SolidColorBrush(
-                        (Color)ColorConverter.ConvertFromString(running ? "#16A34A" : "#737373"));
-                    btnPower.Background = brush;
-                    txtPower.Foreground = brush;
-                })
+            ViewModel.WhenAnyValue(x => x.IsCoreRunning, x => x.IsPowerBusy)
+                .Subscribe(_ => ApplyConnectionVisual())
                 .DisposeWith(disposables);
+            ApplyConnectionVisual();
             this.OneWayBind(ViewModel, vm => vm.PowerButtonText, v => v.txtPower.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.PowerToolTipText, v => v.btnPower.ToolTip).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.EnableTun, v => v.togEnableTun.IsChecked).DisposeWith(disposables);
-            // SaeidN: per-app bypass toggle
+            // SaeidP: per-app bypass toggle
             this.Bind(ViewModel, vm => vm.EnablePerApp, v => v.togEnablePerApp.IsChecked).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.PerAppAppsCmd, v => v.btnPerAppApps).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.PerAppAppsText, v => v.btnPerAppApps.Content).DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.DiagnosticsCmd, v => v.btnDiagnostics).DisposeWith(disposables); // SaeidN S7
-            // SaeidN S8: smart select + auto-fallback + Iran preset
+            this.BindCommand(ViewModel, vm => vm.DiagnosticsCmd, v => v.btnDiagnostics).DisposeWith(disposables); // SaeidP S7
+            // SaeidP S8: smart select + auto-fallback + Iran preset
             this.BindCommand(ViewModel, vm => vm.SmartSelectCmd, v => v.btnSmartSelect).DisposeWith(disposables);
-            // SaeidN S23: Own List toggle + editor (code-behind bind, no DataContext)
+            // SaeidP S23: Own List toggle + editor (code-behind bind, no DataContext)
             this.Bind(ViewModel, vm => vm.EnableOwnList, v => v.togOwnList.IsChecked).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.OwnListText, v => v.togOwnList.Content).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.OwnListEditCmd, v => v.btnOwnListEdit).DisposeWith(disposables);
@@ -98,6 +95,28 @@ public partial class StatusBarView
         });
 
         _ = RefreshIcon();
+    }
+
+    private void ApplyConnectionVisual()
+    {
+        if (ViewModel == null)
+        {
+            return;
+        }
+        var state = SaeidPTheme.ResolveConnectionState(ViewModel.IsCoreRunning, ViewModel.IsPowerBusy);
+        btnPower.Background = ColorBrush(SaeidPTheme.PowerCircleHex(state));
+        btnPower.Foreground = ColorBrush(state == SaeidPTheme.ConnectionVisualState.Connected
+            ? SaeidPTheme.OnEmeraldHex
+            : SaeidPTheme.TextPrimaryHex);
+        txtPower.Foreground = ColorBrush(SaeidPTheme.PowerCaptionHex(state));
+        brdConnection.BorderBrush = ColorBrush(SaeidPTheme.ConnectionBorderHex(state));
+    }
+
+    private static SolidColorBrush ColorBrush(string hex)
+    {
+        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+        brush.Freeze();
+        return brush;
     }
 
     private async Task RefreshIcon()

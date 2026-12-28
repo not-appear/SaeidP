@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.SpeedTest;
 
-// SaeidN S32, S33 parity with SaeidNG 2.4.7.12: the in-app
+// SaeidP S32, S33 parity with SaeidPG 2.4.7.12: the in-app
 // download+upload speed test (Ookla-like, short). Pure logic only —
 // endpoints, caps, Mbps maths, composite score, date/network labels,
 // exit-IP parsing and the full-spec snapshot — so the rules are

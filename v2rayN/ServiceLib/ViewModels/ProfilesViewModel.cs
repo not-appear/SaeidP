@@ -8,7 +8,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     public Interaction<RxVoid, RxVoid> ProfilesFocusInteraction { get; } = new();
     public Interaction<string, RxVoid> ShareServerInteraction { get; } = new();
     public Interaction<RxVoid, RxVoid> DispatcherRefreshServersBizInteraction { get; } = new();
-    // SaeidN S11: scroll the (newly) selected row into view after smart
+    // SaeidP S11: scroll the (newly) selected row into view after smart
     // select / auto-fallback switches the default server.
     public Interaction<RxVoid, RxVoid> ScrollToSelectedInteraction { get; } = new();
     public Interaction<RxVoid, RxVoid> AdjustMainLvColWidthInteraction { get; } = new();
@@ -20,12 +20,12 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     private string _serverFilter = string.Empty;
     private readonly Dictionary<string, bool> _dicHeaderSort = new();
-    // SaeidN S19: every grid test run still going. Starting a second
+    // SaeidP S19: every grid test run still going. Starting a second
     // test used to overwrite the single service reference, so Stop only
     // cancelled the newest run and the earlier one kept its cores (and
     // the Stop button) alive -- "Stop doesn't stop".
     private readonly ConcurrentDictionary<SpeedtestService, byte> _activeSpeedtestServices = new();
-    // SaeidN S13: stop must be authoritative. Each run gets a generation;
+    // SaeidP S13: stop must be authoritative. Each run gets a generation;
     // pressing Stop invalidates it, so queued/in-flight results from the
     // cancelled run are dropped instead of streaming into the grid after
     // the button disappeared (his S12 report). S19: a new run stops the
@@ -35,11 +35,11 @@ public partial class ProfilesViewModel : MyReactiveObject
     // the button of a run started after it.
     private int _speedTestGeneration;
     private string? _pendingSelectIndexId;
-    // SaeidN S21: go-to-active switches the group itself and refreshes
+    // SaeidP S21: go-to-active switches the group itself and refreshes
     // deterministically; the selection-change subscription must not also
     // fire a coalesced refresh that swaps the list after the scroll.
     private bool _suppressSubChange;
-    // SaeidN S29: star button beside the filter box toggles into
+    // SaeidP S29: star button beside the filter box toggles into
     // Favorites and back to the group that was selected before entering
     // it (however Favorites was entered: button or dropdown). The
     // synthetic "All" group has a null/empty id, hence the has-flags.
@@ -48,11 +48,11 @@ public partial class ProfilesViewModel : MyReactiveObject
     private string? _lastSelectedSubId;
     private bool _hasLastSelectedSub;
 
-    // SaeidN: IndexId -> row, rebuilt on each refresh, so speed-test and
+    // SaeidP: IndexId -> row, rebuilt on each refresh, so speed-test and
     // statistics updates over 10k+ rows are O(1) instead of a linear scan.
     private Dictionary<string, ProfileItemModel> _profileByIndexId = new();
 
-    // SaeidN: generation of the latest profile-list load. Picking groups in
+    // SaeidP: generation of the latest profile-list load. Picking groups in
     // quick succession supersedes earlier loads; a superseded load must not
     // swap (and re-render thousands of rows) only to be replaced at once.
     private int _refreshGeneration;
@@ -65,11 +65,11 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public BulkObservableCollection<SubItem> SubItems { get; } = [];
 
-    // SaeidN: pinned groups, shown as chips beside the group selector
+    // SaeidP: pinned groups, shown as chips beside the group selector
     // dropdown so they stay visible however many subs exist.
     public BulkObservableCollection<SubItem> PinnedSubItems { get; } = [];
 
-    // SaeidN S12: true while a delay/real-delay/speed test run is active,
+    // SaeidP S12: true while a delay/real-delay/speed test run is active,
     // so the Stop button shows (upstream only had Esc, undiscoverable).
     [Reactive]
     public partial bool IsSpeedTesting { get; set; }
@@ -82,22 +82,22 @@ public partial class ProfilesViewModel : MyReactiveObject
     [Reactive]
     public partial SubItem SelectedSub { get; set; }
 
-    // SaeidN: the synthetic "All" group cannot be pinned; neither can
+    // SaeidP: the synthetic "All" group cannot be pinned; neither can
     // the synthetic Favorites group (S28) — it is already at the top.
     public bool CanPinSelectedSub => SelectedSub?.Id.IsNotEmpty() == true
                                      && !FavoritesLogic.IsFavoritesGroup(SelectedSub.Id);
 
-    // SaeidN S28: Favorites (and "All") are not subscriptions, so
+    // SaeidP S28: Favorites (and "All") are not subscriptions, so
     // edit/delete subscription do not apply while they are selected.
     public bool CanEditSelectedSub => SelectedSub?.Id.IsNotEmpty() == true
                                       && !FavoritesLogic.IsFavoritesGroup(SelectedSub.Id);
 
-    // SaeidN S28: empty-state hint over the grid, only in Favorites
+    // SaeidP S28: empty-state hint over the grid, only in Favorites
     // with nothing starred (and no search filter hiding rows).
     [Reactive]
     public partial bool ShowFavoritesEmpty { get; set; }
 
-    // SaeidN S29: star button beside the filter box. Filled star +
+    // SaeidP S29: star button beside the filter box. Filled star +
     // highlighted button while Favorites is the selected group, hollow
     // star otherwise; the count is the Favorites group count (kept
     // current by RefreshServerCountsAsync / RefreshSubscriptions).
@@ -116,14 +116,14 @@ public partial class ProfilesViewModel : MyReactiveObject
         }
     }
 
-    // SaeidN S20: config count beside the closed subscription box.
+    // SaeidP S20: config count beside the closed subscription box.
     // Bound from code-behind (OneWayBind): the views' DataContext is
     // never set, so the S19 XAML {Binding SelectedSub.ServerCount}
     // silently rendered nothing. Raised on selection change and after
     // every in-place count refresh (sub add/update).
     public string SelectedSubCountText => SelectedSub == null ? string.Empty : $"({SelectedSub.ServerCount})";
 
-    // SaeidN: binding target for the searchable group dropdown. Typing in the
+    // SaeidP: binding target for the searchable group dropdown. Typing in the
     // dropdown (or filtering its list) can transiently null the control's
     // selection; that must not clear the real selected group.
     public SubItem SelectedSubGroup
@@ -138,7 +138,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         }
     }
 
-    // SaeidN: what the group dropdown may write back. Typing/filtering can
+    // SaeidP: what the group dropdown may write back. Typing/filtering can
     // transiently null the combo selection, and the binding/restore paths
     // can re-set the group already selected; accepting either re-notified
     // and re-bound the combo and fed the selection/text/filter loop that
@@ -189,7 +189,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> RemoveInvalidServerResultCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> FastRealPingCmd { get; }
 
-    // SaeidN S9: prune the current group to its best profiles.
+    // SaeidP S9: prune the current group to its best profiles.
     public ReactiveCommand<RxVoid, RxVoid> KeepTop100Cmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> KeepTop200Cmd { get; }
 
@@ -205,11 +205,11 @@ public partial class ProfilesViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> EditSubCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> DeleteSubCmd { get; }
 
-    // SaeidN: select a group from the pinned chips; pin/unpin a group.
+    // SaeidP: select a group from the pinned chips; pin/unpin a group.
     public ReactiveCommand<SubItem, RxVoid> SelectSubCmd { get; }
-    // SaeidN S28: star/unstar the selected config(s).
+    // SaeidP S28: star/unstar the selected config(s).
     public ReactiveCommand<RxVoid, RxVoid> ToggleFavoriteCmd { get; }
-    // SaeidN S29: star button beside the filter box: into Favorites,
+    // SaeidP S29: star button beside the filter box: into Favorites,
     // or back to the previous group.
     public ReactiveCommand<RxVoid, RxVoid> ToggleFavoritesGroupCmd { get; }
     public ReactiveCommand<SubItem, RxVoid> TogglePinSubCmd { get; }
@@ -234,7 +234,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             .DistinctUntilChanged()
             .Subscribe(selected =>
             {
-                // SaeidN S29: entering Favorites (button or dropdown)
+                // SaeidP S29: entering Favorites (button or dropdown)
                 // remembers the group left behind, so the star button
                 // can return to it. RefreshSubscriptions replacing the
                 // selected item with a fresh object of the same id does
@@ -525,7 +525,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
         await RefreshServers();
 
-        // SaeidN: never await the focus interaction here. This runs inside
+        // SaeidP: never await the focus interaction here. This runs inside
         // SubscribeAsync, which serializes selection changes; a handler
         // that is slow, throws, or never sets its output would stall every
         // later group pick behind it. Fire it and move on.
@@ -533,16 +533,16 @@ public partial class ProfilesViewModel : MyReactiveObject
         Logging.SaveLog($"ProfilesViewModel SubSelectedChanged end ms={stopwatch.ElapsedMilliseconds}");
     }
 
-    // SaeidN: pinned groups in subscription order; the synthetic all-groups
+    // SaeidP: pinned groups in subscription order; the synthetic all-groups
     // entry (no id) can never be pinned.
-    // SaeidN S26: pinned chips sit in the top bar too, so a hidden
+    // SaeidP S26: pinned chips sit in the top bar too, so a hidden
     // category's subs leave the chips as well (still in settings).
     public static List<SubItem> PinnedSubs(IEnumerable<SubItem> subItems)
         => subItems.Where(t => t.Pinned && t.Id.IsNotEmpty()
                                && !FavoritesLogic.IsFavoritesGroup(t.Id)
                                && !t.CategoryHidden).ToList();
 
-    // SaeidN S12: highlight the pinned chip of the selected group.
+    // SaeidP S12: highlight the pinned chip of the selected group.
     private void RefreshPinnedActive()
     {
         foreach (var item in PinnedSubItems)
@@ -551,11 +551,11 @@ public partial class ProfilesViewModel : MyReactiveObject
         }
     }
 
-    // SaeidN S25: categories for the group selector's context menu.
+    // SaeidP S25: categories for the group selector's context menu.
     public async Task<List<SubCategoryItem>> GetSubCategoriesAsync()
         => await ConfigDbQuery.SubCategories();
 
-    // SaeidN S25: assign a subscription to a category (null = none)
+    // SaeidP S25: assign a subscription to a category (null = none)
     // from the group selector / pinned chip context menu, then refresh
     // the grouped dropdown in place (selection is preserved by
     // RefreshSubscriptions).
@@ -596,7 +596,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             return;
         }
-        // SaeidN: update in place. A full RefreshSubscriptions here could
+        // SaeidP: update in place. A full RefreshSubscriptions here could
         // reset a just-picked group back to "All".
         sub.Pinned = pinned;
         foreach (var item in SubItems.Where(t => t.Id == sub.Id))
@@ -608,7 +608,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         this.RaisePropertyChanged(nameof(SelectedSub));
     }
 
-    // SaeidN S29: star button beside the filter box. One click goes to
+    // SaeidP S29: star button beside the filter box. One click goes to
     // the ★ Favorites group (also still in the dropdown), the next
     // click returns to the group selected before Favorites; when that
     // group is gone (deleted sub) or none is remembered (app started
@@ -636,7 +636,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         }
     }
 
-    // SaeidN S28: star button on a row. The config stays in its own
+    // SaeidP S28: star button on a row. The config stays in its own
     // subscription; Favorites is only a view over the flag. Unstarring
     // while looking at Favorites removes the row from this view (the
     // config itself is untouched in its home group).
@@ -750,7 +750,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public async Task RefreshServersBiz()
     {
-        // SaeidN: snapshot the inputs, load + join off the UI thread (10k+
+        // SaeidP: snapshot the inputs, load + join off the UI thread (10k+
         // rows froze the window), then swap the collection on the UI thread.
         // A newer selection supersedes this load: drop its result instead of
         // rendering thousands of rows that are already stale.
@@ -791,7 +791,7 @@ public partial class ProfilesViewModel : MyReactiveObject
                     selected ??= indexId.IsNotEmpty() ? _profileByIndexId.GetValueOrDefault(indexId) : null;
                     SelectedProfile = selected ?? lstModel.First();
                 }
-                // SaeidN S28: Favorites empty-state hint follows the swap.
+                // SaeidP S28: Favorites empty-state hint follows the swap.
                 ShowFavoritesEmpty = FavoritesLogic.IsFavoritesGroup(subId)
                                      && ProfileItems.Count == 0
                                      && filter.IsNullOrEmpty();
@@ -807,14 +807,14 @@ public partial class ProfilesViewModel : MyReactiveObject
             Logging.SaveLog($"ProfilesViewModel RefreshServersBiz supersededAfterSwap gen={generation}");
             return;
         }
-        // SaeidN S19: keep the group counts current in place. A newly
+        // SaeidP S19: keep the group counts current in place. A newly
         // added subscription is created with count 0 and its update only
         // refreshed the profile grid, so the dropdown kept showing 0
         // until restart. Refreshing here covers sub add/update, import,
         // delete and move-to-group, which all end in a server refresh.
         await RefreshServerCountsAsync();
 
-        // SaeidN: one timing line per group switch, so a hang screenshot's
+        // SaeidP: one timing line per group switch, so a hang screenshot's
         // log shows exactly which stage (load / UI swap / render) ate the
         // time — or that selection never reached here at all.
         Logging.SaveLog(
@@ -824,7 +824,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// SaeidN S11: the default server changed outside the grid (smart
+    /// SaeidP S11: the default server changed outside the grid (smart
     /// select, auto-fallback). Move the row highlight and the active
     /// marker to it and scroll it into view; when the winner is not in
     /// the group currently shown, refresh the list with it pending.
@@ -860,7 +860,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     }
 
     /// <summary>
-    /// SaeidN S21: «برو به کانفیگ فعال» — switch to the active config's
+    /// SaeidP S21: «برو به کانفیگ فعال» — switch to the active config's
     /// subscription (even when another group is on screen), clear any
     /// filter that would hide it, then select + scroll to its row.
     /// </summary>
@@ -875,7 +875,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             await RefreshSubscriptions();
         }
-        // SaeidN S28: already in Favorites and the active config is
+        // SaeidP S28: already in Favorites and the active config is
         // starred — stay in Favorites instead of jumping to its home
         // subscription. Otherwise the active config's own group; the
         // synthetic "All" group (first, empty id) when it has no sub or
@@ -911,7 +911,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         await SelectDefaultProfileAsync(active.IndexId);
     }
 
-    // SaeidN S19: refill ServerCount on the existing group items (the
+    // SaeidP S19: refill ServerCount on the existing group items (the
     // pinned chips share the same objects) without replacing the
     // collection or touching the selection.
     public async Task RefreshServerCountsAsync()
@@ -938,7 +938,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     public async Task RefreshSubscriptions()
     {
         var subItems = await ConfigDbQuery.SubItems();
-        // SaeidN S28: "All", then the virtual "★ Favorites", then the
+        // SaeidP S28: "All", then the virtual "★ Favorites", then the
         // subscriptions grouped by category.
         subItems.Insert(0, FavoritesLogic.CreateGroupItem());
         // S30: CreateAllGroupItem, not a bare SubItem — the synthetic
@@ -946,16 +946,16 @@ public partial class ProfilesViewModel : MyReactiveObject
         // (see SubCategoryLogic.CreateAllGroupItem).
         subItems.Insert(0, SubCategoryLogic.CreateAllGroupItem(ResUI.AllGroupServers));
 
-        // SaeidN: per-group server counts for the group selector dropdown.
+        // SaeidP: per-group server counts for the group selector dropdown.
         await ConfigDbQuery.FillServerCounts(subItems);
 
         SubItems.ReplaceRange(subItems);
 
-        // SaeidN: pinned chips beside the selector.
+        // SaeidP: pinned chips beside the selector.
         PinnedSubItems.ReplaceRange(PinnedSubs(subItems));
         RefreshPinnedActive();
 
-        // SaeidN: keep the group the user is looking at across a refresh;
+        // SaeidP: keep the group the user is looking at across a refresh;
         // only fall back to the saved group, then "All", when it is gone.
         SelectedSub = ResolveSelectedSub(subItems, SelectedSub?.Id, _config.SubIndexId);
         this.RaisePropertyChanged(nameof(SelectedSubCountText));
@@ -993,7 +993,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
         await ConfigTextHandler.SetDefaultServer(lstModel);
 
-        // SaeidN: dictionary lookups instead of joining every ProfileExItem
+        // SaeidP: dictionary lookups instead of joining every ProfileExItem
         // and statistic row against the (possibly 10k+) profile list.
         var dicServerStat = ((_config.GuiItem.EnableStatistics ? StatisticsManager.Instance.ServerStat : null) ?? [])
             .Where(t => t.IndexId.IsNotEmpty())
@@ -1029,7 +1029,9 @@ public partial class ProfilesViewModel : MyReactiveObject
                 IsFavorite = t.IsFavorite,
                 HasSpeedTest = t.IndexId.IsNotEmpty() && speedTestedIds.Contains(t.IndexId),
                 DialMode = t.DialMode,
-                // SaeidN S28: Decoy222 badge; Custom configs carry the
+                CfDialModeEnabled = t.CfDialModeEnabled,
+                CfDialModeMode = t.CfDialModeMode,
+                // SaeidP S28: Decoy222 badge; Custom configs carry the
                 // dialMode inside their file, not the DialMode field.
                 IsSpoofable = Decoy222Logic.IsTranslatable(t.ConfigType, t.Network,
                     t.StreamSecurity, t.DialMode),
@@ -1141,6 +1143,70 @@ public partial class ProfilesViewModel : MyReactiveObject
         }
     }
 
+    // SaeidP (SaeidPG layer): reversible Cloudflare dialMode preset dialog for
+    // the selected config. Applies/restores the five fields and refreshes the
+    // grid; a change to the active config restarts the tunnel.
+    public async Task OpenCfDialModeAsync(ProfileItemModel? row)
+    {
+        var indexId = row?.IndexId;
+        if (indexId.IsNullOrEmpty())
+        {
+            NoticeManager.Instance.Enqueue(ResUI.PleaseSelectServer);
+            return;
+        }
+        var item = await ConfigDbQuery.GetProfileItem(indexId);
+        if (item is null)
+        {
+            NoticeManager.Instance.Enqueue(ResUI.PleaseSelectServer);
+            return;
+        }
+        var cfViewModel = new CfDialModeViewModel(item);
+        await AppManager.Instance.WindowDialog.ShowDialogAsync(cfViewModel);
+        if (cfViewModel.IsModified)
+        {
+            await RefreshServers();
+            if (cfViewModel.ResultMessage.IsNotEmpty())
+            {
+                NoticeManager.Instance.Enqueue(cfViewModel.ResultMessage);
+            }
+        }
+        if (cfViewModel.SelectedChanged)
+        {
+            Reload();
+        }
+    }
+
+    // SaeidP (SaeidPG layer): the subscription preset dialog for the group
+    // selected in the top selector (a real subscription, not All/Favorites).
+    public async Task OpenSubscriptionCfDialModeAsync()
+    {
+        var sub = SelectedSub;
+        if (sub == null || sub.Id.IsNullOrEmpty() || FavoritesLogic.IsFavoritesGroup(sub.Id))
+        {
+            return;
+        }
+        var subItem = await ConfigDbQuery.GetSubItem(sub.Id);
+        if (subItem is null)
+        {
+            return;
+        }
+        var cfViewModel = new CfDialModeViewModel(subItem);
+        await AppManager.Instance.WindowDialog.ShowDialogAsync(cfViewModel);
+        if (cfViewModel.IsModified)
+        {
+            await RefreshServers();
+            await RefreshSubscriptions();
+            if (cfViewModel.ResultMessage.IsNotEmpty())
+            {
+                NoticeManager.Instance.Enqueue(cfViewModel.ResultMessage);
+            }
+        }
+        if (cfViewModel.SelectedChanged)
+        {
+            Reload();
+        }
+    }
+
     public async Task RemoveServerAsync()
     {
         var lstSelected = await GetProfileItems(true);
@@ -1239,7 +1305,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             return;
         }
 
-        // SaeidN S28: Decoy222 guard — refuse before changing the
+        // SaeidP S28: Decoy222 guard — refuse before changing the
         // default or reloading, so a running core keeps running and no
         // core is started with a config Xray will refuse on Windows.
         // (A group containing a Decoy222 child is caught in Reload,
@@ -1252,7 +1318,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             return;
         }
 
-        // SaeidN S31: translatable Decoy222 connects via sing-box
+        // SaeidP S31: translatable Decoy222 connects via sing-box
         // tls.spoof — proxy mode + administrator only; refuse before
         // switching the default so nothing is disturbed.
         if (Decoy222Logic.IsSpoofableHere(item) && _config.TunModeItem.EnableTun)
@@ -1341,7 +1407,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         NoticeManager.Instance.Enqueue(string.Format(ResUI.RemoveInvalidServerResultTip, count));
     }
 
-    // SaeidN S9 (item 5): prune the current group to its best N profiles
+    // SaeidP S9 (item 5): prune the current group to its best N profiles
     // by delay/health. The active profile, the current selection and
     // group/complex containers always survive; a confirm dialog shows
     // exactly how many rows would go before anything is removed.
@@ -1397,7 +1463,7 @@ public partial class ProfilesViewModel : MyReactiveObject
                 profile.IndexId,
                 delay,
                 score,
-                // SaeidN S28: starred configs are never pruned by Keep Best.
+                // SaeidP S28: starred configs are never pruned by Keep Best.
                 protectedIds.Contains(profile.IndexId) || profile.ConfigType.IsComplexType()
                 || profile.IsFavorite);
         }).ToList();
@@ -1518,7 +1584,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             return;
         }
 
-        // SaeidN S19: one grid test at a time; a new run stops the old
+        // SaeidP S19: one grid test at a time; a new run stops the old
         // instead of stacking cores Stop could no longer reach.
         ServerSpeedtestStop();
 
@@ -1529,7 +1595,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             {
                 return; // stopped or superseded run: drop late results
             }
-            // SaeidN S9: stream results into the grid in small batches.
+            // SaeidP S9: stream results into the grid in small batches.
             // Scheduling one UI job per finished row over a 2,460-row
             // group floods the dispatcher; rows still fill in live, just
             // ~10x per second instead of thousands of times.
@@ -1546,7 +1612,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             }
             await Task.CompletedTask;
         });
-        // SaeidN S12: surface the run so a Stop button can show; partial
+        // SaeidP S12: surface the run so a Stop button can show; partial
         // results already streamed into the grid are kept on cancel.
         _activeSpeedtestServices.TryAdd(speedtestService, 0);
         IsSpeedTesting = true;

@@ -6,7 +6,7 @@ public partial class CoreConfigV2rayService
     {
         try
         {
-            // SaeidN S21: «استثناهای مستقیم» first of all user-facing rules —
+            // SaeidP S21: «استثناهای مستقیم» first of all user-facing rules —
             // ahead of the Per-App balancer, the Iran-preset routing set and
             // any manual routing set, in TUN and proxy mode alike. (GenDns
             // still inserts the DNS module's own inbound rules above these;
@@ -57,7 +57,7 @@ public partial class CoreConfigV2rayService
                         outboundTag = Global.DirectTag,
                     });
                 }
-                // SaeidN: per-app bypass - listed apps go direct (their DNS still goes to the
+                // SaeidP: per-app bypass - listed apps go direct (their DNS still goes to the
                 // DNS outbound, like the manual Process rule Saeid tested on PattN).
                 // S17: on Xray the rule is always emitted when the list is
                 // non-empty, pointing at the perapp-balancer; the toggle
@@ -164,7 +164,7 @@ public partial class CoreConfigV2rayService
         }
     }
 
-    // SaeidN S17: the Per-App balancer + RoutingService API. Returns the
+    // SaeidP S17: the Per-App balancer + RoutingService API. Returns the
     // balancer tag, or null when there is no proxy/direct outbound to
     // flip between (the caller then keeps the old direct rule).
     private string? GenPerAppBalancer()

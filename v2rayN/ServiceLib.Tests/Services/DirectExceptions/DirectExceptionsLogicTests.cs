@@ -2,7 +2,7 @@ using TUnit.Assertions.Enums;
 
 namespace ServiceLib.Tests.Services.DirectExceptions;
 
-// SaeidN S21: «استثناهای مستقیم» parsing/normalizing + injection precedence.
+// SaeidP S21: «استثناهای مستقیم» parsing/normalizing + injection precedence.
 public class DirectExceptionsLogicTests
 {
     [Test]
@@ -211,7 +211,7 @@ public class DirectExceptionsLogicTests
             },
         };
         var root = Path.Combine(Path.GetTempPath(),
-            "saeidn-ownlist-test-" + Guid.NewGuid().ToString("N"));
+            "saeidp-ownlist-test-" + Guid.NewGuid().ToString("N"));
         try
         {
             var guiConfigs = Path.Combine(root, "src", "guiConfigs");

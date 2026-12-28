@@ -4,7 +4,7 @@ using System.Windows.Data;
 
 namespace v2rayN.Base;
 
-// SaeidN S26: category section collapse that sticks. The group header
+// SaeidP S26: category section collapse that sticks. The group header
 // Expander binds IsExpanded two-way to the first sub's
 // CategoryExpanded (filled from the category's persisted Collapsed
 // flag), so a section he closed is still closed next time the menu

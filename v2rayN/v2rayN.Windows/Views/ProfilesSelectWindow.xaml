@@ -20,7 +20,7 @@
 
     <Window.Resources>
         <conv:DelayColorConverter x:Key="DelayColorConverter" />
-        <!--  SaeidN S19: active profile is NOT a blue row (that is selection
+        <!--  SaeidP S19: active profile is NOT a blue row (that is selection
               only); it gets a green left bar, a green row number and bold
               text, so active and selected stay distinguishable, including
               when the active row is also selected.  -->
@@ -56,7 +56,7 @@
         <Grid>
             <DockPanel>
                 <WrapPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top">
-                    <!--  SaeidN: searchable group selector; one row however many subscriptions exist  -->
+                    <!--  SaeidP: searchable group selector; one row however many subscriptions exist  -->
                     <ComboBox
                         x:Name="cmbGroup"
                         Width="280"
@@ -88,7 +88,7 @@
                                 </DockPanel>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
-                    <!--  SaeidN S25: collapsible category sections with counts.
+                    <!--  SaeidP S25: collapsible category sections with counts.
                           The synthetic "All" group has an empty name and
                           renders without a header, first in the list.  -->
                     <ComboBox.GroupStyle>
@@ -98,7 +98,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="{x:Type GroupItem}">
-                                                <!--  SaeidN S32: alternating category section shade (subtle grey overlay, readable in light and dark); selection/hover still paint on the item itself  -->
+                                                <!--  SaeidP S32: alternating category section shade (subtle grey overlay, readable in light and dark); selection/hover still paint on the item itself  -->
                                                 <Border>
                                                     <Border.Style>
                                                         <Style TargetType="{x:Type Border}">
@@ -109,7 +109,7 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                <!--  SaeidN S26: persisted collapse state  -->
+                                                <!--  SaeidP S26: persisted collapse state  -->
                                                 <Expander
                                                     Collapsed="CategoryExpander_Collapsed"
                                                     Expanded="CategoryExpander_Expanded"
@@ -141,7 +141,7 @@
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
                     </ComboBox.GroupStyle>
-                    <!--  SaeidN S32: shade the rows of alternate categories too (in case the item template paints its own background); hover/selection triggers come after, so they still win  -->
+                    <!--  SaeidP S32: shade the rows of alternate categories too (in case the item template paints its own background); hover/selection triggers come after, so they still win  -->
                     <ComboBox.ItemContainerStyle>
                         <Style BasedOn="{StaticResource MaterialDesignComboBoxItemStyle}" TargetType="{x:Type ComboBoxItem}">
                             <Style.Triggers>

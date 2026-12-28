@@ -22,7 +22,7 @@ public partial class SubEditViewModel : MyReactiveObject, ICloseable
     [Reactive]
     public partial string NextProfile { get; set; }
 
-    // SaeidN S25: category of this subscription, by name. Pick an
+    // SaeidP S25: category of this subscription, by name. Pick an
     // existing one or type a new name (created on save); empty = no
     // category. CategoryNames feeds the editable combo box.
     [Reactive]
@@ -167,7 +167,7 @@ public partial class SubEditViewModel : MyReactiveObject, ICloseable
         SelectedSource.PrevProfile = PrevProfile;
         SelectedSource.NextProfile = NextProfile;
 
-        // SaeidN S25: resolve the category name first (a typed new name
+        // SaeidP S25: resolve the category name first (a typed new name
         // is created); an invalid name blocks the save with its reason.
         string? categoryId = null;
         if (SubCategoryLogic.NormalizeName(CategoryName) != null)

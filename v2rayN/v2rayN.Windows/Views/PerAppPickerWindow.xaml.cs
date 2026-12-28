@@ -1,6 +1,6 @@
 namespace v2rayN.Views;
 
-// SaeidN: Per-App bypass app picker.
+// SaeidP: Per-App bypass app picker.
 public partial class PerAppPickerWindow
 {
     public PerAppPickerWindow()

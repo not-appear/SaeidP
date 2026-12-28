@@ -1,14 +1,14 @@
 using System.Diagnostics;
-using SaeidN.SelfUpdate;
+using SaeidP.SelfUpdate;
 
 namespace AmazTool;
 
-// SaeidN S33: apply a verified self-update handed over by SaeidN
-// itself (manifest JSON). Waits for SaeidN to exit on its own (the
+// SaeidP S33: apply a verified self-update handed over by SaeidP
+// itself (manifest JSON). Waits for SaeidP to exit on its own (the
 // core/TUN were already stopped cleanly by the app; nothing is
 // killed until a long timeout), re-verifies size+sha256, applies
 // with a previous-version backup and rollback on failure
-// (SelfUpdateLogic, shared + unit-tested), then relaunches SaeidN —
+// (SelfUpdateLogic, shared + unit-tested), then relaunches SaeidP —
 // elevated when it was running as administrator, so TUN/SNI keep
 // working. Settings in guiConfigs are never touched.
 internal static class SelfUpdate
@@ -23,7 +23,7 @@ internal static class SelfUpdate
             // user could see). Keep the window open with the log
             // location until he presses a key.
             Console.WriteLine();
-            Console.WriteLine("SaeidN update did NOT complete; the previous version was kept.");
+            Console.WriteLine("SaeidP update did NOT complete; the previous version was kept.");
             if (logPath != null)
             {
                 Console.WriteLine($"Diagnostic log: {logPath}");
@@ -79,7 +79,7 @@ internal static class SelfUpdate
                 logPath = null; // Logging must never break the update.
             }
 
-            Log($"Updating SaeidN to {manifest.Tag}…");
+            Log($"Updating SaeidP to {manifest.Tag}…");
             if (manifest.TunWasOn)
             {
                 Log("TUN was on; it was stopped cleanly and will come " +
@@ -172,7 +172,7 @@ internal static class SelfUpdate
             {
                 return;
             }
-            log("SaeidN did not exit in time; closing it to apply the update.");
+            log("SaeidP did not exit in time; closing it to apply the update.");
             try
             {
                 process.Kill(entireProcessTree: false);
@@ -180,7 +180,7 @@ internal static class SelfUpdate
             }
             catch (Exception ex)
             {
-                log($"Could not close SaeidN: {ex.Message}");
+                log($"Could not close SaeidP: {ex.Message}");
             }
         }
     }
@@ -220,7 +220,7 @@ internal static class SelfUpdate
                 log($"Relaunched app exited immediately ({process.ExitCode}).");
                 return false;
             }
-            log("SaeidN relaunched.");
+            log("SaeidP relaunched.");
             return true;
         }
         catch (Exception ex)

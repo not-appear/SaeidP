@@ -9,7 +9,7 @@ public sealed class WindowsJobService : IDisposable
     private nint handle = nint.Zero;
 
     // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: every process in the job is
-    // terminated when the last handle to it closes, i.e. when SaeidN
+    // terminated when the last handle to it closes, i.e. when SaeidP
     // exits or is end-tasked. Cores must be assigned (CoreManager) or
     // they survive the GUI holding the local port.
     private const uint JobObjectLimitKillOnJobClose = 0x2000;

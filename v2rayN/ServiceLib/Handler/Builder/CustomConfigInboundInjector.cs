@@ -1,6 +1,6 @@
 namespace ServiceLib.Handler.Builder;
 
-// SaeidN: a verbatim custom config (e.g. a full config that came from a
+// SaeidP: a verbatim custom config (e.g. a full config that came from a
 // phone subscription through the backup converter) carries whatever
 // inbounds its author wrote. The typical phone template has one socks-only
 // inbound on 10808 and no usable TUN inbound: the core starts and the
@@ -126,7 +126,7 @@ public static class CustomConfigInboundInjector
                     tun["settings"] = settings;
                 }
                 changed |= SetIfMissing(settings, "name", "xray_tun");
-                // SaeidN S12: mirror the normal-profile TUN (V2rayInboundService).
+                // SaeidP S12: mirror the normal-profile TUN (V2rayInboundService).
                 // The injected TUN used to route only 0.0.0.0/0 with an IPv4
                 // gateway, so IPv6 bypassed the tunnel entirely: filtered
                 // sites with AAAA records half-opened direct (YouTube fine
@@ -158,7 +158,7 @@ public static class CustomConfigInboundInjector
                     settings["autoSystemWfpBlockLeak"] = new JsonArray("dns", "misconfigtun");
                     changed = true;
                 }
-                // SaeidN S13: Xray refuses to build the TUN inbound when
+                // SaeidP S13: Xray refuses to build the TUN inbound when
                 // autoSystemWfpBlockLeak is set but the TUN settings carry
                 // no "dns" list ("... needs dns to be set") — S12 added the
                 // WFP block without it and TUN stopped starting on Custom
@@ -169,7 +169,7 @@ public static class CustomConfigInboundInjector
                     changed = true;
                 }
                 changed |= SetIfMissing(settings, "autoOutboundsInterface", "auto");
-                // SaeidN S12: cap an oversized phone MTU (9000 jumbo from the
+                // SaeidP S12: cap an oversized phone MTU (9000 jumbo from the
                 // Android template fragments/black-holes on Iranian links,
                 // another half-open cause); 1280 is the safe TUN default.
                 var effectiveMtu = tunMtu is > 0 and <= 1500 ? tunMtu : 1280;
@@ -197,13 +197,13 @@ public static class CustomConfigInboundInjector
                 changed |= DedupeTags(outbounds);
             }
 
-            // SaeidN S11: rule order is TUN self-protection/Per-App first,
+            // SaeidP S11: rule order is TUN self-protection/Per-App first,
             // then the Iran-preset direct rules, then the config's own
             // rules. The preset used to skip Custom profiles entirely, so
             // with an all-Custom group the toggle was on and banking/gov
             // sites still went through the tunnel and did not open.
             var prepend = new List<JsonObject>();
-            // SaeidN S21: «استثناهای مستقیم» ahead of TUN/Per-App, the Iran
+            // SaeidP S21: «استثناهای مستقیم» ahead of TUN/Per-App, the Iran
             // preset and the config's own rules, preset on or off.
             if (!onlyLocalInbound && directExceptions is { Count: > 0 })
             {
@@ -468,7 +468,7 @@ public static class CustomConfigInboundInjector
         var apps = (perAppApps ?? []).Where(t => t.IsNotEmpty()).ToList();
         if (apps.Count > 0)
         {
-            // SaeidN S17: same hot-toggle shape as generated configs —
+            // SaeidP S17: same hot-toggle shape as generated configs —
             // the process rule points at the perapp-balancer and the
             // toggle flips its override through the API, so the rule is
             // emitted whether Per-App is on or off. The balancer's
@@ -502,7 +502,7 @@ public static class CustomConfigInboundInjector
         return (true, prepend);
     }
 
-    // SaeidN S17: add the perapp-balancer + RoutingService API to a
+    // SaeidP S17: add the perapp-balancer + RoutingService API to a
     // Custom config when that is unambiguous. False (keep the old direct
     // rule + reload toggle) when: the config is sing-box-shaped, no main
     // proxy outbound can be identified, a perapp-balancer or our API tag
@@ -609,7 +609,7 @@ public static class CustomConfigInboundInjector
             balancers.Add(new JsonObject
             {
                 ["tag"] = Global.PerAppBalancerTag,
-                ["selector"] = Strings("saeidn-perapp-none"),
+                ["selector"] = Strings("saeidp-perapp-none"),
                 ["strategy"] = new JsonObject { ["type"] = "random" },
                 ["fallbackTag"] = proxyTag,
             });
@@ -656,7 +656,7 @@ public static class CustomConfigInboundInjector
         }
     }
 
-    // SaeidN S21: the user's direct exceptions inside a Custom (Xray)
+    // SaeidP S21: the user's direct exceptions inside a Custom (Xray)
     // config: direct outbound ensured, one domain rule + one IP rule at
     // the very top of routing. Injected into the generated copy only;
     // editing the list regenerates from the untouched source config.
@@ -726,7 +726,7 @@ public static class CustomConfigInboundInjector
         return (true, rules);
     }
 
-    // SaeidN S11: Iran preset inside a Custom (Xray) config: direct
+    // SaeidP S11: Iran preset inside a Custom (Xray) config: direct
     // outbound ensured, banking/gov/.ir/geoip:ir direct rules (the same
     // list the routing-set preset uses), IPIfNonMatch so geoip:ir can
     // fire, and an Iranian resolver for domestic names. Everything is
@@ -857,7 +857,7 @@ public static class CustomConfigInboundInjector
         {
             ["address"] = iranResolver,
             ["domains"] = Strings(domains),
-            ["tag"] = "saeidn-iran-dns",
+            ["tag"] = "saeidp-iran-dns",
         });
         return true;
     }

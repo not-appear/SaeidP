@@ -64,7 +64,7 @@ public partial class CoreConfigContextBuilder
 
     private static async Task<CoreConfigContext> CreateContextAsync(Config config, ProfileItem node)
     {
-        // SaeidN S10: auto protocol -> core routing, with the reason logged
+        // SaeidP S10: auto protocol -> core routing, with the reason logged
         // once per connect/test build (not per GetCoreType call).
         var choice = await ResolveCoreChoiceAsync(node);
         var runCoreType = choice.Core;
@@ -375,7 +375,7 @@ public partial class CoreConfigContextBuilder
     }
 
     /// <summary>
-    ///     SaeidN S10: the core a node runs on. A single profile resolves by
+    ///     SaeidP S10: the core a node runs on. A single profile resolves by
     ///     <see cref="CoreRouting.Resolve" /> (user pick, Settings, auto table);
     ///     a group/chain with no explicit core pick resolves from its members,
     ///     so a TUIC/AnyTLS/Naive member puts the whole group on sing-box
@@ -399,7 +399,7 @@ public partial class CoreConfigContextBuilder
         var memberTypes = members.Values
             .Select(m => (m.ConfigType, (string?)m.GetNetwork()))
             .ToList();
-        // SaeidN S31: a group holding a translatable Decoy222 member
+        // SaeidP S31: a group holding a translatable Decoy222 member
         // belongs on sing-box (tls.spoof), unless a member needs Xray.
         if (members.Values.Any(Decoy222Logic.IsSpoofableHere)
             && members.Values.All(m => CoreRouting.CanRun(ECoreType.sing_box, m.ConfigType, m.GetNetwork())))

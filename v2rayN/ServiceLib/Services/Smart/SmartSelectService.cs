@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.Smart;
 
-// SaeidN S8: runtime half of smart auto-select + Iran preset.
+// SaeidP S8: runtime half of smart auto-select + Iran preset.
 // Candidate testing reuses SpeedtestService's real-ping batch (a real
 // HTTP fetch through each candidate via a throwaway core), bounded to
 // SmartLogic.MaxCandidates, so 10k+ profiles never all get tested.
@@ -21,7 +21,7 @@ public sealed class SmartSelectService
     public Action<string>? StatusChanged { get; set; }
 
     /// <summary>
-    /// SaeidN S11: set by MainWindowViewModel; moves the profiles-grid
+    /// SaeidP S11: set by MainWindowViewModel; moves the profiles-grid
     /// highlight/active marker to the winner (smart select and the
     /// auto-fallback switch both come through RunSmartSelectAsync).
     /// </summary>
@@ -83,7 +83,7 @@ public sealed class SmartSelectService
         try
         {
             var profiles = await ConfigDbQuery.ProfileItems(Config.SubIndexId) ?? [];
-            // SaeidN S28: Decoy222 configs cannot start on Windows;
+            // SaeidP S28: Decoy222 configs cannot start on Windows;
             // smart select / auto-fallback never pick or test them.
             profiles = profiles.Where(t => !Decoy222Logic.IsUnsupportedHere(t)).ToList();
             if (profiles.Count == 0)
@@ -312,7 +312,7 @@ public sealed class SmartSelectService
     {
         // S15: preset OFF = Global routing, always. A restored backup may
         // have no PreviousRoutingId (S14 left the preset active), and the
-        // phone SaeidNG set is Iran-direct too, so neither is an off-state.
+        // phone SaeidPG set is Iran-direct too, so neither is an off-state.
         var previous = await EnsureGlobalRoutingAsync();
         if (previous != null)
         {

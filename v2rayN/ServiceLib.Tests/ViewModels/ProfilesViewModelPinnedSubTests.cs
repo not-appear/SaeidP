@@ -2,7 +2,7 @@ using ServiceLib.ViewModels;
 
 namespace ServiceLib.Tests.ViewModels;
 
-// SaeidN: pinned groups stay as chips beside the group selector dropdown.
+// SaeidP: pinned groups stay as chips beside the group selector dropdown.
 public class ProfilesViewModelPinnedSubTests
 {
     private static SubItem Sub(string? id, bool pinned = false) => new() { Id = id, Remarks = id ?? "All", Pinned = pinned };
@@ -48,7 +48,7 @@ public class ProfilesViewModelPinnedSubTests
     }
 }
 
-// SaeidN: a refresh must not reset the group being viewed back to "All".
+// SaeidP: a refresh must not reset the group being viewed back to "All".
 public class ProfilesViewModelSelectedSubTests
 {
     private static SubItem Sub(string? id) => new() { Id = id, Remarks = id ?? "All" };
@@ -70,7 +70,7 @@ public class ProfilesViewModelSelectedSubTests
     }
 }
 
-// SaeidN: the group dropdown must only write back a genuinely different
+// SaeidP: the group dropdown must only write back a genuinely different
 // group. Transient nulls (typing/filtering) and no-op re-sets (binding and
 // restore paths) fed the selection/text/filter loop that hung the app.
 public class ProfilesViewModelSubSelectionTests
@@ -123,7 +123,7 @@ public class ProfilesViewModelSubSelectionTests
         await current.Id.Should().BeEqualTo("b");
     }
 
-    // SaeidN S12: chip highlight flag notifies, so the active pinned
+    // SaeidP S12: chip highlight flag notifies, so the active pinned
     // group can be shown green.
     [Test]
     public async Task IsPinnedActive_NotifiesOnChange()

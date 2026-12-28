@@ -4,7 +4,7 @@ using v2rayN.Desktop.Common;
 
 namespace v2rayN.Desktop.Views;
 
-// SaeidN: Per-App bypass app picker.
+// SaeidP: Per-App bypass app picker.
 public partial class PerAppPickerWindow : WindowBase<PerAppPickerViewModel>
 {
     public PerAppPickerWindow()

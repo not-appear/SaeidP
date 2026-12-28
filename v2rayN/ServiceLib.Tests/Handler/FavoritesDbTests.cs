@@ -2,7 +2,7 @@ using ServiceLib.Tests.CoreConfig;
 
 namespace ServiceLib.Tests.Handler;
 
-// SaeidN S28: Favorites storage in guiNDB.db —
+// SaeidP S28: Favorites storage in guiNDB.db —
 //   ProfileItem.IsFavorite INTEGER (1 = starred)
 // The virtual group is a view over that column; the star survives
 // subscription update (identity carry-over), backup/restore and edit,
@@ -216,7 +216,7 @@ public class FavoritesDbTests
         // Backup zip carries guiNDB.db; IsFavorite rides along. This is
         // also the exact format a converter writes per profile.
         var root = Path.Combine(Path.GetTempPath(),
-            "saeidn-favorites-test-" + Guid.NewGuid().ToString("N"));
+            "saeidp-favorites-test-" + Guid.NewGuid().ToString("N"));
         try
         {
             var guiConfigs = Path.Combine(root, "src", "guiConfigs");
@@ -256,7 +256,7 @@ public class FavoritesDbTests
 
         // Pre-S28 schema: CreateTable adds IsFavorite, existing rows unstarred.
         var dbPath = Path.Combine(Path.GetTempPath(),
-            "saeidn-favorites-migrate-" + Guid.NewGuid().ToString("N") + ".db");
+            "saeidp-favorites-migrate-" + Guid.NewGuid().ToString("N") + ".db");
         try
         {
             using var db = new SQLiteConnection(dbPath);

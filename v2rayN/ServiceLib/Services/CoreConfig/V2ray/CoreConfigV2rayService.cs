@@ -99,6 +99,17 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
             }
 
             var coreConfigContent = ApplyFinalConfigModifiers();
+            // SaeidP (SaeidPG layer): DNS / IPv6 leak guard — with TUN on, put the canonical
+            // tun/socks port 53 -> dns rule ahead of any catch-all rule (a user rule cannot
+            // hijack TUN DNS into a direct leak); IPv6 routing stays as generated.
+            if (context.IsTunEnabled && JsonUtils.ParseJson(coreConfigContent) is JsonObject leakRoot)
+            {
+                var leakReport = LeakGuardLogic.Ensure(leakRoot);
+                if (leakReport.Changed)
+                {
+                    coreConfigContent = JsonUtils.Serialize(leakRoot);
+                }
+            }
             // PattN: the ECH outbounds go after every other outbound
             var echOutboundError = AppendEchOutbounds(ref coreConfigContent);
             if (echOutboundError != null)
@@ -106,7 +117,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 ret.Msg = echOutboundError;
                 return ret;
             }
-            // SaeidN: flatten legacy vnext/servers settings current Xray removed
+            // SaeidP: flatten legacy vnext/servers settings current Xray removed
             coreConfigContent = LegacyOutboundMigrator.Migrate(coreConfigContent);
             // PattN: an inbound on a port of the Aether core, a full configuration template's among them
             var aetherConfigError = CheckAetherConfig(coreConfigContent);
@@ -296,7 +307,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 ret.Msg = echOutboundError;
                 return ret;
             }
-            // SaeidN: flatten legacy vnext/servers settings current Xray removed
+            // SaeidP: flatten legacy vnext/servers settings current Xray removed
             coreConfigContent = LegacyOutboundMigrator.Migrate(coreConfigContent);
 
             //ret.Msg =string.Format(ResUI.SuccessfulConfiguration"), node.getSummary());
@@ -407,7 +418,7 @@ public partial class CoreConfigV2rayService(CoreConfigContext context)
                 ret.Msg = echOutboundError;
                 return ret;
             }
-            // SaeidN: flatten legacy vnext/servers settings current Xray removed
+            // SaeidP: flatten legacy vnext/servers settings current Xray removed
             coreConfigContent = LegacyOutboundMigrator.Migrate(coreConfigContent);
             // PattN: the test inbound on a port of the Aether core
             var aetherPortError = CheckAetherConfig(coreConfigContent);

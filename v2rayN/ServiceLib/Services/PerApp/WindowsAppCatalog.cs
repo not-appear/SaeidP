@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.PerApp;
 
-// SaeidN: clean-room app catalog for the Per-App picker. Collects installed
+// SaeidP: clean-room app catalog for the Per-App picker. Collects installed
 // apps from Start Menu / Desktop shortcuts and running processes so the user
 // ticks programs instead of typing exe names into guiNConfig.json.
 public sealed class AppCatalogEntry

@@ -4,7 +4,7 @@ using System.Security.Authentication;
 
 namespace ServiceLib.Services.Diagnostics;
 
-// SaeidN S7: the I/O half of diagnostics. Every probe has its own timeout,
+// SaeidP S7: the I/O half of diagnostics. Every probe has its own timeout,
 // the whole run is cancellable, and nothing here touches the UI thread —
 // results are reported through IProgress as they land. Direct probes use
 // raw sockets / a no-proxy HttpClient, so the *system proxy* setting does
@@ -60,7 +60,7 @@ public sealed class DiagnosticsService
         ct.ThrowIfCancellationRequested();
         await RunProxyChecksAsync(Report, ct).ConfigureAwait(false);
 
-        // SaeidN S8: feed the UDP verdict to smart select (deprioritize
+        // SaeidP S8: feed the UDP verdict to smart select (deprioritize
         // Hysteria2/TUIC/WireGuard when UDP is rejected but TCP works).
         try
         {
@@ -75,7 +75,7 @@ public sealed class DiagnosticsService
                 smart.UdpVerdictUtc = DateTime.UtcNow;
                 await ConfigTextHandler.SaveConfig().ConfigureAwait(false);
             }
-            // SaeidN S12: early-packet-drop verdict feeds smart select
+            // SaeidP S12: early-packet-drop verdict feeds smart select
             // (deprioritize plain ws/tls families on such networks).
             var earlyDropResults = results.Where(r => r.Group == DiagGroups.EarlyDrop).ToList();
             if (earlyDropResults.Count > 0)
@@ -364,7 +364,7 @@ public sealed class DiagnosticsService
             }
 
             var request = Encoding.ASCII.GetBytes(
-                $"GET / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: SaeidN-diagnostics\r\nConnection: close\r\n\r\n");
+                $"GET / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: SaeidP-diagnostics\r\nConnection: close\r\n\r\n");
             // Six small writes, like a real client trickling packets.
             var chunk = Math.Max(1, request.Length / 6);
             for (var offset = 0; offset < request.Length; offset += chunk)

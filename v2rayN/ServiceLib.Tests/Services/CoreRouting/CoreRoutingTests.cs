@@ -2,7 +2,7 @@
 namespace ServiceLib.Tests.Services;
 
 /// <summary>
-/// SaeidN S10 (items 6+8): auto protocol -&gt; core routing. Synthetic
+/// SaeidP S10 (items 6+8): auto protocol -&gt; core routing. Synthetic
 /// profiles only; no real server, subscription or credential.
 /// </summary>
 public class CoreRoutingTests

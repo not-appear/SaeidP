@@ -1,8 +1,8 @@
 namespace ServiceLib.Services;
 
-// SaeidN: a core can outlive the GUI — the user end-tasks SaeidN while it
+// SaeidP: a core can outlive the GUI — the user end-tasks SaeidP while it
 // hangs, the job-object assignment silently failed, or the core came from
-// another SaeidN folder — and keep holding the local port (10808). The
+// another SaeidP folder — and keep holding the local port (10808). The
 // next start, typically the TUN toggle, then dies on bind ("Only one
 // usage of each socket address...") while proxy mode seemed fine. Before
 // a core starts, leftover cores of ours are terminated and the port is
@@ -46,11 +46,11 @@ public static class OrphanCoreReaper
     private static readonly string[] CoreBinFolders =
         ["xray", "v2ray", "sing_box", "sing-box", "mihomo", "concord"];
 
-    private static readonly string[] AppFolderMarkers = ["saeidn", "pattn", "v2rayn"];
+    private static readonly string[] AppFolderMarkers = ["saeidp", "pattn", "v2rayn"];
 
     /// <summary>
     /// Whether <paramref name="exePath" /> is one of our cores: a core exe
-    /// name AND a SaeidN/PattN/v2rayN folder or the bin\&lt;core&gt;\ layout
+    /// name AND a SaeidP/PattN/v2rayN folder or the bin\&lt;core&gt;\ layout
     /// in its path. Both halves are required so another app that bundles
     /// e.g. sing-box (ZedSecure) is never terminated. Unknown path = not
     /// ours.
@@ -170,7 +170,7 @@ public static class OrphanCoreReaper
                 if (foreign.Count > 0)
                 {
                     var names = string.Join(", ", foreign.Select(Describe));
-                    var message = $"Port {port} is in use by {names}. SaeidN did not stop it. " +
+                    var message = $"Port {port} is in use by {names}. SaeidP did not stop it. " +
                                   "Close that program (or end it in Task Manager), then try again.";
                     await Report(log, message);
                     return new PortClearResult(PortClearOutcome.HeldByForeign, port, foreign, message);
@@ -180,7 +180,7 @@ public static class OrphanCoreReaper
                     ? string.Join(", ", still.Select(Describe))
                     : "an unidentified process";
                 var stillMessage = $"Port {port} is still in use by {detail} and could not be freed. " +
-                                   "End it in Task Manager (run SaeidN as administrator if it refuses), then try again.";
+                                   "End it in Task Manager (run SaeidP as administrator if it refuses), then try again.";
                 await Report(log, stillMessage);
                 return new PortClearResult(PortClearOutcome.StillHeld, port, still, stillMessage);
             }

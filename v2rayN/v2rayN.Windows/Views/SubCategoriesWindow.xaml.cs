@@ -1,6 +1,6 @@
 namespace v2rayN.Views;
 
-// SaeidN S25: subscription category manager (create/rename/delete/reorder).
+// SaeidP S25: subscription category manager (create/rename/delete/reorder).
 public partial class SubCategoriesWindow
 {
     public SubCategoriesWindow()
@@ -38,7 +38,7 @@ public partial class SubCategoriesWindow
         WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
-    // SaeidN S26: Show toggle beside the category name.
+    // SaeidP S26: Show toggle beside the category name.
     private async void ChkShow_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         if (sender is System.Windows.Controls.CheckBox { DataContext: SubCategoriesViewModel.CategoryRow row } checkBox

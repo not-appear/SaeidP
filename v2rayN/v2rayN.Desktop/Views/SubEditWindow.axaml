@@ -76,7 +76,7 @@
                         Width="200"
                         Margin="{StaticResource Margin4}" />
 
-                    <!--  SaeidN S25: category name; type a new one to create it, empty = no category  -->
+                    <!--  SaeidP S25: category name; type a new one to create it, empty = no category  -->
                     <TextBlock
                         Grid.Row="3"
                         Grid.Column="0"

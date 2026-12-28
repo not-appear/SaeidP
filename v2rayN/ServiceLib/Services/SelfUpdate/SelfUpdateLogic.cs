@@ -3,11 +3,11 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-namespace SaeidN.SelfUpdate;
+namespace SaeidP.SelfUpdate;
 
-// SaeidN S33: full in-app self-update. This file is deliberately
+// SaeidP S33: full in-app self-update. This file is deliberately
 // BCL-only and is link-compiled into AmazTool (the standalone
-// updater that runs while SaeidN itself is closed), so the exact
+// updater that runs while SaeidP itself is closed), so the exact
 // same verification / apply / rollback code is unit-tested here and
 // executed there. Nothing in this file may reference ServiceLib.
 //
@@ -25,9 +25,9 @@ namespace SaeidN.SelfUpdate;
 public static class SelfUpdateLogic
 {
     public const string RepoOwner = "not-appear";
-    public const string RepoName = "saeidn";
+    public const string RepoName = "saeidp";
     public const string LatestReleaseApiUrl =
-        "https://api.github.com/repos/not-appear/saeidn/releases/latest";
+        "https://api.github.com/repos/not-appear/SaeidP/releases/latest";
 
     // S35 fix (S33->S34 failure): the updater must be launched with
     // a real argument LIST. S33 passed one pre-quoted string
@@ -84,7 +84,7 @@ public static class SelfUpdateLogic
     {
         public ReleaseAsset? PickAsset(bool arm64)
         {
-            var wanted = arm64 ? "SaeidN-windows-arm64.zip" : "SaeidN-windows-64.zip";
+            var wanted = arm64 ? "SaeidP-windows-arm64.zip" : "SaeidP-windows-64.zip";
             return Assets.FirstOrDefault(t =>
                 t.Name.Equals(wanted, StringComparison.OrdinalIgnoreCase));
         }
@@ -180,7 +180,7 @@ public static class SelfUpdateLogic
         return Compare(l, r);
     }
 
-    private readonly record struct ParsedVersion(int Major, int Minor, int Patch, int Revision);
+    private readonly record struct ParsedVersion(int Major, int Minor, int Patch, int Kind, int Revision);
 
     private static int Compare(ParsedVersion left, ParsedVersion right)
     {
@@ -189,6 +189,8 @@ public static class SelfUpdateLogic
         cmp = left.Minor.CompareTo(right.Minor);
         if (cmp != 0) return cmp;
         cmp = left.Patch.CompareTo(right.Patch);
+        if (cmp != 0) return cmp;
+        cmp = left.Kind.CompareTo(right.Kind);
         if (cmp != 0) return cmp;
         return left.Revision.CompareTo(right.Revision);
     }
@@ -201,13 +203,22 @@ public static class SelfUpdateLogic
             return false;
         }
         var span = text.Trim().TrimStart('v', 'V');
+        var kind = 0;
         var revision = -1;
         var dash = span.IndexOf('-');
         if (dash >= 0)
         {
             var suffix = span[(dash + 1)..];
             span = span[..dash];
-            if (suffix.Length > 1
+            if (suffix.Length > 2
+                && suffix.StartsWith("Sp", StringComparison.Ordinal)
+                && int.TryParse(suffix[2..], out var spRev))
+            {
+                // SaeidP's own revision sequence (8.0.6-Sp1, -Sp2, ...) outranks P/S revisions.
+                kind = 1;
+                revision = spRev;
+            }
+            else if (suffix.Length > 1
                 && (suffix[0] is 'S' or 's' or 'P' or 'p')
                 && int.TryParse(suffix[1..], out var rev))
             {
@@ -236,7 +247,7 @@ public static class SelfUpdateLogic
         {
             return false;
         }
-        version = new ParsedVersion(numbers[0], numbers[1], numbers[2], revision);
+        version = new ParsedVersion(numbers[0], numbers[1], numbers[2], kind, revision);
         return true;
     }
 
@@ -294,7 +305,7 @@ public static class SelfUpdateLogic
     public sealed record PlannedFile(string EntryName, string RelativePath);
 
     // Validate zip entries and plan the apply: strip the single top
-    // folder (SaeidN-windows-64/…), reject traversal, skip protected
+    // folder (SaeidP-windows-64/…), reject traversal, skip protected
     // user data and directory entries, require the app + updater
     // executables to be present. Returns an error string, or null
     // with the plan filled.
@@ -333,12 +344,12 @@ public static class SelfUpdateLogic
             }
         }
         var hasApp = plan.Any(t =>
-            t.RelativePath.Equals("SaeidN.exe", StringComparison.OrdinalIgnoreCase));
+            t.RelativePath.Equals("SaeidP.exe", StringComparison.OrdinalIgnoreCase));
         var hasUpdater = plan.Any(t =>
             t.RelativePath.Equals("AmazTool.exe", StringComparison.OrdinalIgnoreCase));
         if (!hasApp || !hasUpdater)
         {
-            return "Update zip does not contain SaeidN.exe/AmazTool.exe; nothing was changed.";
+            return "Update zip does not contain SaeidP.exe/AmazTool.exe; nothing was changed.";
         }
         return null;
     }
@@ -347,7 +358,7 @@ public static class SelfUpdateLogic
 
     // Apply a verified zip over installDir with a previous-version
     // backup and full rollback on any failure. The caller (AmazTool)
-    // has already waited for SaeidN to exit; cores are stopped by the
+    // has already waited for SaeidP to exit; cores are stopped by the
     // app before it exits, so bin/ files are not locked.
     public static ApplyResult ApplyUpdate(
         string zipPath, string installDir, string backupDir,
@@ -511,7 +522,7 @@ public static class SelfUpdateLogic
         // may hold a bin/ file. Retry briefly, then rename the
         // locked file aside — Windows allows renaming a running
         // executable — and extract fresh; the renamed copy is
-        // deleted best-effort (a leftover *.saeidn-old-* file is
+        // deleted best-effort (a leftover *.saeidp-old-* file is
         // harmless and swept on the next update).
         Exception? last = null;
         for (var attempt = 0; attempt < 5; attempt++)
@@ -529,7 +540,7 @@ public static class SelfUpdateLogic
         }
         if (File.Exists(target))
         {
-            var aside = target + ".saeidn-old-" + Guid.NewGuid().ToString("N")[..8];
+            var aside = target + ".saeidp-old-" + Guid.NewGuid().ToString("N")[..8];
             File.Move(target, aside);
             try
             {
@@ -547,7 +558,7 @@ public static class SelfUpdateLogic
         throw last ?? new IOException($"Could not write {target}");
     }
 
-    // The manifest SaeidN hands to AmazTool for one self-update.
+    // The manifest SaeidP hands to AmazTool for one self-update.
     public sealed class UpdateManifest
     {
         public string ZipPath { get; set; } = string.Empty;
@@ -556,7 +567,7 @@ public static class SelfUpdateLogic
         public string Tag { get; set; } = string.Empty;
         public string InstallDir { get; set; } = string.Empty;
         public string BackupDir { get; set; } = string.Empty;
-        public string ExeName { get; set; } = "SaeidN.exe";
+        public string ExeName { get; set; } = "SaeidP.exe";
         public int AppProcessId { get; set; }
         public bool WasAdministrator { get; set; }
         public bool TunWasOn { get; set; }
@@ -607,7 +618,7 @@ public static class SelfUpdateLogic
                     Tag = GetString(root, nameof(Tag)) ?? string.Empty,
                     InstallDir = GetString(root, nameof(InstallDir)) ?? string.Empty,
                     BackupDir = GetString(root, nameof(BackupDir)) ?? string.Empty,
-                    ExeName = GetString(root, nameof(ExeName)) ?? "SaeidN.exe",
+                    ExeName = GetString(root, nameof(ExeName)) ?? "SaeidP.exe",
                     AppProcessId = root.TryGetProperty(nameof(AppProcessId), out var pid)
                                    && pid.TryGetInt32(out var pidValue) ? pidValue : 0,
                     WasAdministrator = root.TryGetProperty(nameof(WasAdministrator), out var admin)

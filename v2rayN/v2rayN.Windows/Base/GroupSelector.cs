@@ -6,7 +6,7 @@ using System.Windows.Data;
 
 namespace v2rayN.Base;
 
-// SaeidN: type-to-filter behaviour for the subscription-group dropdown that
+// SaeidP: type-to-filter behaviour for the subscription-group dropdown that
 // replaced the chip wall (which filled half the window at 157 subscriptions).
 //
 // The previous version could hang the whole app on picking a group. Three
@@ -42,7 +42,7 @@ public sealed class GroupSelector : IDisposable
     private readonly ComboBox _combo;
     private readonly CollectionViewSource _view;
     private Func<SubItem?> _getSelected;
-    // SaeidN S26: main-window top selector only — subs of a hidden
+    // SaeidP S26: main-window top selector only — subs of a hidden
     // category are filtered out (selected group excepted, see
     // SubCategoryLogic.IsVisibleInTopSelector). The profile-select
     // picker keeps showing everything.
@@ -59,7 +59,7 @@ public sealed class GroupSelector : IDisposable
         _getSelected = getSelected;
         _hideHiddenCategories = hideHiddenCategories;
         _view = new CollectionViewSource { Source = items };
-        // SaeidN S25: group the dropdown by subscription category.
+        // SaeidP S25: group the dropdown by subscription category.
         // Sorting is view-only (the underlying collection keeps its
         // Sort order): "All" first (empty section name, header hidden),
         // then categories in their order, uncategorized last; inside a
@@ -70,7 +70,7 @@ public sealed class GroupSelector : IDisposable
         _view.SortDescriptions.Add(new SortDescription(nameof(SubItem.Sort), ListSortDirection.Ascending));
         _view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SubItem.CategoryName)));
         _view.Filter += OnViewFilter;
-        // SaeidN: see header — currency must not drive selection.
+        // SaeidP: see header — currency must not drive selection.
         _combo.IsSynchronizedWithCurrentItem = false;
         _combo.ItemsSource = _view.View;
         _combo.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(OnTextChanged));
@@ -86,7 +86,7 @@ public sealed class GroupSelector : IDisposable
     {
         if (Attached.TryGetValue(combo, out var existing) && !existing._disposed)
         {
-            // SaeidN: re-activation must not stack another selector on the
+            // SaeidP: re-activation must not stack another selector on the
             // same combo; just point the live one at the current view model.
             existing._getSelected = getSelected;
             if (!ReferenceEquals(existing._view.Source, items))
@@ -123,9 +123,9 @@ public sealed class GroupSelector : IDisposable
 
     private void OnViewFilter(object sender, FilterEventArgs e)
     {
-        // SaeidN S25: search across categories — name or category name
+        // SaeidP S25: search across categories — name or category name
         // (typing a category shows its whole section).
-        // SaeidN S26: hidden categories stay out of the top selector
+        // SaeidP S26: hidden categories stay out of the top selector
         // even when searched; the selected group is always accepted.
         e.Accepted = e.Item is SubItem item
                      && (!_hideHiddenCategories
@@ -165,7 +165,7 @@ public sealed class GroupSelector : IDisposable
         }
         if (!ConsumeUserEdit())
         {
-            // SaeidN: selection-driven or programmatic text change. Never
+            // SaeidP: selection-driven or programmatic text change. Never
             // filter/refresh/open here — that was the hang's feedback loop.
             return;
         }

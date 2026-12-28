@@ -3,7 +3,7 @@ using ServiceLib.Tests.CoreConfig;
 namespace ServiceLib.Tests.Services;
 
 /// <summary>
-/// SaeidN S19 regressions from Saeid's screenshot: Stop did not stop a
+/// SaeidP S19 regressions from Saeid's screenshot: Stop did not stop a
 /// running delay test, and a newly added subscription kept showing a
 /// config count of 0 until restart.
 /// </summary>

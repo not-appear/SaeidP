@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.PerApp;
 
-// SaeidN S17: Per-App toggle without a core restart.
+// SaeidP S17: Per-App toggle without a core restart.
 //
 // With TUN on and a non-empty app list, the generated Xray config always
 // carries the Per-App process rule, pointing at the "perapp-balancer"

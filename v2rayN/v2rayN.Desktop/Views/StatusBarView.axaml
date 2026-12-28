@@ -10,7 +10,7 @@
     x:DataType="vms:StatusBarViewModel"
     Design.DataContext="{x:Static dd:DesignData.StatusBar}"
     mc:Ignorable="d">
-    <!-- SaeidN: power button circle, green while the core actually runs -->
+    <!-- SaeidP: power button circle, green while the core actually runs -->
     <UserControl.Styles>
         <Style Selector="Border.power">
             <Setter Property="Background" Value="#737373" />
@@ -21,7 +21,7 @@
         <Style Selector="Border.power.busy">
             <Setter Property="Opacity" Value="0.85" />
         </Style>
-        <!-- SaeidN: pill toggles for the bottom bar options, outlined in
+        <!-- SaeidP: pill toggles for the bottom bar options, outlined in
              the primary colour like the WPF bar when off, green filled
              when on; plain bar buttons get the same pill outline so the
              whole bar is uniform. -->
@@ -72,7 +72,7 @@
         </Style>
     </UserControl.Styles>
     <Grid>
-        <!-- SaeidN S12: bottom bar redesign, grouped like the WPF bar:
+        <!-- SaeidP S12: bottom bar redesign, grouped like the WPF bar:
              connection / tools / options / status, uniform controls. -->
         <DockPanel Height="68" Margin="4" LastChildFill="True">
             <StackPanel Margin="8,0" VerticalAlignment="Center" DockPanel.Dock="Right">
@@ -122,7 +122,7 @@
                     <Button x:Name="btnSmartSelect" Height="30" Padding="10,0" VerticalAlignment="Center"
                             Classes="pill" Content="{x:Static resx:ResUI.TbSmartSelect}"
                             ToolTip.Tip="{x:Static resx:ResUI.TbSmartSelectHint}" />
-                    <!-- SaeidN S23: Own List pill toggle (green = on) + pencil to edit -->
+                    <!-- SaeidP S23: Own List pill toggle (green = on) + pencil to edit -->
                     <ToggleButton x:Name="togOwnList" Height="30" Margin="6,0,0,0" Padding="10,0"
                                   VerticalAlignment="Center" Classes="pillToggle"
                                   ToolTip.Tip="سایت‌ها و آی‌پی‌هایی که مستقیم رد می‌شوند؛ کلیک یعنی روشن/خاموش، ویرایش با دکمه مداد" />
@@ -172,7 +172,7 @@
                         <TextBlock x:Name="txtInboundLanDisplay" />
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center">
-                        <!-- SaeidN S21: always-visible active config + its subscription -->
+                        <!-- SaeidP S21: always-visible active config + its subscription -->
                         <TextBlock x:Name="txtActiveConfig" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis" />
                         <TextBlock x:Name="txtRunningInfoDisplay" TextTrimming="CharacterEllipsis" />

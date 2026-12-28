@@ -142,7 +142,7 @@ public static class ConfigDbHandler
         return 0;
     }
 
-    // SaeidN S28: star/unstar configs (Favorites). Column-only update,
+    // SaeidP S28: star/unstar configs (Favorites). Column-only update,
     // so a stale in-memory profile can never overwrite other fields.
     public static async Task<int> SetProfileFavorite(string? indexId, bool isFavorite)
     {
@@ -190,7 +190,7 @@ public static class ConfigDbHandler
             var profileItem = JsonUtils.DeepCopy(item);
             profileItem.IndexId = string.Empty;
             profileItem.Remarks = $"{item.Remarks}-clone";
-            // SaeidN S28: a clone starts unstarred; starring it is a
+            // SaeidP S28: a clone starts unstarred; starring it is a
             // separate, explicit action (no duplicate favorites).
             profileItem.IsFavorite = false;
 
@@ -1060,7 +1060,7 @@ public static class ConfigDbHandler
             var twin = lstKeep.FirstOrDefault(i => CompareProfileItem(i, item, false));
             if (twin != null)
             {
-                // SaeidN S28: if the duplicate being removed was starred
+                // SaeidP S28: if the duplicate being removed was starred
                 // and the kept twin was not, the star moves to the twin
                 // instead of vanishing with the duplicate.
                 if (item.IsFavorite && !twin.IsFavorite)
@@ -1116,7 +1116,7 @@ public static class ConfigDbHandler
     {
         profileItem.ConfigVersion = 4;
 
-        // SaeidN S28: a profile created while the virtual Favorites
+        // SaeidP S28: a profile created while the virtual Favorites
         // group is selected arrives with Subid = the synthetic group id.
         // It has no subscription; starring it is what puts it in
         // Favorites (and keeps it out of a non-existent group).
@@ -2061,7 +2061,7 @@ public static class ConfigDbHandler
         {
             return -1;
         }
-        // SaeidN S28: Favorites is virtual, never a subscription to
+        // SaeidP S28: Favorites is virtual, never a subscription to
         // replace; a manual import while it is selected imports
         // ungrouped and stars the new configs, so they land where the
         // user is looking instead of in a non-existent group.
@@ -2158,13 +2158,18 @@ public static class ConfigDbHandler
             }
         }
 
+        // SaeidP (SaeidPG layer): a profile carrying the Cloudflare dialMode preset is
+        // matched by its ORIGINAL (snapshot) values, so stats, favorites and the preset
+        // itself survive a subscription refresh after Address/dialMode changed.
+        var lstOriMatch = lstOriSub?.Select(MatchShapeForCarryOver).ToList();
+
         //Keep the last traffic statistics
         if (lstOriSub != null)
         {
             var lstSub = await ConfigDbQuery.ProfileItems(subid);
             foreach (var item in lstSub)
             {
-                var existItem = FindMatchedProfileItem(lstOriSub, item);
+                var existItem = FindMatchedProfileItem(lstOriMatch, item);
                 if (existItem != null)
                 {
                     await StatisticsManager.Instance.CloneServerStatItem(existItem.IndexId, item.IndexId);
@@ -2179,15 +2184,15 @@ public static class ConfigDbHandler
             }
         }
 
-        // SaeidN S28: favorites survive the update. The old starred
+        // SaeidP S28: favorites survive the update. The old starred
         // profiles were just replaced (new IndexIds); carry each star
         // to its replacement by identity matching within this
         // subscription (FavoritesLogic.MatchCarryOver tiers). Manual
         // (non-sub) profiles in the group keep their rows and stars, so
         // only replaced sub profiles take part, as sources and targets.
-        if (counter > 0 && lstOriSub is { Count: > 0 })
+        if (counter > 0 && lstOriMatch is { Count: > 0 })
         {
-            var oldFavorites = lstOriSub.Where(item => item.IsSub && item.IsFavorite).ToList();
+            var oldFavorites = lstOriMatch.Where(item => item.IsSub && item.IsFavorite).ToList();
             if (oldFavorites.Count > 0)
             {
                 var candidates = (await ConfigDbQuery.ProfileItems(subid) ?? [])
@@ -2206,7 +2211,18 @@ public static class ConfigDbHandler
             }
         }
 
-        // SaeidN S28: manual import into Favorites stars the new configs.
+        // SaeidP (SaeidPG layer): preserve the reversible Cloudflare dialMode preset
+        // across a subscription refresh. Freshly fetched values become the new
+        // original snapshot for profiles that carry an active preset (or are covered
+        // by the subscription's active preset) and the preset is re-applied cleanly;
+        // a later OFF therefore restores the latest fetched values. A per-config
+        // PROFILE override keeps its own mode/values.
+        if (counter > 0 && isSub && subid.IsNotEmpty())
+        {
+            await PreserveCfDialModeOnRefreshAsync(subid, lstOriMatch ?? []);
+        }
+
+        // SaeidP S28: manual import into Favorites stars the new configs.
         if (importToFavorites && counter > 0 && idsBeforeImport != null)
         {
             var newIds = (await ConfigDbQuery.ProfileItemIndexes(string.Empty) ?? [])
@@ -2218,6 +2234,93 @@ public static class ConfigDbHandler
         }
 
         return counter;
+    }
+
+    /// <summary>SaeidP (SaeidPG layer): the original values a profile had before the Cloudflare dialMode preset changed its Address/dialMode/etc.</summary>
+    private static ProfileItem MatchShapeForCarryOver(ProfileItem old)
+    {
+        if (!old.CfDialModeEnabled && old.CfDialModeSource == null)
+        {
+            return old;
+        }
+        var original = CfDialModePreset.GetOriginal(old);
+        return original != null ? CfDialModePreset.Restore(old, original) : old;
+    }
+
+    /// <summary>
+    /// SaeidP (SaeidPG layer): after a subscription import replaced its profiles, carry the
+    /// Cloudflare dialMode preset state from the old profiles (matched on their original shape)
+    /// onto the fresh ones: per-config PROFILE overrides keep their mode with the fresh values
+    /// as the new snapshot; SUBSCRIPTION profiles follow the subscription setting; new eligible
+    /// profiles get the subscription preset when it is on.
+    /// </summary>
+    private static async Task PreserveCfDialModeOnRefreshAsync(string subid, List<ProfileItem> oldProfiles)
+    {
+        var subItem = await ConfigDbQuery.GetSubItem(subid);
+        if (subItem == null)
+        {
+            return;
+        }
+        var freshList = (await ConfigDbQuery.ProfileItems(subid) ?? [])
+            .Where(t => t.IsSub).ToList();
+        if (freshList.Count == 0)
+        {
+            return;
+        }
+        var subPresetOn = subItem.CfDialModeEnabled;
+        var usedOld = new HashSet<string>();
+        ProfileItem? FindOld(ProfileItem fresh)
+        {
+            var candidates = oldProfiles.Where(o => !usedOld.Contains(o.IndexId)).ToList();
+            var hit = candidates.FirstOrDefault(o => CompareProfileItem(o, fresh, true))
+                      ?? candidates.FirstOrDefault(o => CompareProfileItem(o, fresh, false))
+                      ?? candidates.FirstOrDefault(o => fresh.Remarks.IsNotEmpty() && o.Remarks == fresh.Remarks);
+            if (hit != null)
+            {
+                usedOld.Add(hit.IndexId);
+            }
+            return hit;
+        }
+
+        var updates = new List<ProfileItem>();
+        foreach (var fresh in freshList)
+        {
+            var old = FindOld(fresh);
+            ProfileItem? result = null;
+            if (old != null)
+            {
+                var oldHasPreset = old.CfDialModeEnabled || old.CfDialModeSource != null;
+                if (oldHasPreset || (subPresetOn && CfDialModePreset.IsEligible(fresh)))
+                {
+                    result = CfDialModePreset.RefreshProfile(old, fresh, subPresetOn,
+                        subItem.CfDialModeMode, subItem.CfDialModeIpv6, subItem.CfDialModeIpv4, subItem.CfDialModeDomain);
+                }
+            }
+            else if (subPresetOn && CfDialModePreset.IsEligible(fresh))
+            {
+                result = CfDialModePreset.RefreshProfile(new ProfileItem(), fresh, true,
+                    subItem.CfDialModeMode, subItem.CfDialModeIpv6, subItem.CfDialModeIpv4, subItem.CfDialModeDomain);
+            }
+            if (result != null && !ReferenceEquals(result, fresh))
+            {
+                updates.Add(result);
+            }
+        }
+        foreach (var updated in updates)
+        {
+            try
+            {
+                await SQLiteHelper.Instance.UpdateAsync(updated);
+            }
+            catch (Exception ex)
+            {
+                Logging.SaveLog($"Cloudflare dialMode: refresh carry-over failed for {updated.IndexId}", ex);
+            }
+        }
+        if (updates.Count > 0)
+        {
+            Logging.SaveLog($"Cloudflare dialMode: refresh carried over preset on {updates.Count} profiles sub={subid}");
+        }
     }
 
     #endregion Batch add servers
@@ -2301,9 +2404,15 @@ public static class ConfigDbHandler
             item.OverridePort = subItem.OverridePort;
             item.PreResolver = subItem.PreResolver;
             item.MirrorUrl = subItem.MirrorUrl;
-            // SaeidN S9: the last-good health fields are owned by the
+            // SaeidP (SaeidPG layer): the subscription's Cloudflare dialMode preset settings.
+            item.CfDialModeEnabled = subItem.CfDialModeEnabled;
+            item.CfDialModeMode = subItem.CfDialModeMode;
+            item.CfDialModeIpv6 = subItem.CfDialModeIpv6;
+            item.CfDialModeIpv4 = subItem.CfDialModeIpv4;
+            item.CfDialModeDomain = subItem.CfDialModeDomain;
+            // SaeidP S9: the last-good health fields are owned by the
             // subscription updater, never by an edit/save round-trip.
-            // SaeidN S25: CategoryId (and Pinned) likewise stay as stored;
+            // SaeidP S25: CategoryId (and Pinned) likewise stay as stored;
             // assignment goes through SetSubCategory only, so a stale
             // item here cannot wipe a category.
         }
@@ -2333,7 +2442,7 @@ public static class ConfigDbHandler
         }
     }
 
-    // SaeidN S9: record the outcome of a subscription update on the sub
+    // SaeidP S9: record the outcome of a subscription update on the sub
     // itself (last-good time/hash/count, or the failure reason), without
     // touching any other field. A failure keeps the previous last-good
     // values, so the UI/log can show when it last worked.
@@ -2365,7 +2474,7 @@ public static class ConfigDbHandler
         return await SQLiteHelper.Instance.UpdateAsync(item) > 0 ? 0 : -1;
     }
 
-    // SaeidN: pin/unpin a subscription group (chip stays beside the selector).
+    // SaeidP: pin/unpin a subscription group (chip stays beside the selector).
     public static async Task<int> SetSubPinned(string id, bool pinned)
     {
         var item = await ConfigDbQuery.GetSubItem(id);
@@ -2377,7 +2486,7 @@ public static class ConfigDbHandler
         return await SQLiteHelper.Instance.UpdateAsync(item) > 0 ? 0 : -1;
     }
 
-    #region Sub categories (SaeidN S25)
+    #region Sub categories (SaeidP S25)
 
     private static bool _subCategoriesSeedChecked;
     private static readonly SemaphoreSlim _subCategorySeedLock = new(1, 1);
@@ -2535,14 +2644,14 @@ public static class ConfigDbHandler
         return 0;
     }
 
-    // SaeidN S26: show/hide a category in the top group selector.
+    // SaeidP S26: show/hide a category in the top group selector.
     // Writes Hidden only; subscriptions, order and assignments are
     // untouched, and an active config in a hidden category keeps
     // working (nothing about running/selecting it changes).
     public static async Task<CategoryOpResult> SetSubCategoryHidden(string id, bool hidden)
     {
         await EnsureSubCategoriesSeeded();
-        // SaeidN S26: hiding also collapses the section, so its subs
+        // SaeidP S26: hiding also collapses the section, so its subs
         // stay folded in subscription settings too (expandable by
         // hand there; showing the category again leaves it collapsed
         // until he expands it).
@@ -2556,7 +2665,7 @@ public static class ConfigDbHandler
             : CategoryOpResult.Fail("Category not found.");
     }
 
-    // SaeidN S26: persist a category section's collapsed state,
+    // SaeidP S26: persist a category section's collapsed state,
     // addressed by its (unique) display name because that is what a
     // WPF group header knows. Uncategorized goes to the meta table;
     // the synthetic "All" group (empty name) is never collapsed.
@@ -2581,7 +2690,7 @@ public static class ConfigDbHandler
         return changed > 0;
     }
 
-    // SaeidN S26: reorder categories. Persists Sort only (10, 20, ... in
+    // SaeidP S26: reorder categories. Persists Sort only (10, 20, ... in
     // the new display order), so the order travels in guiNDB.db through
     // backup/restore and a subscription update never touches it.
     // Uncategorized is synthetic and always last. Returns false when the
@@ -2603,7 +2712,7 @@ public static class ConfigDbHandler
         return true;
     }
 
-    // SaeidN S26: reorder one subscription within its own category.
+    // SaeidP S26: reorder one subscription within its own category.
     // Persists SubItem.Sort only (renumbered 10, 20, ... over the whole
     // flat list, other categories keep their relative order), so the
     // order survives backup/restore (guiNDB.db) and subscription updates
@@ -2702,7 +2811,7 @@ public static class ConfigDbHandler
     /// <returns>0 if successful</returns>
     public static async Task<int> MoveToGroup(List<ProfileItem> lstProfile, string subid)
     {
-        // SaeidN S28: "Move to group > ★ Favorites" stars the configs;
+        // SaeidP S28: "Move to group > ★ Favorites" stars the configs;
         // they stay in their own subscription (Favorites is a view, and
         // writing the synthetic id as Subid would orphan them).
         if (FavoritesLogic.IsFavoritesGroup(subid))

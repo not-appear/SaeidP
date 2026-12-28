@@ -1,7 +1,7 @@
 namespace ServiceLib.Services.CoreRouting;
 
 /// <summary>
-/// SaeidN S10 (item 6): automatic protocol -&gt; core routing.
+/// SaeidP S10 (item 6): automatic protocol -&gt; core routing.
 ///
 /// Every protocol runs on a core that can actually run it, without the user
 /// having to know which core supports what:

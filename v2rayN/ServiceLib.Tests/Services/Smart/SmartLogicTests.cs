@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Services.Smart;
 
-// SaeidN S8: pure smart-select / Iran-preset logic, synthetic data only.
+// SaeidP S8: pure smart-select / Iran-preset logic, synthetic data only.
 public class SmartLogicTests
 {
     private static readonly DateTime Now = new(2026, 12, 19, 12, 0, 0, DateTimeKind.Utc);
@@ -233,12 +233,12 @@ public class SmartLogicTests
     {
         // S15 regression: restored backup, preset routing active, no
         // PreviousRoutingId. Turning off must pick a non-preset set
-        // (the phone-imported SaeidNG set when present).
+        // (the phone-imported SaeidPG set when present).
         var routings = new List<RoutingItem>
         {
             new() { Id = "preset", Remarks = SmartLogic.IranPresetRoutingRemarks, IsActive = true },
             new() { Id = "global", Remarks = "V4-全局(Global)" },
-            new() { Id = "phone", Remarks = "SaeidNG" },
+            new() { Id = "phone", Remarks = "SaeidPG" },
         };
         var chosen = SmartLogic.ChooseRoutingAfterIranPresetOff(routings, null);
         // No Global set in this synthetic data: any non-preset fallback,
@@ -254,21 +254,21 @@ public class SmartLogicTests
         {
             new() { Id = "preset", Remarks = SmartLogic.IranPresetRoutingRemarks },
             new() { Id = "prev", Remarks = "mine" },
-            new() { Id = "phone", Remarks = "SaeidNG" },
+            new() { Id = "phone", Remarks = "SaeidPG" },
         };
         await SmartLogic.ChooseRoutingAfterIranPresetOff(routings, "prev")!.Id.Should().BeEqualTo("prev");
-        await SmartLogic.RoutingDisplayName("SaeidNG").Should().BeEqualTo("SaeidNG (روتینگ گوشی، ایران مستقیم)");
-        await new RoutingItem { Remarks = "SaeidNG" }.DisplayRemarks.Should().BeEqualTo("SaeidNG (روتینگ گوشی، ایران مستقیم)");
+        await SmartLogic.RoutingDisplayName("SaeidPG").Should().BeEqualTo("SaeidPG (روتینگ گوشی، ایران مستقیم)");
+        await new RoutingItem { Remarks = "SaeidPG" }.DisplayRemarks.Should().BeEqualTo("SaeidPG (روتینگ گوشی، ایران مستقیم)");
     }
 
     [Test]
-    public async Task IranPresetOff_GlobalWinsOverSaeidNgAndPrevious()
+    public async Task IranPresetOff_GlobalWinsOverSaeidPgAndPrevious()
     {
-        // S15: both preset and SaeidNG are Iran-direct; OFF must be Global.
+        // S15: both preset and SaeidPG are Iran-direct; OFF must be Global.
         var routings = new List<RoutingItem>
         {
             new() { Id = "preset", Remarks = SmartLogic.IranPresetRoutingRemarks, IsActive = true },
-            new() { Id = "phone", Remarks = "SaeidNG" },
+            new() { Id = "phone", Remarks = "SaeidPG" },
             new() { Id = "global", Remarks = SmartLogic.GlobalRoutingRemarks },
         };
         await SmartLogic.ChooseRoutingAfterIranPresetOff(routings, "phone")!.Id.Should().BeEqualTo("global");

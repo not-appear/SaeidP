@@ -1,6 +1,6 @@
 namespace ServiceLib.ViewModels;
 
-// SaeidN S32, S33 parity with SaeidNG 2.4.7.12: the Speed Test
+// SaeidP S32, S33 parity with SaeidPG 2.4.7.12: the Speed Test
 // window — Ookla-like download+upload test through a config
 // (4.5 s down / 6 s up). Three scopes: the selected config, every
 // config of the current subscription/group (sequential, stoppable),

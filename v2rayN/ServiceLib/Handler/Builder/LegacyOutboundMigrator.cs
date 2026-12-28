@@ -1,10 +1,10 @@
 namespace ServiceLib.Handler.Builder;
 
-// SaeidN: current Xray (patterniha v26.12.15+) removed the legacy nested
+// SaeidP: current Xray (patterniha v26.12.15+) removed the legacy nested
 // outbound settings (settings.vnext[].users[] for VLESS/VMess and
 // settings.servers[] for Trojan/Shadowsocks/SOCKS/HTTP; XTLS #7505 —
 // SOCKS/HTTP are flat address/port/user/pass now too, confirmed
-// 2026-12-23 against the same removal that broke SaeidNG 2.4.6.9).
+// 2026-12-23 against the same removal that broke SaeidPG 2.4.6.9).
 // Normal profiles
 // already emit flat settings, but verbatim custom configs/outbounds can
 // still carry the nested form and then the core refuses to start. Flatten
@@ -72,7 +72,7 @@ public static class LegacyOutboundMigrator
         if (VnextProtocols.Contains(protocol))
         {
             var changed = FlattenVnext(settings);
-            // SaeidN S12: new Xray requires an explicit encryption on
+            // SaeidP S12: new Xray requires an explicit encryption on
             // VLESS users ("VLESS users: please add/set encryption:none")
             // and refuses to start without it — a whole ws/tls sub failed
             // its delay test this way. Default it in flat and users[]

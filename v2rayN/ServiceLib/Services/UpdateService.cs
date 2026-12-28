@@ -129,10 +129,10 @@ public partial class UpdateService(DownloadService downloadService, Config confi
         var msgs = new List<string>();
         foreach (var type in CoreInfoManager.Instance.GetCheckUpdateCoreTypes())
         {
-            // SaeidN S13: the scheduled check lights the "New Update"
-            // button. Cores are pinned per SaeidN release (Xray, sing-box,
+            // SaeidP S13: the scheduled check lights the "New Update"
+            // button. Cores are pinned per SaeidP release (Xray, sing-box,
             // mihomo), so a newer upstream core must not light it — only
-            // a genuinely newer SaeidN itself does. Core updates remain
+            // a genuinely newer SaeidP itself does. Core updates remain
             // available manually in the Check Update window.
             if (appOnly && type != ECoreType.v2rayN)
             {
@@ -147,7 +147,7 @@ public partial class UpdateService(DownloadService downloadService, Config confi
             var result = await CheckHasUpdateOnly(type, preRelease, cancellationToken);
             if (result.Success && result.Version != null)
             {
-                // SaeidN S12: say so when the newer version is a
+                // SaeidP S12: say so when the newer version is a
                 // prerelease (our S<n> builds), not a stable release.
                 var versionText = result.Version.ToString();
                 if (versionText.Contains('-'))
@@ -305,7 +305,7 @@ public partial class UpdateService(DownloadService downloadService, Config confi
                     throw new ArgumentException("Type");
             }
 
-            // SaeidN S12: an unparseable/zero remote version (e.g. the
+            // SaeidP S12: an unparseable/zero remote version (e.g. the
             // /releases/latest redirect when every release is a
             // prerelease, so no stable tag exists) must never be offered
             // as an update — it lit the New Update button on S10 with

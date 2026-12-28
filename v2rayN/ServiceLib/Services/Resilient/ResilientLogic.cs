@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.Resilient;
 
-// SaeidN S9: resilient subscription update (item 4) + large-list pack
+// SaeidP S9: resilient subscription update (item 4) + large-list pack
 // (item 5), pure logic half. No I/O here except through injected
 // delegates, so everything is unit-tested with synthetic data only.
 //

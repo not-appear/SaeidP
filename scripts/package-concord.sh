@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SaeidN: bundles the experimental Concord core (concord-net/concord, a Rust
+# SaeidP: bundles the experimental Concord core (concord-net/concord, a Rust
 # Clash/mihomo-YAML core) beside mihomo for custom configs:
 #
 #   bin/concord/concord.exe, the pinned v0.1.0+3 Windows build, verified
@@ -48,7 +48,7 @@ curl -fsSL -o "$dest/LICENSE" \
   "https://raw.githubusercontent.com/concord-net/concord/$CONCORD_TAG_URL/LICENSE"
 
 cat > "$dest/NOTICE.txt" <<EOF
-Concord $CONCORD_TAG (experimental core bundled with SaeidN)
+Concord $CONCORD_TAG (experimental core bundled with SaeidP)
 Source: https://github.com/concord-net/concord
 License: GPL-3.0-or-later (see LICENSE beside this file)
 The binary is the unmodified upstream Windows build $asset,

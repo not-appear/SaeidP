@@ -736,7 +736,7 @@
     <value>開啟 Mux 多路復用</value>
   </data>
   <data name="TbSettingsN" xml:space="preserve">
-    <value>PattN 設定</value>
+    <value>SaeidP 設定</value>
   </data>
   <data name="TbSettingsPass" xml:space="preserve">
     <value>認證密碼</value>
@@ -1804,7 +1804,7 @@
     <value>PreSharedKey</value>
   </data>
   <data name="menuExport2InnerUri" xml:space="preserve">
-    <value>匯出 PattN 內部分享連結至剪貼簿（多選）</value>
+    <value>匯出 SaeidP 內部分享連結至剪貼簿（多選）</value>
   </data>
   <data name="MsgCheckUpdateHasNewVersion" xml:space="preserve">
     <value>{0} 有新版本可用：{1}</value>
@@ -1880,7 +1880,7 @@
     <value>根憑證提供者</value>
   </data>
   <data name="TbRootCertificateProviderTip" xml:space="preserve">
-    <value>僅適用於 PattN GUI 的下載與網路請求，不影響核心的憑證驗證</value>
+    <value>僅適用於 SaeidP GUI 的下載與網路請求，不影響核心的憑證驗證</value>
   </data>
   <data name="TbProxyDialResolveStrategy" xml:space="preserve">
     <value>連線代理解析策略</value>
@@ -2039,7 +2039,7 @@
     <value>Aether 監聽連接埠請使用 1024 到 65532 之間的連接埠</value>
   </data>
   <data name="MsgAetherListenPortLocalProxy" xml:space="preserve">
-    <value>Aether 監聽連接埠及其後的三個連接埠不能包含 PattN 的本機連接埠：本機混合偵聽埠及其後的六個連接埠</value>
+    <value>Aether 監聽連接埠及其後的三個連接埠不能包含 SaeidP 的本機連接埠：本機混合偵聽埠及其後的六個連接埠</value>
   </data>
   <data name="MsgAetherListenPortInUse" xml:space="preserve">
     <value>Aether 核心監聽的連接埠 {0} 已被其他程式佔用或被系統保留；請在設定中變更 Aether 監聽連接埠，或變更命令中的連接埠</value>
@@ -2639,7 +2639,7 @@
     <value>Aether 核心授權條款</value>
   </data>
   <data name="MsgXrayRunCopyFailed" xml:space="preserve">
-    <value>在 Windows 上，PattN 以 xray.exe 的副本 {0} 執行 Xray 核心，但無法使該副本與 xray.exe 一致：{1}</value>
+    <value>在 Windows 上，SaeidP 以 xray.exe 的副本 {0} 執行 Xray 核心，但無法使該副本與 xray.exe 一致：{1}</value>
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>Xray 核心未更新：仍有 Xray 從 {0} 執行，例如速度或延遲測試；請在其結束後再次更新</value>

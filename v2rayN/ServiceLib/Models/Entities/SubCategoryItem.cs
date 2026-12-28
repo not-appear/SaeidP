@@ -1,6 +1,6 @@
 namespace ServiceLib.Models.Entities;
 
-// SaeidN S25: user-named subscription categories ("Cloudflare Subs",
+// SaeidP S25: user-named subscription categories ("Cloudflare Subs",
 // "My Host", ...). Stored in guiNDB.db so backup/restore (a zip of the
 // whole guiConfigs folder) carries them, and a script can pre-categorize
 // a backup by writing these tables directly:
@@ -29,12 +29,12 @@ public class SubCategoryItem
 
     public int Sort { get; set; }
 
-    // SaeidN S26: show/hide toggle beside the category name. Stored in
+    // SaeidP S26: show/hide toggle beside the category name. Stored in
     // guiNDB.db, so backup/restore carries it; CreateTable adds the
     // column (default shown) to a pre-S26 database.
     public bool Hidden { get; set; }
 
-    // SaeidN S26: the category section is collapsed in the grouped
+    // SaeidP S26: the category section is collapsed in the grouped
     // lists. Persisted so closing a category survives leaving the
     // menu and restarting the app; hiding a category also collapses
     // it (its subs then stay folded in subscription settings too,
@@ -44,7 +44,7 @@ public class SubCategoryItem
     public bool Collapsed { get; set; }
 }
 
-// SaeidN S25: tiny key/value table for category state that must travel
+// SaeidP S25: tiny key/value table for category state that must travel
 // with guiNDB.db (currently only the seed-once marker, see above).
 public class SubCategoryMetaItem
 {

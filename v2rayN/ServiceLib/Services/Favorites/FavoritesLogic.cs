@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.Favorites;
 
-// SaeidN S28: Favorites — starred configs in a virtual group at the top
+// SaeidP S28: Favorites — starred configs in a virtual group at the top
 // of the main group dropdown, next to "All". A starred config does not
 // move: it keeps its subscription (ProfileItem.Subid) and the Favorites
 // group is only a view over ProfileItem.IsFavorite = 1, so connect,
@@ -24,7 +24,7 @@ public static class FavoritesLogic
     // ids), so this cannot collide with a stored SubItem. It is saved in
     // guiNConfig.json as SubIndexId while Favorites is selected, like any
     // group id; every query path treats it as the virtual group.
-    public const string GroupId = "saeidn-favorites";
+    public const string GroupId = "saeidp-favorites";
 
     public const string GroupName = "★ Favorites";
 
@@ -34,7 +34,7 @@ public static class FavoritesLogic
     public static bool IsFavoritesGroup(string? subId) => subId == GroupId;
 
     /// <summary>
-    /// SaeidN S29: star button beside the search/filter box. The
+    /// SaeidP S29: star button beside the search/filter box. The
     /// Favorites group sits in the dropdown among ~190 subscriptions,
     /// so the button toggles straight into it and back:
     ///   - not in Favorites -> the Favorites group;

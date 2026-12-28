@@ -74,7 +74,7 @@
                 Content="Delete"
                 Style="{StaticResource DefButton}" />
         </Grid>
-        <!--  SaeidN S26: reorder categories (order applies to every grouped list)  -->
+        <!--  SaeidP S26: reorder categories (order applies to every grouped list)  -->
         <Grid Margin="{StaticResource Margin4}" DockPanel.Dock="Bottom">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -111,7 +111,7 @@
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal">
-                        <!--  SaeidN S26: show/hide this category in the top group selector  -->
+                        <!--  SaeidP S26: show/hide this category in the top group selector  -->
                         <CheckBox
                             x:Name="chkShow"
                             Margin="0,0,8,0"

@@ -1,6 +1,6 @@
 namespace ServiceLib.ViewModels;
 
-// SaeidN: one row of the Per-App picker.
+// SaeidP: one row of the Per-App picker.
 public partial class PerAppRowViewModel : MyReactiveObject
 {
     public AppCatalogEntry Entry { get; }
@@ -42,7 +42,7 @@ public partial class PerAppRowViewModel : MyReactiveObject
     }
 }
 
-// SaeidN: Per-App bypass app picker (bypass-only; the listed apps go direct
+// SaeidP: Per-App bypass app picker (bypass-only; the listed apps go direct
 // in TUN mode). OK saves guiNConfig and reloads the core when Per-App is on.
 public partial class PerAppPickerViewModel : MyReactiveObject, ICloseable
 {

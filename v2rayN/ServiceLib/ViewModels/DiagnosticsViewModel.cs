@@ -1,6 +1,6 @@
 namespace ServiceLib.ViewModels;
 
-// SaeidN S7: one row of the diagnostics report.
+// SaeidP S7: one row of the diagnostics report.
 public partial class DiagRowViewModel : MyReactiveObject
 {
     public DiagCheckResult Result { get; }
@@ -17,7 +17,7 @@ public partial class DiagRowViewModel : MyReactiveObject
     public DiagRowViewModel(DiagCheckResult result) => Result = result;
 }
 
-// SaeidN S7: diagnostics window. One click (it also starts on open),
+// SaeidP S7: diagnostics window. One click (it also starts on open),
 // cancellable, results stream in as probes finish; the UI never blocks —
 // all probing happens in DiagnosticsService off the UI thread.
 public partial class DiagnosticsViewModel : MyReactiveObject, ICloseable
@@ -158,7 +158,7 @@ public partial class DiagnosticsViewModel : MyReactiveObject, ICloseable
     private async Task CopyReportAsync()
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"SaeidN diagnostics — {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        sb.AppendLine($"SaeidP diagnostics — {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         foreach (var group in _results.GroupBy(r => r.Group))
         {
             sb.AppendLine();

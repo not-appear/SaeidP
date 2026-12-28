@@ -355,7 +355,7 @@ public class CoreConfigSingboxOutboundTests : CoreConfigSingboxServiceTestsBase
         await (tls["record_fragment"] != null).Should().BeEqualTo(expected);
     }
 
-    // SaeidN S31: Decoy222 standard config -> sing-box tls.spoof outbound.
+    // SaeidP S31: Decoy222 standard config -> sing-box tls.spoof outbound.
     [Test]
     public async Task Decoy222VlessWsTls_GeneratesTlsSpoofOutbound()
     {

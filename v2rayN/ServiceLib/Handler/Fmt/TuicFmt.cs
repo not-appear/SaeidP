@@ -18,7 +18,7 @@ public class TuicFmt : BaseFmt
         }
 
         item.Address = url.IdnHost;
-        // SaeidN S10: a tuic:// link may omit the port (443, as AnyTLS/Naive);
+        // SaeidP S10: a tuic:// link may omit the port (443, as AnyTLS/Naive);
         // Uri.Port answers -1 then, an explicit ":0" stays 0.
         item.Port = url.Port == -1 ? 443 : url.Port;
         item.Remarks = url.GetComponents(UriComponents.Fragment, UriFormat.Unescaped);
@@ -32,7 +32,7 @@ public class TuicFmt : BaseFmt
 
         var query = Utils.ParseQueryString(url.Query);
         ResolveUriQuery(query, ref item);
-        // SaeidN S10: Hiddify-panel links spell it allow_insecure=0/1, some
+        // SaeidP S10: Hiddify-panel links spell it allow_insecure=0/1, some
         // generators use insecure=true; TUIC is always TLS, and its ALPN is h3.
         if (IsTrue(GetQueryValue(query, "allow_insecure")) || IsTrue(GetQueryValue(query, "insecure")))
         {

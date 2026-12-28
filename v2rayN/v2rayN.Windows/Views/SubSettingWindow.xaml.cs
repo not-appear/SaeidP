@@ -7,7 +7,7 @@ namespace v2rayN.Views;
 
 public partial class SubSettingWindow
 {
-    // SaeidN S25: grouped/filtered view over the flat SubItems list —
+    // SaeidP S25: grouped/filtered view over the flat SubItems list —
     // category sections (collapsible, counts in headers), uncategorized
     // last, search across name/URL/category. View-only sorting, so the
     // subscriptions' own Sort order is untouched.
@@ -17,7 +17,7 @@ public partial class SubSettingWindow
     {
         InitializeComponent();
 
-        // SaeidN S27: grouped DataGrid star widths can solve to
+        // SaeidP S27: grouped DataGrid star widths can solve to
         // MinColumnWidth on first (empty) layout and never re-solve,
         // blanking all rows. Re-assert star widths after load/resize.
         Loaded += (_, _) => ResolveColumnWidths();
@@ -45,7 +45,7 @@ public partial class SubSettingWindow
                 .Subscribe(_ =>
                 {
                     _view?.View.Refresh();
-                    // SaeidN S27: Refresh can re-trigger the collapsed
+                    // SaeidP S27: Refresh can re-trigger the collapsed
                     // star-width solve; re-assert after layout settles.
                     Dispatcher.BeginInvoke(ResolveColumnWidths,
                         System.Windows.Threading.DispatcherPriority.Loaded);
@@ -90,7 +90,7 @@ public partial class SubSettingWindow
         WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
-    // SaeidN S27: force WPF to re-solve star column widths. Assigning a
+    // SaeidP S27: force WPF to re-solve star column widths. Assigning a
     // fresh star DataGridLength invalidates the cached (possibly
     // collapsed-to-20px) solve; MinWidth floors in XAML bound the result.
     private void ResolveColumnWidths()
@@ -133,7 +133,7 @@ public partial class SubSettingWindow
         ViewModel?.EditSubAsync(false);
     }
 
-    // SaeidN S25: "Set category" submenu for the selected row(s),
+    // SaeidP S25: "Set category" submenu for the selected row(s),
     // rebuilt on each opening with the current category checked.
     private async void LstSubscription_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
@@ -168,7 +168,7 @@ public partial class SubSettingWindow
             Close();
         }
     }
-    // SaeidN S26: persisted category collapse (see SubCategoryExpander);
+    // SaeidP S26: persisted category collapse (see SubCategoryExpander);
     // IsModified makes the main window reload with the new state.
     private void CategoryExpander_Expanded(object sender, System.Windows.RoutedEventArgs e)
     {

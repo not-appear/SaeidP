@@ -9,7 +9,7 @@ public partial class ProfilesSelectWindow : WindowBase<ProfilesSelectViewModel>
     {
         InitializeComponent();
 
-        // SaeidN: after searching the group dropdown without picking, show the
+        // SaeidP: after searching the group dropdown without picking, show the
         // real selected group again.
         cmbGroup.LostFocus += (_, _) =>
         {
@@ -32,7 +32,7 @@ public partial class ProfilesSelectWindow : WindowBase<ProfilesSelectViewModel>
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
 
-            // SaeidN: searchable group dropdown (ItemsSource in XAML);
+            // SaeidP: searchable group dropdown (ItemsSource in XAML);
             // SelectedSubGroup ignores the transient null while typing.
             this.Bind(ViewModel, vm => vm.SelectedSubGroup, v => v.cmbGroup.SelectedItem).DisposeWith(disposables);
             ViewModel.WhenAnyValue(x => x.SelectedSub)

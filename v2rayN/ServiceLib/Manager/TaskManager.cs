@@ -99,7 +99,7 @@ public class TaskManager
 
         Logging.SaveLog("Execute update subscription");
 
-        // SaeidN: one batched update for every due subscription. Updating
+        // SaeidP: one batched update for every due subscription. Updating
         // them one by one fired a full profile refresh + core reload per
         // subscription (after a restore, up to ~157 reloads in a row).
         var handler = new SubscriptionHandler(_config, true, async (success, msg) =>

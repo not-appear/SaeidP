@@ -3,8 +3,8 @@ using System.Windows.Data;
 
 namespace v2rayN.Views;
 
-// SaeidN S32/S33: Speed Test window (download + upload through a config).
-// Bindings are set from code-behind like the other SaeidN windows, so
+// SaeidP S32/S33: Speed Test window (download + upload through a config).
+// Bindings are set from code-behind like the other SaeidP windows, so
 // nothing depends on a DataContext that is never set.
 public partial class SpeedTestWindow
 {

@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Services.Resilient;
 
-// SaeidN S9: resilient subscription update + large-list pack,
+// SaeidP S9: resilient subscription update + large-list pack,
 // synthetic data only.
 public class ResilientLogicTests
 {

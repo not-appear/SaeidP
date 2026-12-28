@@ -2,7 +2,7 @@ using ServiceLib.Common;
 
 namespace ServiceLib.Tests.Common;
 
-// SaeidN: refresh requests during a refresh collapse into one extra run.
+// SaeidP: refresh requests during a refresh collapse into one extra run.
 public class CoalescingRunnerTests
 {
     [Test]

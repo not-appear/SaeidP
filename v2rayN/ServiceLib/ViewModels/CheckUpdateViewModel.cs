@@ -1,9 +1,9 @@
 namespace ServiceLib.ViewModels;
 
-// SaeidN S33: like PattN — a separate Update button per row (app,
+// SaeidP S33: like PattN — a separate Update button per row (app,
 // each core, geo files, Psiphon list) plus the bottom button that
 // updates everything selected together. The app row now uses the
-// full in-app self-update (own repo not-appear/saeidn, progress,
+// full in-app self-update (own repo not-appear/SaeidP, progress,
 // verify, backup/rollback, auto install + relaunch); cores keep
 // PattN's pinned/upstream sources. In update-all the cores finish
 // first and the app update installs last, then relaunches.
@@ -50,7 +50,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             _ = UpdateView(_v2rayN, ex.Message);
         });
 
-        SelfUpdateStatus = $"SaeidN {Utils.GetVersionInfo()} — updates come from not-appear/saeidn.";
+        SelfUpdateStatus = $"SaeidP {Utils.GetVersionInfo()} — updates come from not-appear/SaeidP.";
         SelfUpdateCmd = ReactiveCommand.CreateFromTask(
             () => Task.Run(SelfUpdateOnlyTask),
             this.WhenAnyValue(x => x.IsUpdating, updating => !updating));
@@ -265,7 +265,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         _stagedManifestPath = null;
         _pendingSelfUpdate = null;
 
-        // S33 update-all: if the app row is selected, check SaeidN
+        // S33 update-all: if the app row is selected, check SaeidP
         // first and confirm the restart (TUN/admin warning) before
         // anything downloads. Declining aborts the whole run; he can
         // untick the app row to update only the cores.
@@ -274,7 +274,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
             && !Utils.IsPackagedInstall();
         if (appSelected)
         {
-            await UpdateView(_v2rayN, "Checking for a SaeidN update…");
+            await UpdateView(_v2rayN, "Checking for a SaeidP update…");
             _pendingSelfUpdate = await new SelfUpdateService(_config).CheckAsync();
             await UpdateView(_v2rayN, _pendingSelfUpdate.Message);
             SelfUpdateStatus = _pendingSelfUpdate.Message;
@@ -440,12 +440,12 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         }
         _stagedManifestPath = stage.ManifestPath;
         await UpdateView(_v2rayN,
-            $"SaeidN {check.Release.Tag} downloaded and verified; " +
+            $"SaeidP {check.Release.Tag} downloaded and verified; " +
             "it installs after the cores and relaunches the app.");
         UpdatedPlusPlus(_v2rayN, stage.ManifestPath ?? "");
     }
 
-    // S33: the dedicated SaeidN update button — check, confirm,
+    // S33: the dedicated SaeidP update button — check, confirm,
     // download with progress, verify, install, relaunch. No manual
     // GitHub download or install steps.
     private async Task SelfUpdateOnlyTask()
@@ -454,7 +454,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         try
         {
             SelfUpdateProgress = 0;
-            SelfUpdateStatus = "Checking for a SaeidN update…";
+            SelfUpdateStatus = "Checking for a SaeidP update…";
             var check = await new SelfUpdateService(_config).CheckAsync();
             SelfUpdateStatus = check.Message;
             await UpdateView(_v2rayN, check.Message);
@@ -483,7 +483,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                 return;
             }
             SelfUpdateStatus =
-                $"Installing SaeidN {check.Release.Tag} and relaunching…";
+                $"Installing SaeidP {check.Release.Tag} and relaunching…";
             await AppManager.Instance.AppExitAsync(true);
         }
         finally
@@ -504,12 +504,12 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         }
         if (Utils.IsAdministrator())
         {
-            warnings.Add("SaeidN is running as administrator; the " +
+            warnings.Add("SaeidP is running as administrator; the " +
                          "relaunched app will ask for administrator " +
                          "again (needed for TUN/SNI).");
         }
         var text =
-            $"Update SaeidN to {check.Release?.Tag} now?\n\n" +
+            $"Update SaeidP to {check.Release?.Tag} now?\n\n" +
             "It downloads in the app, verifies the package, keeps a " +
             "backup of the current version for rollback, installs, " +
             "and relaunches automatically. Your settings, " +
@@ -655,7 +655,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
                 NoticeManager.Instance.SendMessageAndEnqueue(error);
                 return;
             }
-            SelfUpdateStatus = "Installing the SaeidN update and relaunching…";
+            SelfUpdateStatus = "Installing the SaeidP update and relaunching…";
             await AppManager.Instance.AppExitAsync(true);
         }
         catch (Exception ex)

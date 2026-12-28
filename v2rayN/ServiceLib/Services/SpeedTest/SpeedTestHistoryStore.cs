@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.SpeedTest;
 
-// SaeidN S32: speed-test history in guiNDB.db (backup/restore carries
+// SaeidP S32: speed-test history in guiNDB.db (backup/restore carries
 // it, like delay results). CreateTable runs before every operation so
 // a restored pre-S32 backup gains the table instead of erroring.
 public static class SpeedTestHistoryStore
@@ -32,7 +32,7 @@ public static class SpeedTestHistoryStore
             .ToListAsync();
     }
 
-    // SaeidN S33: configs that have any speed-test history (the
+    // SaeidP S33: configs that have any speed-test history (the
     // "Speed" mark in the main list + its context-menu history).
     public static async Task<HashSet<string>> TestedIndexIdsAsync()
     {

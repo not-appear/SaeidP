@@ -9,7 +9,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     private readonly Func<SpeedTestResult, Task>? _updateFunc = updateFunc;
     private readonly Lock _runLock = new();
     private readonly List<CancellationTokenSource> _runCtsList = [];
-    // SaeidN S13: test cores currently running, so Stop kills them at
+    // SaeidP S13: test cores currently running, so Stop kills them at
     // once instead of waiting for in-flight pings to time out.
     private readonly ConcurrentDictionary<ProcessService, byte> _activeCores = new();
 
@@ -34,7 +34,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     private readonly int _speedTestPageSize = config.SpeedTestItem.SpeedTestPageSize ?? Global.SpeedTestPageSize;
     private readonly TimeSpan _delayInterval = TimeSpan.FromSeconds(config.SpeedTestItem.SpeedTestDelayInterval ?? 1);
 
-    // SaeidN S9: streaming progress for multi-thousand groups. Rows fill
+    // SaeidP S9: streaming progress for multi-thousand groups. Rows fill
     // in as each test finishes; this only adds a throttled x/y line.
     private StreamingProgress? _progress;
 
@@ -52,7 +52,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         return RunLoopAsync(actionType, selecteds, runCts);
     }
 
-    // SaeidN S19: set by ExitLoop so cleanup phases can bail out at once.
+    // SaeidP S19: set by ExitLoop so cleanup phases can bail out at once.
     private volatile bool _stopped;
 
     public void ExitLoop()
@@ -124,7 +124,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     {
         ct.ThrowIfCancellationRequested();
         var lstSelected = await GetClearItem(actionType, selecteds);
-        // SaeidN S28: Decoy222 configs cannot start a core on Windows;
+        // SaeidP S28: Decoy222 configs cannot start a core on Windows;
         // report them as unsupported at once instead of launching a
         // core Xray refuses (which read as a hang / -1). Delay -1 is
         // persisted so sorting and smart select treat them as failed.
@@ -139,7 +139,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             await SetTestResultAsync(lstDecoy, actionType, Decoy222Logic.UnsupportedTestText)
                 .ConfigureAwait(false);
         }
-        // SaeidN S31: spoofable Decoy222 tests through sing-box tls.spoof,
+        // SaeidP S31: spoofable Decoy222 tests through sing-box tls.spoof,
         // which needs administrator (WinDivert); without it say so plainly
         // instead of a false -1/hang. No delay is persisted for this.
         if (!Utils.IsAdministrator())
@@ -162,7 +162,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         {
             // PattN: inside the try, so that a failed lookup of the stored profiles is logged and shown as the run's failure
             lstAether = await AetherCandidates().TakeAsync(actionType, lstSelected);
-            // SaeidN: Custom profiles cannot batch into one generated
+            // SaeidP: Custom profiles cannot batch into one generated
             // config; test them one core each after the rest.
             lstCustom = lstSelected.Where(it => it.ConfigType == EConfigType.Custom).ToList();
             lstSelected = lstSelected.Where(it => it.ConfigType != EConfigType.Custom).ToList();
@@ -214,7 +214,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         }
     }
 
-    // SaeidN: which of the requested profiles can actually be tested.
+    // SaeidP: which of the requested profiles can actually be tested.
     // Decide from the stored profile, not the row snapshot: a snapshot can
     // carry Port 0 / a stale type (e.g. after a backup restore) while the
     // stored profile is fine, and filtering on the snapshot silently
@@ -229,7 +229,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             var profile = it.IndexId.IsNotEmpty()
                 ? profileMap.GetValueOrDefault(it.IndexId, it)
                 : it;
-            // SaeidN: Custom profiles are testable too — a whole group can
+            // SaeidP: Custom profiles are testable too — a whole group can
             // be Custom (phone backup), and skipping them left the group
             // with no delay test at all. They run one core each.
             // PattN: but an Aether profile left to the scanner (critique 21)
@@ -263,14 +263,14 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             })
             .ToList();
 
-        // SaeidN: never report a silent instant "completed" when every
+        // SaeidP: never report a silent instant "completed" when every
         // requested server was filtered out.
         if (lstSelected.Count == 0 && selecteds.Count > 0)
         {
             await UpdateFunc("", ResUI.SpeedtestingSkip);
         }
 
-        // SaeidN S19: Stop during the setup phase must not start the run.
+        // SaeidP S19: Stop during the setup phase must not start the run.
         if (_stopped)
         {
             throw new OperationCanceledException();
@@ -295,7 +295,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     {
         foreach (var it in lstSelected)
         {
-            // SaeidN S19: after Stop the grid drops these by generation
+            // SaeidP S19: after Stop the grid drops these by generation
             // anyway; walking every untested row only delays the unwind.
             if (message == ResUI.SpeedtestingSkip && _stopped)
             {
@@ -323,7 +323,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         }
     }
 
-    // SaeidN: delay/real-delay/speed tests for Custom profiles. Each gets
+    // SaeidP: delay/real-delay/speed tests for Custom profiles. Each gets
     // its own short-lived core running its full config with a mixed
     // inbound on a test port; TCP ping dials the config's first outbound.
     private async Task RunCustomTestsAsync(ESpeedActionType actionType, List<ServerTestItem> items,
@@ -523,7 +523,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             }
             else
             {
-                await RunMixedTestAsync(lstFailed, completedIds, _config.SpeedTestItem.MixedConcurrencyCount, false, ct); // SaeidN S9: retest only the failed part
+                await RunMixedTestAsync(lstFailed, completedIds, _config.SpeedTestItem.MixedConcurrencyCount, false, ct); // SaeidP S9: retest only the failed part
             }
         }
     }
@@ -540,7 +540,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             {
                 return false;
             }
-            // SaeidN S19: a core that finished starting after Stop is
+            // SaeidP S19: a core that finished starting after Stop is
             // killed by the finally below instead of running the batch.
             ct.ThrowIfCancellationRequested();
             await Task.Delay(1000, ct);
@@ -636,7 +636,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             {
                 return false;
             }
-            // SaeidN S19: a core that finished starting after Stop is
+            // SaeidP S19: a core that finished starting after Stop is
             // killed by the finally below instead of running the batch.
             ct.ThrowIfCancellationRequested();
             await Task.Delay(1000, ct);
@@ -864,7 +864,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            // SaeidN S19: Stop must unwind the batch at once, not after
+            // SaeidP S19: Stop must unwind the batch at once, not after
             // every in-flight connect hits its own 5s timeout.
             throw;
         }
@@ -911,7 +911,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             ProfileExManager.Instance.SetTestMessage(indexId, speed);
         }
 
-        // SaeidN S9: a finished row (a delay value or a skip/failure, not
+        // SaeidP S9: a finished row (a delay value or a skip/failure, not
         // the "Testing..." placeholder) advances the streaming progress.
         var progress = _progress;
         if (progress is { Total: > 50 }

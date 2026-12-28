@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace ServiceLib.Services.DirectExceptions;
 
-// SaeidN S21: «استثناهای مستقیم» — the user's own editable list of domains
+// SaeidP S21: «استثناهای مستقیم» — the user's own editable list of domains
 // and IPs that always go direct, ahead of every routing set and of the
 // Iran preset. Pure parsing/normalizing/rule-building, no I/O, so it is
 // unit-tested with synthetic data. The list itself lives in guiNConfig.json

@@ -93,7 +93,7 @@ public class ProcessService : IDisposable
                 catch { }
             }
 
-            // SaeidN: whole tree on every platform; a surviving child
+            // SaeidP: whole tree on every platform; a surviving child
             // core keeps holding the local port for the next start.
             try
             {
@@ -108,7 +108,7 @@ public class ProcessService : IDisposable
                 catch { }
             }
 
-            // SaeidN: wait until the core is really gone; starting the
+            // SaeidP: wait until the core is really gone; starting the
             // next core while this one still holds the local port made
             // TUN-mode restarts die on bind ("Only one usage of each
             // socket address...").

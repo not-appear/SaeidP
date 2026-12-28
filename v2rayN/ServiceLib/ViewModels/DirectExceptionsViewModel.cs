@@ -1,6 +1,6 @@
 namespace ServiceLib.ViewModels;
 
-// SaeidN S21: «استثناهای مستقیم» editor — one domain or IP per line, add /
+// SaeidP S21: «استثناهای مستقیم» editor — one domain or IP per line, add /
 // edit / delete freely, saved to guiNConfig.json (so backup/restore keeps
 // the list). Invalid lines are named and block the save; nothing is
 // silently dropped. The status bar reloads the core after a save, so a new

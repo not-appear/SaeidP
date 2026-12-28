@@ -11,7 +11,7 @@ public partial class ProfilesView
 {
     private static Config _config;
     private static readonly string _tag = "ProfilesView";
-    // SaeidN S29: amber of the ★ row star, for the Favorites button's
+    // SaeidP S29: amber of the ★ row star, for the Favorites button's
     // highlighted state while the Favorites group is selected.
     private static readonly SolidColorBrush FavoritesActiveBrush = CreateFrozenBrush(0xF5, 0x9E, 0x0B);
 
@@ -34,15 +34,18 @@ public partial class ProfilesView
         lstProfiles.SelectionChanged += LstProfiles_SelectionChanged;
         lstProfiles.LoadingRow += LstProfiles_LoadingRow;
         menuSelectAll.Click += menuSelectAll_Click;
-        // SaeidN S25: category assignment for the selected subscription.
+        // SaeidP S25: category assignment for the selected subscription.
         cmbGroup.ContextMenuOpening += CmbGroup_ContextMenuOpening;
-        // SaeidN S28: Favorites menu header follows the selection.
+        // SaeidP S28: Favorites menu header follows the selection.
         lstProfiles.ContextMenuOpening += LstProfiles_ContextMenuOpening;
         menuManageCategories.Click += MenuManageCategories_Click;
-        // SaeidN S32: download+upload speed test window.
+        // SaeidP S32: download+upload speed test window.
         menuSpeedTestWindow.Click += MenuSpeedTestWindow_Click;
         btnSpeedTestWindow.Click += MenuSpeedTestWindow_Click;
         menuSpeedTestHistory.Click += MenuSpeedTestHistory_Click;
+        // SaeidP (SaeidPG layer): reversible Cloudflare dialMode preset dialogs.
+        menuCfDialMode.Click += MenuCfDialMode_Click;
+        menuSubCfDialMode.Click += MenuSubCfDialMode_Click;
 
         if (_config.UiItem.EnableDragDropSort)
         {
@@ -58,13 +61,13 @@ public partial class ProfilesView
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
 
-            // SaeidN: searchable group dropdown + recent-group chips
+            // SaeidP: searchable group dropdown + recent-group chips
             GroupSelector.Attach(cmbGroup, ViewModel.SubItems, () => ViewModel.SelectedSub, hideHiddenCategories: true).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedSubGroup, v => v.cmbGroup.SelectedItem).DisposeWith(disposables);
-            // SaeidN S20: selected sub's config count beside the box.
+            // SaeidP S20: selected sub's config count beside the box.
             this.OneWayBind(ViewModel, vm => vm.SelectedSubCountText, v => v.txtSelectedSubCount.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.PinnedSubItems, v => v.lstPinnedGroup.ItemsSource).DisposeWith(disposables);
-            // SaeidN S12: Stop test button, visible only while testing
+            // SaeidP S12: Stop test button, visible only while testing
             this.BindCommand(ViewModel, vm => vm.StopSpeedtestCmd, v => v.btnStopSpeedtest).DisposeWith(disposables);
             ViewModel.WhenAnyValue(x => x.IsSpeedTesting)
                 .Subscribe(testing => btnStopSpeedtest.Visibility = testing ? Visibility.Visible : Visibility.Collapsed)
@@ -77,11 +80,11 @@ public partial class ProfilesView
             this.BindCommand(ViewModel, vm => vm.DeleteSubCmd, v => v.menuSubDelete).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.TogglePinSelectedSubCmd, v => v.btnPinSub).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.CanPinSelectedSub, v => v.btnPinSub.IsEnabled).DisposeWith(disposables);
-            // SaeidN S28: Favorites empty state + no edit-subscription there.
+            // SaeidP S28: Favorites empty state + no edit-subscription there.
             this.OneWayBind(ViewModel, vm => vm.ShowFavoritesEmpty, v => v.txtFavoritesEmpty.Visibility,
                 show => show ? Visibility.Visible : Visibility.Collapsed).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.CanEditSelectedSub, v => v.btnEditSub.IsEnabled).DisposeWith(disposables);
-            // SaeidN S29: star button beside the filter box (toggle into
+            // SaeidP S29: star button beside the filter box (toggle into
             // Favorites / back), its ☆/★ + count text, and the amber
             // highlight while Favorites is selected. Set from code: a
             // XAML DataTrigger would bind to the never-set DataContext.
@@ -182,7 +185,7 @@ public partial class ProfilesView
 
             ViewModel.ProfilesFocusInteraction.RegisterHandler(interaction =>
             {
-                // SaeidN: answer immediately and focus via the dispatcher.
+                // SaeidP: answer immediately and focus via the dispatcher.
                 // The handler can be invoked off the UI thread; calling
                 // Focus() there throws before SetOutput and stalls the
                 // serialized selection pipeline behind this interaction.
@@ -205,12 +208,12 @@ public partial class ProfilesView
 
             ViewModel.DispatcherRefreshServersBizInteraction.RegisterHandler(interaction =>
             {
-                // SaeidN: never block the refresh pipeline on the UI thread.
+                // SaeidP: never block the refresh pipeline on the UI thread.
                 Application.Current?.Dispatcher.BeginInvoke(RefreshServersBiz, DispatcherPriority.Normal);
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
 
-            // SaeidN S11: smart select / auto-fallback moved the selection;
+            // SaeidP S11: smart select / auto-fallback moved the selection;
             // scroll the winner into view (explicit user-visible switch,
             // unlike a group change where deep scroll stays limited).
             ViewModel.ScrollToSelectedInteraction.RegisterHandler(interaction =>
@@ -258,13 +261,13 @@ public partial class ProfilesView
     public void RefreshServersBiz()
     {
         var stopwatch = Stopwatch.StartNew();
-        // SaeidN: ScrollIntoView deep into a 10k-row virtualized grid can
+        // SaeidP: ScrollIntoView deep into a 10k-row virtualized grid can
         // force measuring thousands of rows; only scroll for near rows.
         if (lstProfiles.SelectedIndex is >= 0 and < 500)
         {
             lstProfiles.ScrollIntoView(lstProfiles.SelectedItem, null);
         }
-        // SaeidN: a Background-priority callback runs after pending render
+        // SaeidP: a Background-priority callback runs after pending render
         // work, so this marker separates "swap done" from "grid rendered"
         // in the log when a group switch hangs.
         Application.Current?.Dispatcher.BeginInvoke(() =>
@@ -310,7 +313,7 @@ public partial class ProfilesView
         ViewModel?.SortServer(colName);
     }
 
-    // SaeidN S28: star button on a row toggles Favorites for that config.
+    // SaeidP S28: star button on a row toggles Favorites for that config.
     private void FavoriteStar_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
@@ -338,6 +341,8 @@ public partial class ProfilesView
             : "★ Add to Favorites";
         // S33: per-config speed history only when the config has any.
         menuSpeedTestHistory.IsEnabled = rows.Count == 1 && rows[0].HasSpeedTest;
+        // SaeidPG layer: the per-config CF preset dialog needs exactly one config.
+        menuCfDialMode.IsEnabled = rows.Count == 1;
     }
 
     private void menuSelectAll_Click(object sender, RoutedEventArgs e)
@@ -421,7 +426,7 @@ public partial class ProfilesView
         }
     }
 
-    // SaeidN S12: pinned chip click switches group (same path as dropdown).
+    // SaeidP S12: pinned chip click switches group (same path as dropdown).
     private void PinnedChip_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { DataContext: SubItem sub })
@@ -430,7 +435,7 @@ public partial class ProfilesView
         }
     }
 
-    // SaeidN: right-click a pinned chip to unpin it.
+    // SaeidP: right-click a pinned chip to unpin it.
     private void PinnedChipUnpin_Click(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { DataContext: SubItem sub })
@@ -439,16 +444,17 @@ public partial class ProfilesView
         }
     }
 
-    // SaeidN S25: "Set category" submenu of the group selector, built
+    // SaeidP S25: "Set category" submenu of the group selector, built
     // fresh on each opening for the currently selected subscription.
     private async void CmbGroup_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
         var sub = ViewModel?.SelectedSub;
-        // SaeidN S28: "All" and Favorites are not subscriptions.
+        // SaeidP S28: "All" and Favorites are not subscriptions.
         var isRealSub = sub?.Id.IsNotEmpty() == true && !FavoritesLogic.IsFavoritesGroup(sub.Id);
         menuSetCategory.IsEnabled = isRealSub;
         menuSubEdit.IsEnabled = isRealSub;
         menuSubDelete.IsEnabled = isRealSub;
+        menuSubCfDialMode.IsEnabled = isRealSub;
         if (ViewModel == null || sub == null)
         {
             return;
@@ -460,7 +466,28 @@ public partial class ProfilesView
             name => ViewModel.CreateAndAssignSubCategoryAsync(sub, name));
     }
 
-    // SaeidN S32/S33: open the speed test window for the current group
+    // SaeidP (SaeidPG layer): reversible Cloudflare dialMode preset (per config).
+    private async void MenuCfDialMode_Click(object sender, RoutedEventArgs e)
+    {
+        var row = ViewModel?.SelectedProfiles is { Count: > 0 } rows
+            ? rows[0]
+            : ViewModel?.SelectedProfile;
+        if (ViewModel != null)
+        {
+            await ViewModel.OpenCfDialModeAsync(row);
+        }
+    }
+
+    // SaeidP (SaeidPG layer): reversible Cloudflare dialMode preset (per subscription).
+    private async void MenuSubCfDialMode_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel != null)
+        {
+            await ViewModel.OpenSubscriptionCfDialModeAsync();
+        }
+    }
+
+    // SaeidP S32/S33: open the speed test window for the current group
     // and selection. The grid multi-selection pre-ticks the checkbox
     // list; nothing is tested until he presses GO there. Star/Set
     // active inside the window go through this view model, so guards,
@@ -515,7 +542,7 @@ public partial class ProfilesView
         }
     }
 
-    // SaeidN S25: "Set category" on a pinned chip.
+    // SaeidP S25: "Set category" on a pinned chip.
     private async void PinnedChipCategory_SubmenuOpened(object sender, RoutedEventArgs e)
     {
         if (sender is MenuItem menuItem
@@ -537,7 +564,7 @@ public partial class ProfilesView
 
     private void AutofitColumnWidth()
     {
-        // SaeidN: autofit measures every row; with 10k+ profiles that freezes
+        // SaeidP: autofit measures every row; with 10k+ profiles that freezes
         // the window, so keep the saved widths instead.
         if (lstProfiles.Items.Count > 1000)
         {
@@ -600,7 +627,7 @@ public partial class ProfilesView
                     }
                 }
             }
-            // SaeidN S28: the star column is always first; saved column
+            // SaeidP S28: the star column is always first; saved column
             // order predates it and would otherwise push it aside.
             colFavorite.DisplayIndex = 0;
         }
@@ -743,7 +770,7 @@ public partial class ProfilesView
 
     #endregion Drag and Drop
 
-    // SaeidN S26: persisted category collapse (see SubCategoryExpander).
+    // SaeidP S26: persisted category collapse (see SubCategoryExpander).
     private void CategoryExpander_Expanded(object sender, System.Windows.RoutedEventArgs e)
         => SubCategoryExpander.OnExpanded(sender, e);
 

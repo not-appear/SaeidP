@@ -2,8 +2,8 @@ namespace ServiceLib;
 
 public class Global
 {
-    // SaeidN: Saeid's fork of PattN (itself a v2rayN fork); updates come from his own repo, like SaeidNG
-    public const string AppName = "SaeidN";
+    // SaeidP: Saeid's fork of PattN (itself a v2rayN fork); updates come from his own repo, like SaeidPG
+    public const string AppName = "SaeidP";
     public const string GithubUrl = "https://github.com";
     public const string GithubApiUrl = "https://api.github.com/repos";
     public const string GeoUrl = "https://github.com/FDeghy/Iran-v2ray-rules/releases/latest/download/{0}.dat";
@@ -14,15 +14,15 @@ public class Global
     public const string PsiphonServersFileName = "psiphon_servers.dat";
     public const string PsiphonServersStampFileName = "psiphon_servers.stamp";
 
-    // SaeidN: was PattN's Telegram channel; points at Saeid's repo
-    public const string PromotionUrl = @"aHR0cHM6Ly9naXRodWIuY29tL25vdC1hcHBlYXIvc2FlaWRu";
+    // SaeidP: was PattN's Telegram channel; points at Saeid's repo
+    public const string PromotionUrl = @"aHR0cHM6Ly9naXRodWIuY29tL25vdC1hcHBlYXIvU2FlaWRQ";
 
-    // SaeidN: PattN's donation wallets removed; Saeid has none to list
+    // SaeidP: PattN's donation wallets removed; Saeid has none to list
     public static readonly IReadOnlyList<(string Network, string Address)> DonationWallets = [];
 
     // PattN: the author's ID the Donate window shows below the wallets, a link to the author's Telegram
     public const string AuthorId = "not-appear";
-    public const string AuthorTelegramUrl = "https://github.com/not-appear/saeidn";
+    public const string AuthorTelegramUrl = "https://github.com/not-appear/SaeidP";
 
     public const string ConfigFileName = "guiNConfig.json";
     public const string CoreConfigFileName = "config.json";
@@ -76,11 +76,11 @@ public class Global
     public const string DnsTag = "dns-module";
     public const string DirectDnsTag = "direct-dns";
     public const string BalancerTagSuffix = "-balancer";
-    // SaeidN S17: Per-App hot toggle. The process rule points at this
+    // SaeidP S17: Per-App hot toggle. The process rule points at this
     // balancer; its override (direct when on, removed when off) is flipped
     // through Xray's RoutingService API without restarting the core.
     public const string PerAppBalancerTag = "perapp-balancer";
-    public const string PerAppApiTag = "saeidn-perapp-api";
+    public const string PerAppApiTag = "saeidp-perapp-api";
     // PattN: the inbound the Aether core dials out through, and the outbound its traffic leaves Xray by
     public const string AetherSecondarySocksTag = "secondary-socks";
     public const string AetherExitNodeTag = "exit-node";
@@ -101,7 +101,7 @@ public class Global
 
     public const string UserEMail = "t@t.tt";
     public const string AutoRunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    public const string AutoRunName = "SaeidNAutoRun";
+    public const string AutoRunName = "SaeidPAutoRun";
     public const string SystemProxyExceptionsWindows = "localhost;127.*;10.*;172.16.*;172.17.*;172.18.*;172.19.*;172.20.*;172.21.*;172.22.*;172.23.*;172.24.*;172.25.*;172.26.*;172.27.*;172.28.*;172.29.*;172.30.*;172.31.*;192.168.*";
     public const string SystemProxyExceptionsLinux = "localhost,127.0.0.0/8,::1";
     public const string RoutingRuleComma = "<COMMA>";
@@ -111,7 +111,7 @@ public class Global
     public const int MinFontSize = 8;
     public const int MinFontSizeCount = 13;
     public const string RebootAs = "rebootas";
-    public const string AvaAssets = "avares://SaeidN/Assets/";
+    public const string AvaAssets = "avares://SaeidP/Assets/";
     public const string LocalAppData = "V2RAYN_LOCAL_APPLICATION_DATA_V2";
     public const string V2RayLocalAsset = "V2RAY_LOCATION_ASSET";
     public const string XrayLocalAsset = "XRAY_LOCATION_ASSET";
@@ -918,13 +918,13 @@ public class Global
         { ECoreType.overtls, "ShadowsocksR-Live/overtls" },
         { ECoreType.shadowquic, "spongebob888/shadowquic" },
         { ECoreType.mieru, "enfein/mieru" },
-        // SaeidN: app updates come from Saeid's own repo (rebased onto new PattN releases, like SaeidNG)
-        { ECoreType.v2rayN, "not-appear/saeidn" },
+        // SaeidP: app updates come from Saeid's own repo (rebased onto new PattN releases, like SaeidPG)
+        { ECoreType.v2rayN, "not-appear/SaeidP" },
 
         // PattN: the fork, not upstream CluvexStudio/Aether: only the fork's core takes --psiphon-server-entries,
         // --api-address, --api-sni and --api-host
         { ECoreType.aether, "patterniha/Aether" },
-        { ECoreType.concord, "concord-net/concord" }, // SaeidN: experimental
+        { ECoreType.concord, "concord-net/concord" }, // SaeidP: experimental
     };
 
     public static readonly List<string> OtherGeoUrls =

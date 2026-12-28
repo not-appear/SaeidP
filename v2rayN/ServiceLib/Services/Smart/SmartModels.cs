@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.Smart;
 
-// SaeidN S8: smart auto-select + one-click Iran preset.
+// SaeidP S8: smart auto-select + one-click Iran preset.
 //
 // This file is the pure logic: health scoring, candidate ranking, the
 // anti-flap fallback policy, network fingerprinting and Iran-preset rule
@@ -30,7 +30,7 @@ public class NetworkMemoryItem
     public DateTime UpdatedUtc { get; set; }
 }
 
-/// <summary>SaeidN S8 settings, persisted in the config JSON. All default off.</summary>
+/// <summary>SaeidP S8 settings, persisted in the config JSON. All default off.</summary>
 public class SmartItem
 {
     /// <summary>Automatic fallback monitor on/off (default off).</summary>
@@ -371,19 +371,19 @@ public static class SmartLogic
 
     // ---------- Iran preset ----------
 
-    public const string IranPresetRoutingRemarks = "SaeidN ایران مستقیم (Iran preset)";
+    public const string IranPresetRoutingRemarks = "SaeidP ایران مستقیم (Iran preset)";
 
     public static bool IsIranPresetRouting(RoutingItem? item)
         => item?.Remarks == IranPresetRoutingRemarks;
 
     /// <summary>
     /// S15: the preset-off state. Both pre-existing sets Saeid had (the
-    /// Iran preset and the phone-imported SaeidNG routing) are Iran-direct
+    /// Iran preset and the phone-imported SaeidPG routing) are Iran-direct
     /// variants, so there was no "everything via tunnel" state and the
     /// preset looked permanently on. Global = all via tunnel except
     /// private/LAN (core self-protection rules are injected separately).
     /// </summary>
-    public const string GlobalRoutingRemarks = "SaeidN مستقیم (پیش‌فرض)";
+    public const string GlobalRoutingRemarks = "SaeidP مستقیم (پیش‌فرض)";
 
     public static bool IsGlobalRouting(RoutingItem? item)
         => item?.Remarks == GlobalRoutingRemarks;
@@ -395,14 +395,14 @@ public static class SmartLogic
             OutboundTag = "direct",
             Ip = ["geoip:private", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
             Enabled = true,
-            Remarks = "SaeidN Global: private/LAN IPs direct, everything else via tunnel",
+            Remarks = "SaeidP Global: private/LAN IPs direct, everything else via tunnel",
         },
         new RulesItem
         {
             OutboundTag = "direct",
             Domain = ["geosite:private"],
             Enabled = true,
-            Remarks = "SaeidN Global: private domains direct",
+            Remarks = "SaeidP Global: private domains direct",
         },
     ];
 
@@ -411,14 +411,14 @@ public static class SmartLogic
     /// set, even when a restored backup has no PreviousRoutingId (the S14
     /// bug: RemoveIranPreset only switched when a previous id existed, so
     /// the preset routing stayed active while the toggle showed off).
-    /// Prefer the recorded previous set, then the phone-imported SaeidNG
+    /// Prefer the recorded previous set, then the phone-imported SaeidPG
     /// set, then any non-preset set.
     /// </summary>
     public static RoutingItem? ChooseRoutingAfterIranPresetOff(
         IReadOnlyList<RoutingItem> routings, string? previousRoutingId)
     {
         // Preset OFF means Global. The recorded previous set is only a
-        // fallback for data that predates the Global set; SaeidNG (also
+        // fallback for data that predates the Global set; SaeidPG (also
         // Iran-direct) must never become the silent off-state.
         return routings.FirstOrDefault(IsGlobalRouting)
             ?? routings.FirstOrDefault(t => t.Id == previousRoutingId && !IsIranPresetRouting(t))
@@ -428,9 +428,9 @@ public static class SmartLogic
     /// <summary>Clear dropdown label; stored Remarks (backup data) unchanged.</summary>
     public static string RoutingDisplayName(string? remarks) => remarks switch
     {
-        "SaeidNG" => "SaeidNG (روتینگ گوشی، ایران مستقیم)",
-        GlobalRoutingRemarks => "SaeidN مستقیم (پیش‌فرض، همه از تونل)",
-        IranPresetRoutingRemarks => "SaeidN ایران مستقیم (پریست)",
+        "SaeidPG" => "SaeidPG (روتینگ گوشی، ایران مستقیم)",
+        GlobalRoutingRemarks => "SaeidP مستقیم (پیش‌فرض، همه از تونل)",
+        IranPresetRoutingRemarks => "SaeidP ایران مستقیم (پریست)",
         _ => remarks ?? string.Empty,
     };
 
@@ -486,41 +486,41 @@ public static class SmartLogic
                 OutboundTag = "direct",
                 Ip = ["geoip:private", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
                 Enabled = true,
-                Remarks = "SaeidN Iran preset: private/LAN IPs direct",
+                Remarks = "SaeidP Iran preset: private/LAN IPs direct",
             },
             new RulesItem
             {
                 OutboundTag = "direct",
                 Domain = ["geosite:private"],
                 Enabled = true,
-                Remarks = "SaeidN Iran preset: private domains direct",
+                Remarks = "SaeidP Iran preset: private domains direct",
             },
             new RulesItem
             {
                 OutboundTag = "direct",
                 Domain = bankGov,
                 Enabled = true,
-                Remarks = "SaeidN Iran preset: banking/government domains direct",
+                Remarks = "SaeidP Iran preset: banking/government domains direct",
             },
             new RulesItem
             {
                 OutboundTag = "direct",
                 Domain = ["domain:ir", "geosite:category-ir"],
                 Enabled = true,
-                Remarks = "SaeidN Iran preset: .ir + Iranian sites direct",
+                Remarks = "SaeidP Iran preset: .ir + Iranian sites direct",
             },
             new RulesItem
             {
                 OutboundTag = "direct",
                 Ip = ["geoip:ir"],
                 Enabled = true,
-                Remarks = "SaeidN Iran preset: Iranian IPs direct",
+                Remarks = "SaeidP Iran preset: Iranian IPs direct",
             },
         ];
     }
 
     /// <summary>
-    /// SaeidN S11: the preset applies to Custom profiles too — the direct
+    /// SaeidP S11: the preset applies to Custom profiles too — the direct
     /// rules/DNS are injected into the generated copy of an Xray custom
     /// config (CustomConfigInboundInjector). Only a Custom config that
     /// runs on mihomo/Concord/sing-box (Clash YAML / sing-box JSON) cannot

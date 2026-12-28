@@ -24,7 +24,7 @@
         <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
             <Setter Property="Fill" Value="#7FB3E8" />
         </Style>
-        <!--  SaeidN S19: blue is selection only; the active profile gets a
+        <!--  SaeidP S19: blue is selection only; the active profile gets a
               green left bar, a green Active pill and bold text, visible
               also when the active row is the selected (blue) one.  -->
         <Style Selector="TextBlock.active">
@@ -58,7 +58,7 @@
             <DockPanel>
                 <!--  Top tools  -->
                 <WrapPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top">
-                    <!--  SaeidN: searchable group selector; one row however many subscriptions exist  -->
+                    <!--  SaeidP: searchable group selector; one row however many subscriptions exist  -->
                     <AutoCompleteBox
                         x:Name="cmbGroup"
                         Width="280"

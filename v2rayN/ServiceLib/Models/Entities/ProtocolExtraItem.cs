@@ -46,7 +46,7 @@ public record ProtocolExtraItem
     public int? InsecureConcurrency { get; init; }
     public bool? NaiveQuic { get; init; }
 
-    // SaeidN S10: TUIC extras a Hiddify-panel tuic:// link carries
+    // SaeidP S10: TUIC extras a Hiddify-panel tuic:// link carries
     public string? TuicUdpRelayMode { get; init; }
     public bool? TuicZeroRtt { get; init; }
 

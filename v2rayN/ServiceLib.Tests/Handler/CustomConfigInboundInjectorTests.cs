@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Handler;
 
-// SaeidN: a custom config from a phone subscription has no mixed inbound
+// SaeidP: a custom config from a phone subscription has no mixed inbound
 // on the app's local port and no TUN inbound, so the core started but no
 // traffic could enter in proxy or TUN mode.
 public class CustomConfigInboundInjectorTests
@@ -184,7 +184,7 @@ public class CustomConfigInboundInjectorTests
         await result.Should().BeEqualTo("not json");
     }
 
-    // SaeidN S6: every phone-template shape must end with exactly one
+    // SaeidP S6: every phone-template shape must end with exactly one
     // inbound binding the local port and, in TUN mode, a TUN inbound —
     // a second bind is the "Only one usage of each socket address"
     // failure, duplicate tags make Xray refuse to start at all.
@@ -462,7 +462,7 @@ public class CustomConfigInboundInjectorTests
         await ((JsonObject)inbounds[0]!)["port"]!.GetValue<int>().Should().BeEqualTo(21080);
     }
 
-    // SaeidN S11: Iran preset inside a Custom config. His main group is
+    // SaeidP S11: Iran preset inside a Custom config. His main group is
     // all Custom; the preset used to skip Custom, so banking/gov sites
     // went through the tunnel and did not open with the toggle on.
     private static List<JsonObject> RulesOf(JsonObject root)
@@ -577,7 +577,7 @@ public class CustomConfigInboundInjectorTests
             && server["address"]?.GetValue<string>() == "178.22.122.100").Should().BeEqualTo(1);
     }
 
-    // SaeidN S12: injected TUN must route IPv6 too and cap jumbo MTU,
+    // SaeidP S12: injected TUN must route IPv6 too and cap jumbo MTU,
     // else AAAA sites bypass/half-open while IPv4 sites work.
     [Test]
     public async Task TunMode_RoutesIPv6CapsMtuAndBlocksLeaks()
@@ -610,7 +610,7 @@ public class CustomConfigInboundInjectorTests
         await dns.Count.Should().BeGreaterThan(0);
     }
 
-    // SaeidN S13 regression: his exact shape — Custom Hysteria2, TUN on,
+    // SaeidP S13 regression: his exact shape — Custom Hysteria2, TUN on,
     // Per-App off, Iran preset off — failed to start on S12 with
     // "autoSystemWfpBlockLeak ... needs dns to be set".
     [Test]

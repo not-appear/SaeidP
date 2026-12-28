@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.SpeedTest;
 
-// SaeidN S33: the connected (underlying, non-tunnel) network label
+// SaeidP S33: the connected (underlying, non-tunnel) network label
 // recorded with each speed-test result, like the phone: Wi-Fi with
 // SSID when readable, Ethernet, Mobile broadband, else Unknown.
 // Windows APIs only (NetworkInterface + netsh for the SSID), no new

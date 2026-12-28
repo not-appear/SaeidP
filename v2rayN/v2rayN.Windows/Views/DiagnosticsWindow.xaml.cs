@@ -1,6 +1,6 @@
 namespace v2rayN.Views;
 
-// SaeidN S7: network diagnostics window (starts on open, cancellable).
+// SaeidP S7: network diagnostics window (starts on open, cancellable).
 public partial class DiagnosticsWindow
 {
     public DiagnosticsWindow()

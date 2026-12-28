@@ -119,7 +119,7 @@ public class CoreConfigClashService(Config config, bool isTunEnabled, bool isCon
                 }
             }
 
-            // SaeidN: Per-App bypass for Clash-YAML cores (mihomo and the
+            // SaeidP: Per-App bypass for Clash-YAML cores (mihomo and the
             // experimental Concord): process rules first, so ticked apps go
             // direct before any user rule can proxy them.
             ApplyPerAppBypass(fileContent);
@@ -142,7 +142,7 @@ public class CoreConfigClashService(Config config, bool isTunEnabled, bool isCon
                 Logging.SaveLog($"{_tag}-Mixin", ex);
             }
 
-            // SaeidN S21: «استثناهای مستقیم» above everything, mixin included.
+            // SaeidP S21: «استثناهای مستقیم» above everything, mixin included.
             ApplyDirectExceptions(fileContent);
 
             //// Mihomo parses plain values such as 815458e4 as floats, so quote REALITY short IDs.
@@ -211,7 +211,7 @@ public class CoreConfigClashService(Config config, bool isTunEnabled, bool isCon
         }
     }
 
-    // SaeidN S21: prepend the user's direct exceptions as DIRECT rules.
+    // SaeidP S21: prepend the user's direct exceptions as DIRECT rules.
     private void ApplyDirectExceptions(YamlMappingNode fileContent)
     {
         var rules = DirectExceptionsLogic.EntriesOf(config)

@@ -2,17 +2,17 @@ namespace ServiceLib.Models.Dto;
 
 public partial class ProfileItemModel : ReactiveObject
 {
-    // SaeidN S11: reactive, so smart select / auto-fallback moving the
+    // SaeidP S11: reactive, so smart select / auto-fallback moving the
     // active marker updates the grid row without a full list refresh.
     [Reactive]
     public partial bool IsActive { get; set; }
 
-    // SaeidN S28: starred (Favorites). Reactive so the star button
+    // SaeidP S28: starred (Favorites). Reactive so the star button
     // flips in place without a list refresh.
     [Reactive]
     public partial bool IsFavorite { get; set; }
 
-    // SaeidN S33: this config has speed-test history ("Speed" mark
+    // SaeidP S33: this config has speed-test history ("Speed" mark
     // in the list; its context menu opens that history).
     [Reactive]
     public partial bool HasSpeedTest { get; set; }
@@ -27,7 +27,20 @@ public partial class ProfileItemModel : ReactiveObject
     public string SubRemarks { get; set; }
     public string DialMode { get; set; }
 
-    // SaeidN S28/S31: Decoy222 (SNI spoofing) badge in the list.
+    // SaeidP (SaeidPG layer): reversible Cloudflare dialMode preset marker.
+    // Filled from ProfileItem.CfDialModeEnabled / CfDialModeMode.
+    public bool CfDialModeEnabled { get; set; }
+    public string? CfDialModeMode { get; set; }
+    public bool CfIsOob => CfDialModeEnabled && CfDialModeMode == CfDialModePreset.ModeIpv6Oob;
+    public bool CfIsDecoy => CfDialModeEnabled && !CfIsOob;
+    public string CfBadgeText => !CfDialModeEnabled ? string.Empty
+        : CfIsOob ? "CF · oob.0" : "CF · Decoy222";
+    public string CfBadgeToolTip => !CfDialModeEnabled ? string.Empty
+        : CfIsOob
+            ? "Cloudflare dialMode preset: Mode 2 (IPv6 oob.0). Turn it off in the config menu to restore the original values."
+            : "Cloudflare dialMode preset: Mode 1 (IPv4 Decoy222). Turn it off in the config menu to restore the original values.";
+
+    // SaeidP S28/S31: Decoy222 (SNI spoofing) badge in the list.
     // IsDecoy222 = cannot connect on Windows (Custom/raw, guard);
     // IsSpoofable = standard config that connects via sing-box tls.spoof.
     public bool IsDecoy222 { get; set; }

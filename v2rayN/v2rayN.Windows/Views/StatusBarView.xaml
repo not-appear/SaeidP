@@ -15,7 +15,7 @@
     Style="{StaticResource ViewGlobal}"
     mc:Ignorable="d">
     <UserControl.Resources>
-        <!-- SaeidN: pill toggle for the bottom bar options. Outlined like
+        <!-- SaeidP: pill toggle for the bottom bar options. Outlined like
              MaterialDesignOutlinedButton (Smart select) when off, green
              filled when on. Standalone style with its own template:
              ToggleButton is not a Button subclass, so it cannot be
@@ -49,9 +49,10 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Background" Value="#16A34A" />
-                    <Setter Property="BorderBrush" Value="#16A34A" />
-                    <Setter Property="Foreground" Value="White" />
+                    <!--  SaeidP: neutral slate for an enabled pill so emerald stays for live/connected  -->
+                    <Setter Property="Background" Value="#334155" />
+                    <Setter Property="BorderBrush" Value="#64748B" />
+                    <Setter Property="Foreground" Value="#E6EDF3" />
                 </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Opacity" Value="0.85" />
@@ -64,11 +65,11 @@
         </Style>
     </UserControl.Resources>
     <Grid>
-        <!-- SaeidN S12: bottom bar redesign. One coherent row of grouped
+        <!-- SaeidP S12: bottom bar redesign. One coherent row of grouped
              sections (connection / tools / options / status), uniform
              pill controls and captions, narrower than the old mishmash
              of switches, outlined buttons and floating combos. -->
-        <materialDesign:ColorZone Margin="{StaticResource Margin4}" Mode="Standard">
+        <materialDesign:ColorZone Margin="{StaticResource Margin4}" Background="#131922" Mode="Standard">
             <DockPanel Height="68" LastChildFill="True">
                 <!-- status: speed -->
                 <StackPanel
@@ -87,6 +88,7 @@
 
                 <!-- connection: power + TUN + Per-App -->
                 <Border
+                    x:Name="brdConnection"
                     Margin="3,4"
                     Padding="10,6"
                     Height="54"
@@ -213,7 +215,7 @@
                             Content="{x:Static resx:ResUI.TbSmartSelect}"
                             Style="{StaticResource MaterialDesignOutlinedButton}"
                             ToolTip="{x:Static resx:ResUI.TbSmartSelectHint}" />
-                        <!-- SaeidN S23: Own List pill toggle (green = on) + pencil to edit -->
+                        <!-- SaeidP S23: Own List pill toggle (green = on) + pencil to edit -->
                         <ToggleButton
                             x:Name="togOwnList"
                             Height="30"
@@ -322,7 +324,7 @@
                             <TextBlock x:Name="txtInboundLanDisplay" Style="{StaticResource StatusbarItem}" />
                         </StackPanel>
                         <StackPanel VerticalAlignment="Center">
-                            <!-- SaeidN S21: always-visible active config + its subscription -->
+                            <!-- SaeidP S21: always-visible active config + its subscription -->
                             <TextBlock
                                 x:Name="txtActiveConfig"
                                 FontWeight="SemiBold"
@@ -350,7 +352,7 @@
             x:Name="tbNotify"
             IconSource="/Resources/v2rayN.ico"
             NoLeftClickDelay="True"
-            ToolTipText="SaeidN">
+            ToolTipText="SaeidP">
             <tb:TaskbarIcon.ContextMenu>
                 <ContextMenu Style="{StaticResource DefContextMenu}">
                     <MenuItem

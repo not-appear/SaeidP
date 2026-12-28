@@ -19,7 +19,7 @@ public class ConfigDbQuery
         return items;
     }
 
-    // SaeidN S25: all user categories in display order. Ensures the
+    // SaeidP S25: all user categories in display order. Ensures the
     // preset categories are seeded once (first run / restored backup
     // without them), so every list that shows categories sees them.
     public static async Task<List<SubCategoryItem>> SubCategories()
@@ -29,7 +29,7 @@ public class ConfigDbQuery
         return SubCategoryLogic.Ordered(items);
     }
 
-    // SaeidN S25: fill CategoryName/CategorySort for grouping. A missing
+    // SaeidP S25: fill CategoryName/CategorySort for grouping. A missing
     // category table (backup from before S25, converter-made DB) must
     // never break the subscription list: everything just reads as
     // uncategorized until InitApp creates the tables.
@@ -42,7 +42,7 @@ public class ConfigDbQuery
         try
         {
             var categories = await SubCategories();
-            // SaeidN S26: uncategorized section's persisted collapse.
+            // SaeidP S26: uncategorized section's persisted collapse.
             var meta = await SQLiteHelper.Instance.TableAsync<SubCategoryMetaItem>()
                 .FirstOrDefaultAsync(t => t.Id == SubCategoryLogic.UncategorizedCollapsedMetaId);
             SubCategoryLogic.FillDisplay(items, categories, meta?.Value == "1");
@@ -54,7 +54,7 @@ public class ConfigDbQuery
         }
     }
 
-    // SaeidN S7: capped profile sample for diagnostics family probes.
+    // SaeidP S7: capped profile sample for diagnostics family probes.
     // At most 60 rows per family leave the database, however many profiles
     // exist (10k+), so opening diagnostics never loads the whole table.
     public static async Task<List<ProfileItem>> DiagnosticsProfileSample()
@@ -72,14 +72,14 @@ public class ConfigDbQuery
         return result;
     }
 
-    // SaeidN: server count per subscription group, for the group selector dropdown.
+    // SaeidP: server count per subscription group, for the group selector dropdown.
     public static async Task<List<SubProfileCount>> ProfileCountBySub()
     {
         return await SQLiteHelper.Instance.QueryAsync<SubProfileCount>(
             "select Subid, count(*) as Count from ProfileItem group by Subid");
     }
 
-    // SaeidN S28: starred configs, for the virtual Favorites group count.
+    // SaeidP S28: starred configs, for the virtual Favorites group count.
     public static async Task<int> FavoritesCount()
     {
         try
@@ -93,7 +93,7 @@ public class ConfigDbQuery
         }
     }
 
-    // SaeidN: fill SubItem.ServerCount in place; the synthetic "all
+    // SaeidP: fill SubItem.ServerCount in place; the synthetic "all
     // groups" entry (empty id) gets the total and the synthetic
     // Favorites entry (S28) the starred count. Decoration only.
     public static async Task FillServerCounts(List<SubItem> subItems)
@@ -140,7 +140,7 @@ public class ConfigDbQuery
         {
             return await SQLiteHelper.Instance.TableAsync<ProfileItem>().ToListAsync();
         }
-        // SaeidN S28: the virtual Favorites group — starred configs from
+        // SaeidP S28: the virtual Favorites group — starred configs from
         // every subscription. Centralizing it here makes smart select,
         // policy-group children, dedup/sort/remove-invalid and Keep Best
         // operate on the favorites when that group is selected, exactly
@@ -169,12 +169,14 @@ public class ConfigDbQuery
                            ,a.Subid
                            ,a.IsFavorite
                            ,a.DialMode
+                           ,a.CfDialModeEnabled
+                           ,a.CfDialModeMode
                            ,b.remarks as subRemarks
                         from ProfileItem a
                         left join SubItem b on a.subid = b.id
                         where 1=1 ";
         var args = new List<object>();
-        // SaeidN S28: Favorites is a view over IsFavorite, not a Subid.
+        // SaeidP S28: Favorites is a view over IsFavorite, not a Subid.
         if (FavoritesLogic.IsFavoritesGroup(subid))
         {
             sql += " and a.IsFavorite = 1 ";

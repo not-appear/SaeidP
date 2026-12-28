@@ -77,7 +77,7 @@ public class GUIItem
     public bool EnableHWA { get; set; } = false;
     public bool EnableLog { get; set; } = true;
 
-    // SaeidN: the main-window power button. False means the user disabled
+    // SaeidP: the main-window power button. False means the user disabled
     // the core: reloads (server/routing/TUN/Per-App changes, subscription
     // updates) must not restart it until the power button enables it again.
     // Defaults to true so existing configs keep starting the core as before.
@@ -99,7 +99,8 @@ public class UIItem
     public int MainGirdHeight2 { get; set; }
     public EGirdOrientation MainGirdOrientation { get; set; } = EGirdOrientation.Vertical;
     public string? ColorPrimaryName { get; set; }
-    public string? CurrentTheme { get; set; }
+    // SaeidP (SaeidPG layer): calm AMOLED dark is the default; Follow system and Light stay available.
+    public string? CurrentTheme { get; set; } = nameof(ETheme.Dark);
     public string CurrentLanguage { get; set; }
     public string CurrentFontFamily { get; set; }
     public int CurrentFontSize { get; set; }
@@ -164,7 +165,7 @@ public class TunModeItem
     public bool EnableBridge { get; set; }
 }
 
-// SaeidN: per-app bypass in TUN mode - the listed apps (exe names or full paths) go direct,
+// SaeidP: per-app bypass in TUN mode - the listed apps (exe names or full paths) go direct,
 // everything else follows the normal routing. Edited with the app picker beside the main-page
 // toggle (or in guiNConfig.json). BypassMode is always true for now; an include mode
 // (only the listed apps through the proxy) may come later.
@@ -175,14 +176,14 @@ public class PerAppItem
     public List<string> Apps { get; set; } = ["firefox.exe"];
 }
 
-// SaeidN S21: «استثناهای مستقیم» — domains/IPs the user lists by hand that
+// SaeidP S21: «استثناهای مستقیم» — domains/IPs the user lists by hand that
 // always go direct, ahead of every routing set and the Iran preset, in TUN
 // and proxy mode alike. Edited in the window behind the status-bar button
 // (one entry per line); stored here in guiNConfig.json, so backup/restore
 // carries the list. Entries are stored normalized (see DirectExceptionsLogic).
 public class DirectExceptionsItem
 {
-    // SaeidN S23: the "Own List" pill toggle. Default true so lists saved
+    // SaeidP S23: the "Own List" pill toggle. Default true so lists saved
     // by S21/S22 (no flag in guiNConfig.json) stay active; turning it off
     // keeps the entries but stops injecting them.
     public bool Enabled { get; set; } = true;

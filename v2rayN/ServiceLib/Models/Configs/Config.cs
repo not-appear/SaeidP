@@ -31,11 +31,11 @@ public class Config
     public SubscriptionWorkflowItem SubscriptionWorkflowItem { get; set; }
     public SystemProxyItem SystemProxyItem { get; set; }
     public TunModeItem TunModeItem { get; set; }
-    // SaeidN: per-app bypass settings
+    // SaeidP: per-app bypass settings
     public PerAppItem PerAppItem { get; set; }
-    // SaeidN S8: smart auto-select + Iran preset settings/health
+    // SaeidP S8: smart auto-select + Iran preset settings/health
     public SmartItem SmartItem { get; set; }
-    // SaeidN S21: «استثناهای مستقیم» editable direct-exceptions list
+    // SaeidP S21: «استثناهای مستقیم» editable direct-exceptions list
     public DirectExceptionsItem DirectExceptionsItem { get; set; }
     public UIItem UiItem { get; set; }
     public WebDavItem WebDavItem { get; set; }

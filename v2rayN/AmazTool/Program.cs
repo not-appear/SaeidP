@@ -9,7 +9,7 @@ internal static class Program
         {
             // S35: accept the single-argument form the broken
             // S33/S34 launcher produced ("selfupdate <manifest>").
-            args = SaeidN.SelfUpdate.SelfUpdateLogic.NormalizeUpdaterArgs(args);
+            args = SaeidP.SelfUpdate.SelfUpdateLogic.NormalizeUpdaterArgs(args);
             // If no arguments are provided, display usage guidelines and exit
             if (args.Length == 0)
             {
@@ -27,7 +27,7 @@ internal static class Program
             switch (args[0].ToLowerInvariant())
             {
                 case "selfupdate":
-                    // SaeidN S33: apply a verified in-app update
+                    // SaeidP S33: apply a verified in-app update
                     if (args.Length > 1)
                     {
                         SelfUpdate.Run(args[1]);

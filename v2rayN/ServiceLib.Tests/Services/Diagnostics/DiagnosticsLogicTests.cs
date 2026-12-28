@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Services.Diagnostics;
 
-// SaeidN S7: pure diagnostics logic, synthetic data only.
+// SaeidP S7: pure diagnostics logic, synthetic data only.
 public class DiagnosticsLogicTests
 {
     private static IPAddress Ip(string s) => IPAddress.Parse(s);
@@ -246,7 +246,7 @@ public class DiagnosticsLogicTests
         await emptyOverall.Should().BeEqualTo(DiagStatus.Info);
     }
 
-    // SaeidN S12: early packet drop classification.
+    // SaeidP S12: early packet drop classification.
     [Test]
     public async Task EarlyDrop_ResetAfterHandshakeWithTrickle_IsResetEarly()
     {

@@ -1,7 +1,7 @@
 namespace ServiceLib.Tests.CoreConfig.Singbox;
 
 /// <summary>
-/// SaeidN S10 (items 6+8): TUIC/AnyTLS/Naive run on sing-box with the same
+/// SaeidP S10 (items 6+8): TUIC/AnyTLS/Naive run on sing-box with the same
 /// TUN inbound, Per-App process rules and Iran-preset routing the Xray path
 /// has. Synthetic profiles only.
 /// </summary>

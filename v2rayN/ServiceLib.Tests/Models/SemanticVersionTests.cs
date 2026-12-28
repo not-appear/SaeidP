@@ -19,12 +19,28 @@ public class SemanticVersionTests
     }
 
     [Test]
-    [Arguments("8.0.5-S1", "8.0.5")] // a SaeidN revision ranks above the bare upstream version
+    [Arguments("8.0.6-Sp1", "8.0.6")] // a SaeidP revision ranks above the bare upstream version
+    [Arguments("8.0.6-Sp2", "8.0.6-Sp1")] // revisions compare numerically...
+    [Arguments("8.0.6-Sp10", "8.0.6-Sp9")] // ...not lexically
+    [Arguments("8.0.6-Sp1", "8.0.6-P56")] // SaeidP's own Sp revision outranks upstream P/S revisions of the same base
+    [Arguments("8.0.7-Sp1", "8.0.6-Sp9")] // the upstream base still dominates
+    public async Task CompareTo_ShouldOrderSpRevisions(string greater, string lesser)
+    {
+        var greaterVersion = new SemanticVersion(greater);
+        var lesserVersion = new SemanticVersion(lesser);
+
+        await (greaterVersion > lesserVersion).Should().BeTrue();
+        await (lesserVersion >= greaterVersion).Should().BeFalse();
+        await greaterVersion.Equals(lesserVersion).Should().BeFalse();
+    }
+
+    [Test]
+    [Arguments("8.0.5-S1", "8.0.5")] // a SaeidP revision ranks above the bare upstream version
     [Arguments("8.0.5-S2", "8.0.5-S1")] // revisions compare numerically...
     [Arguments("8.0.5-S10", "8.0.5-S9")] // ...not lexically
     [Arguments("8.0.6", "8.0.5-S2")] // the upstream part still dominates
     [Arguments("8.0.5-S1", "8.0.5.1")] // the 8.0.5.1 test build (four parts, read as the bare base) sees -S1 as an update
-    public async Task CompareTo_ShouldOrderSaeidNRevisions(string greater, string lesser)
+    public async Task CompareTo_ShouldOrderSaeidPRevisions(string greater, string lesser)
     {
         var greaterVersion = new SemanticVersion(greater);
         var lesserVersion = new SemanticVersion(lesser);

@@ -7,10 +7,10 @@ public partial class SubSettingViewModel : MyReactiveObject
 
     public BulkObservableCollection<SubItem> SubItems { get; } = [];
 
-    // SaeidN S25: user categories for the grouped list / assign menu.
+    // SaeidP S25: user categories for the grouped list / assign menu.
     public BulkObservableCollection<SubCategoryItem> Categories { get; } = [];
 
-    // SaeidN S25: search across categories (name, URL or category).
+    // SaeidP S25: search across categories (name, URL or category).
     [Reactive]
     public partial string SearchText { get; set; }
 
@@ -27,7 +27,7 @@ public partial class SubSettingViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> MoveUpCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> MoveDownCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> MoveBottomCmd { get; }
-    // SaeidN S25: open the category manager (create/rename/delete).
+    // SaeidP S25: open the category manager (create/rename/delete).
     public ReactiveCommand<RxVoid, RxVoid> CategoriesCmd { get; }
     public bool IsModified { get; set; }
 
@@ -99,7 +99,7 @@ public partial class SubSettingViewModel : MyReactiveObject
         SubItems.ReplaceRange(await ConfigDbQuery.SubItems());
     }
 
-    // SaeidN S25: assign the selected subscription(s) to a category
+    // SaeidP S25: assign the selected subscription(s) to a category
     // (null = no category), from the row context menu. Multi-select
     // assigns in bulk, so categorizing 157 subs is a few clicks each
     // category instead of one edit dialog per sub.
@@ -124,7 +124,7 @@ public partial class SubSettingViewModel : MyReactiveObject
         NoticeManager.Instance.Enqueue(ResUI.OperationSuccess);
     }
 
-    // SaeidN S25: create (or reuse) a category by name and assign the
+    // SaeidP S25: create (or reuse) a category by name and assign the
     // selection to it. Returns the error to show, or null on success.
     public async Task<string?> CreateAndAssignCategoryAsync(string? name)
     {
@@ -176,7 +176,7 @@ public partial class SubSettingViewModel : MyReactiveObject
         IsModified = true;
     }
 
-    // SaeidN S26: move within the subscription's own category. The old
+    // SaeidP S26: move within the subscription's own category. The old
     // flat-list move swapped with whatever row was next in Sort order,
     // which under the grouped list could be another category's sub — an
     // invisible no-op in the section. Now Up/Down swap with the previous
@@ -202,7 +202,7 @@ public partial class SubSettingViewModel : MyReactiveObject
 
     /// <summary>
     /// Persist the current row order of SubItems as sort values
-    /// (Avalonia drag-drop). SaeidN S26: writes Sort only, so a stale
+    /// (Avalonia drag-drop). SaeidP S26: writes Sort only, so a stale
     /// row cannot wipe category/pin/health state via AddSubItem.
     /// </summary>
     public async Task SaveSortAsync()

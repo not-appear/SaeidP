@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.SubCategories;
 
-// SaeidN S25: subscription categories — pure logic (no DB, no UI), so the
+// SaeidP S25: subscription categories — pure logic (no DB, no UI), so the
 // grouping/search/validation rules are unit-tested directly. Storage is
 // guiNDB.db: SubCategoryItem + SubItem.CategoryId (see SubCategoryItem).
 public static class SubCategoryLogic
@@ -21,10 +21,10 @@ public static class SubCategoryLogic
     // script pre-categorizing a backup can reference them exactly.
     public static readonly IReadOnlyList<SubCategoryItem> Presets =
     [
-        new() { Id = "saeidn-cat-cloudflare-subs", Name = "Cloudflare Subs", Sort = 10 },
-        new() { Id = "saeidn-cat-my-host", Name = "My Host", Sort = 20 },
-        new() { Id = "saeidn-cat-free-subs", Name = "Free Subs", Sort = 30 },
-        new() { Id = "saeidn-cat-suspended-cf-subs", Name = "Suspended CF Subs", Sort = 40 },
+        new() { Id = "saeidp-cat-cloudflare-subs", Name = "Cloudflare Subs", Sort = 10 },
+        new() { Id = "saeidp-cat-my-host", Name = "My Host", Sort = 20 },
+        new() { Id = "saeidp-cat-free-subs", Name = "Free Subs", Sort = 30 },
+        new() { Id = "saeidp-cat-suspended-cf-subs", Name = "Suspended CF Subs", Sort = 40 },
     ];
 
     /// <summary>
@@ -37,7 +37,7 @@ public static class SubCategoryLogic
     /// field defaults (CategoryName "Uncategorized", CategorySort
     /// int.MaxValue) and the grouped dropdown then merges "All" into
     /// the uncategorized section at the bottom, behind Favorites
-    /// (SaeidN S30 parity fix; that was the S25–S29 behaviour).
+    /// (SaeidP S30 parity fix; that was the S25–S29 behaviour).
     /// </summary>
     public static SubItem CreateAllGroupItem(string remarks) => new()
     {
@@ -51,7 +51,7 @@ public static class SubCategoryLogic
 
     public const string SeededMetaId = "seeded";
 
-    // SaeidN S26: SubCategoryMetaItem row holding the uncategorized
+    // SaeidP S26: SubCategoryMetaItem row holding the uncategorized
     // section's collapsed state ('1' = collapsed), since it has no
     // SubCategoryItem row of its own.
     public const string UncategorizedCollapsedMetaId = "uncategorized-collapsed";
@@ -118,7 +118,7 @@ public static class SubCategoryLogic
             .GroupBy(t => t.Id)
             .ToDictionary(g => g.Key, g => g.First());
 
-        // SaeidN S32: alternating section shades. Only categories that
+        // SaeidP S32: alternating section shades. Only categories that
         // actually have subscriptions in this list form a section, so
         // parity is counted over those, in display order; Uncategorized
         // (when present) is the section after the last category. The
@@ -156,7 +156,7 @@ public static class SubCategoryLogic
 
         foreach (var sub in subList)
         {
-            // SaeidN S28: the synthetic Favorites group sits headerless
+            // SaeidP S28: the synthetic Favorites group sits headerless
             // beside "All" at the top, never in a category section.
             if (sub.Id.IsNullOrEmpty() || FavoritesLogic.IsFavoritesGroup(sub.Id))
             {
@@ -191,7 +191,7 @@ public static class SubCategoryLogic
     }
 
     /// <summary>
-    /// SaeidN S26: may this sub appear in the main window's top group
+    /// SaeidP S26: may this sub appear in the main window's top group
     /// selector? Subs of a hidden category may not — except the
     /// currently selected group, which must stay in the dropdown view
     /// or WPF clears the (two-way bound) selection and the closed box
@@ -263,7 +263,7 @@ public static class SubCategoryLogic
         return sections;
     }
 
-    // SaeidN S26: reordering. Both moves renumber Sort as 10, 20, 30, ...
+    // SaeidP S26: reordering. Both moves renumber Sort as 10, 20, 30, ...
     // in the new order (so duplicate/legacy Sort values can never make a
     // move a silent no-op) and return null when the move changes nothing
     // (already at the edge, or the id is unknown). The caller persists
@@ -352,7 +352,7 @@ public static class SubCategoryLogic
     }
 }
 
-// SaeidN S25: outcome of a category create/rename/delete/assign, with a
+// SaeidP S25: outcome of a category create/rename/delete/assign, with a
 // user-readable English error when it did not happen.
 public sealed record CategoryOpResult(bool Ok, string? Error, SubCategoryItem? Category)
 {

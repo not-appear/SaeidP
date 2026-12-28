@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Services.SubCategories;
 
-// SaeidN S25: subscription category logic — validation, grouping with
+// SaeidP S25: subscription category logic — validation, grouping with
 // counts, uncategorized section, search across categories.
 public class SubCategoryLogicTests
 {
@@ -24,7 +24,7 @@ public class SubCategoryLogicTests
             .Should().BeEqualTo("Cloudflare Subs,My Host,Free Subs,Suspended CF Subs");
         await string.Join(",", SubCategoryLogic.Presets.Select(t => t.Id))
             .Should().BeEqualTo(
-                "saeidn-cat-cloudflare-subs,saeidn-cat-my-host,saeidn-cat-free-subs,saeidn-cat-suspended-cf-subs");
+                "saeidp-cat-cloudflare-subs,saeidp-cat-my-host,saeidp-cat-free-subs,saeidp-cat-suspended-cf-subs");
     }
 
     [Test]
@@ -104,7 +104,7 @@ public class SubCategoryLogicTests
         await unknown.CategorySort.Should().BeEqualTo(SubCategoryLogic.UncategorizedSort);
     }
 
-    // SaeidN S30: main group dropdown parity — All, then Favorites,
+    // SaeidP S30: main group dropdown parity — All, then Favorites,
     // then categories in Sort order with subs by their own Sort,
     // hidden categories excluded, Uncategorized last. Simulates the
     // WPF GroupSelector view (sort CategorySort/CategoryName/Sort,
@@ -148,7 +148,7 @@ public class SubCategoryLogicTests
         await dropdown[^1].CategoryName.Should().BeEqualTo(SubCategoryLogic.UncategorizedName);
     }
 
-    // SaeidN S26: reordering categories and subscriptions.
+    // SaeidP S26: reordering categories and subscriptions.
     [Test]
     public async Task MovedCategories_UpDownTopBottomRenumbersAndEdgesAreNoOps()
     {
@@ -216,7 +216,7 @@ public class SubCategoryLogicTests
             .Should().BeTrue();
     }
 
-    // SaeidN S26: hidden categories leave the top selector only.
+    // SaeidP S26: hidden categories leave the top selector only.
     [Test]
     public async Task HiddenCategory_TopSelectorVisibilityKeepsSelectedGroup()
     {
@@ -250,7 +250,7 @@ public class SubCategoryLogicTests
             .Should().BeEqualTo("Alpha:1,Suspended CF Subs:1,Uncategorized:1");
     }
 
-    // SaeidN S26: persisted collapse state fills the group headers.
+    // SaeidP S26: persisted collapse state fills the group headers.
     [Test]
     public async Task Collapsed_FillsDisplayAndUncategorizedFlag()
     {

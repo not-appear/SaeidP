@@ -742,7 +742,7 @@
     <value>فعال کردن Mux Multiplexing</value>
   </data>
   <data name="TbSettingsN" xml:space="preserve">
-    <value>تنظیمات PattN</value>
+    <value>تنظیمات SaeidP</value>
   </data>
   <data name="TbSettingsPass" xml:space="preserve">
     <value>مجوز احراز هویت</value>
@@ -1867,7 +1867,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>PreSharedKey</value>
   </data>
   <data name="menuExport2InnerUri" xml:space="preserve">
-    <value>خروجی گرفتن لینک اشتراک داخلی PattN در کلیپ‌بورد</value>
+    <value>خروجی گرفتن لینک اشتراک داخلی SaeidP در کلیپ‌بورد</value>
   </data>
   <data name="MsgCheckUpdateHasNewVersion" xml:space="preserve">
     <value>نسخه‌ی جدیدی از {0} در دسترس است: {1}</value>
@@ -1936,7 +1936,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>ارائه‌دهنده‌ی گواهی ریشه</value>
   </data>
   <data name="TbRootCertificateProviderTip" xml:space="preserve">
-    <value>فقط روی دانلودها و درخواست‌های شبکه‌ی رابط کاربری PattN اعمال می‌شود و بر اعتبارسنجی گواهی توسط هسته تأثیری ندارد.</value>
+    <value>فقط روی دانلودها و درخواست‌های شبکه‌ی رابط کاربری SaeidP اعمال می‌شود و بر اعتبارسنجی گواهی توسط هسته تأثیری ندارد.</value>
   </data>
   <data name="TbProxyDialResolveStrategy" xml:space="preserve">
     <value>استراتژی resolve در اتصال پروکسی</value>
@@ -2128,7 +2128,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>برای پورت شنود Aether پورتی از 1024 تا 65532 وارد کنید</value>
   </data>
   <data name="MsgAetherListenPortLocalProxy" xml:space="preserve">
-    <value>پورت شنود Aether و سه پورت پس از آن نباید پورت‌های محلی PattN را در بر بگیرند: پورت Mixed و شش پورت پس از آن</value>
+    <value>پورت شنود Aether و سه پورت پس از آن نباید پورت‌های محلی SaeidP را در بر بگیرند: پورت Mixed و شش پورت پس از آن</value>
   </data>
   <data name="MsgAetherListenPortInUse" xml:space="preserve">
     <value>پورت {0} که هستهٔ Aether روی آن گوش می‌دهد، در اختیار برنامهٔ دیگری است یا سیستم آن را رزرو کرده است؛ پورت شنود Aether را در تنظیمات، یا پورت‌های فرمان را تغییر دهید</value>
@@ -2728,7 +2728,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>مجوزهای هسته Aether</value>
   </data>
   <data name="MsgXrayRunCopyFailed" xml:space="preserve">
-    <value>PattN در ویندوز هسته Xray را با نام {0}، که کپی xray.exe است، اجرا می‌کند و این کپی با xray.exe یکسان نشد: {1}</value>
+    <value>SaeidP در ویندوز هسته Xray را با نام {0}، که کپی xray.exe است، اجرا می‌کند و این کپی با xray.exe یکسان نشد: {1}</value>
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>هسته Xray به‌روز نشد: یک Xray هنوز از {0} اجرا می‌شود، مثل یک تست سرعت یا تأخیر؛ پس از پایان آن دوباره به‌روز کنید</value>

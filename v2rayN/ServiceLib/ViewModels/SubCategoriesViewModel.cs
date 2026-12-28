@@ -1,6 +1,6 @@
 namespace ServiceLib.ViewModels;
 
-// SaeidN S25: manage subscription categories — create, rename, delete.
+// SaeidP S25: manage subscription categories — create, rename, delete.
 // Deleting a category leaves its subscriptions uncategorized, it never
 // deletes subscriptions. English labels (Saeid keeps apps in English).
 // S26: move up/down (to top/bottom) reorders the categories everywhere;
@@ -17,7 +17,7 @@ public partial class SubCategoriesViewModel : MyReactiveObject
             ? $"{Category.Name} ({Count}) — hidden"
             : $"{Category.Name} ({Count})";
 
-        // SaeidN S26: the Show toggle beside the category name.
+        // SaeidP S26: the Show toggle beside the category name.
         public bool IsShown => !Category.Hidden;
     }
 
@@ -35,7 +35,7 @@ public partial class SubCategoriesViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> AddCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> RenameCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> DeleteCmd { get; }
-    // SaeidN S26: reorder the selected category.
+    // SaeidP S26: reorder the selected category.
     public ReactiveCommand<RxVoid, RxVoid> MoveTopCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> MoveUpCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> MoveDownCmd { get; }
@@ -102,7 +102,7 @@ public partial class SubCategoriesViewModel : MyReactiveObject
         _ = RefreshAsync();
     }
 
-    // SaeidN S26: Show toggle beside the category name. Hidden only
+    // SaeidP S26: Show toggle beside the category name. Hidden only
     // removes the category's subs from the main window's top group
     // selector; they stay here and in subscription settings.
     public async Task SetShownAsync(CategoryRow? row, bool shown)
@@ -123,7 +123,7 @@ public partial class SubCategoriesViewModel : MyReactiveObject
         await RefreshAsync(row.Category.Id);
     }
 
-    // SaeidN S26: persist the new category order and keep the moved
+    // SaeidP S26: persist the new category order and keep the moved
     // category selected, so repeated Move up/down clicks walk it along.
     private async Task MoveAsync(EMove move)
     {

@@ -3,7 +3,7 @@ using ServiceLib.Tests.CoreConfig;
 
 namespace ServiceLib.Tests.Services;
 
-// SaeidN S17: Per-App toggle without a core restart. The generated Xray
+// SaeidP S17: Per-App toggle without a core restart. The generated Xray
 // config always carries the balancer+API while TUN is on and the list is
 // non-empty (on or off); the toggle flips the balancer override, with a
 // reload fallback everywhere the hot path cannot apply.
@@ -182,7 +182,7 @@ public class PerAppHotToggleTests
             .Single(t => t["tag"]!.GetValue<string>() == Global.PerAppBalancerTag);
         await balancer["fallbackTag"]!.GetValue<string>().Should().BeEqualTo("my-proxy");
         await ((JsonArray)balancer["selector"]!).Select(t => t!.GetValue<string>())
-            .SequenceEqual(["saeidn-perapp-none"]).Should().BeTrue();
+            .SequenceEqual(["saeidp-perapp-none"]).Should().BeTrue();
         await ((JsonObject)root["api"]!)["listen"]!.GetValue<string>()
             .StartsWith("127.0.0.1:").Should().BeTrue();
         await Rules(root).Any(t =>

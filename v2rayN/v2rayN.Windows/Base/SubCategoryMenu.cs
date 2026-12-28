@@ -2,7 +2,7 @@ using System.Windows.Controls;
 
 namespace v2rayN.Base;
 
-// SaeidN S25: builds the "Set category" submenu shared by the group
+// SaeidP S25: builds the "Set category" submenu shared by the group
 // selector, pinned chips and the subscription settings list. Items are
 // rebuilt on every menu opening so categories created/renamed elsewhere
 // show at once, with a check on the subscription's current category.

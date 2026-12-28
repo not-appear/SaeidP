@@ -721,7 +721,7 @@
     <value>Ativar multiplexação Mux</value>
   </data>
   <data name="TbSettingsN" xml:space="preserve">
-    <value>Configurações do PattN</value>
+    <value>Configurações do SaeidP</value>
   </data>
   <data name="TbSettingsPass" xml:space="preserve">
     <value>Senha de autenticação</value>
@@ -1777,7 +1777,7 @@ A ação "Obter certificado" pode falhar se for usado um certificado autoassinad
     <value>PreSharedKey</value>
   </data>
   <data name="menuExport2InnerUri" xml:space="preserve">
-    <value>Exportar link de compartilhamento interno do PattN para a área de transferência</value>
+    <value>Exportar link de compartilhamento interno do SaeidP para a área de transferência</value>
   </data>
   <data name="MsgCheckUpdateHasNewVersion" xml:space="preserve">
     <value>Há uma nova versão de {0} disponível: {1}</value>
@@ -1846,7 +1846,7 @@ A ação "Obter certificado" pode falhar se for usado um certificado autoassinad
     <value>Provedor de certificados raiz</value>
   </data>
   <data name="TbRootCertificateProviderTip" xml:space="preserve">
-    <value>Vale só para os downloads e requisições de rede da interface do PattN. Não afeta a validação de certificados do núcleo.</value>
+    <value>Vale só para os downloads e requisições de rede da interface do SaeidP. Não afeta a validação de certificados do núcleo.</value>
   </data>
   <data name="TbProxyDialResolveStrategy" xml:space="preserve">
     <value>Estratégia de resolução na discagem do proxy</value>
@@ -2206,7 +2206,7 @@ A ação "Obter certificado" pode falhar se for usado um certificado autoassinad
     <value>Use uma porta de 1024 a 65532 como porta de escuta do Aether</value>
   </data>
   <data name="MsgAetherListenPortLocalProxy" xml:space="preserve">
-    <value>A porta de escuta do Aether e as três portas seguintes não podem incluir as portas locais do PattN: a porta mista e as seis portas seguintes</value>
+    <value>A porta de escuta do Aether e as três portas seguintes não podem incluir as portas locais do SaeidP: a porta mista e as seis portas seguintes</value>
   </data>
   <data name="MsgAetherListenPortInUse" xml:space="preserve">
     <value>A porta {0}, na qual o núcleo Aether escuta, está ocupada por outro programa ou reservada pelo sistema; altere a porta de escuta do Aether nas configurações ou as portas do comando</value>
@@ -2806,7 +2806,7 @@ A ação "Obter certificado" pode falhar se for usado um certificado autoassinad
     <value>Licenças do núcleo Aether</value>
   </data>
   <data name="MsgXrayRunCopyFailed" xml:space="preserve">
-    <value>No Windows, o PattN executa o Xray-core como {0}, uma cópia de xray.exe, e não foi possível deixar essa cópia igual a xray.exe: {1}</value>
+    <value>No Windows, o SaeidP executa o Xray-core como {0}, uma cópia de xray.exe, e não foi possível deixar essa cópia igual a xray.exe: {1}</value>
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>O Xray-core não foi atualizado: um Xray ainda está rodando a partir de {0}, como num teste de velocidade ou de latência; atualize de novo quando ele terminar</value>

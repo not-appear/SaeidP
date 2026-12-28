@@ -730,7 +730,7 @@
     <value>Activer Mux multiplex</value>
   </data>
   <data name="TbSettingsN" xml:space="preserve">
-    <value>Paramètres PattN</value>
+    <value>Paramètres SaeidP</value>
   </data>
   <data name="TbSettingsPass" xml:space="preserve">
     <value>Mot de passe d’authentification</value>
@@ -1771,7 +1771,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>PreSharedKey</value>
   </data>
   <data name="menuExport2InnerUri" xml:space="preserve">
-    <value>Exporter le lien interne PattN vers le presse-papiers</value>
+    <value>Exporter le lien interne SaeidP vers le presse-papiers</value>
   </data>
   <data name="MsgCheckUpdateHasNewVersion" xml:space="preserve">
     <value>{0} a une nouvelle version disponible: {1}</value>
@@ -1888,7 +1888,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>Use a port from 1024 to 65532 for the Aether listen port</value>
   </data>
   <data name="MsgAetherListenPortLocalProxy" xml:space="preserve">
-    <value>The Aether listen port and the three ports after it cannot include the local ports of PattN: the mixed port and the six ports after it</value>
+    <value>The Aether listen port and the three ports after it cannot include the local ports of SaeidP: the mixed port and the six ports after it</value>
   </data>
   <data name="MsgAetherListenPortInUse" xml:space="preserve">
     <value>Port {0}, which the Aether core listens on, is taken by another program or reserved by the system; change the Aether listen port in the settings, or the ports of the command</value>
@@ -2488,7 +2488,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>Aether core licenses</value>
   </data>
   <data name="MsgXrayRunCopyFailed" xml:space="preserve">
-    <value>On Windows PattN runs Xray-core as {0}, a copy of xray.exe, and that copy could not be made the same as xray.exe: {1}</value>
+    <value>On Windows SaeidP runs Xray-core as {0}, a copy of xray.exe, and that copy could not be made the same as xray.exe: {1}</value>
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>Xray-core was not updated: an Xray still runs from {0}, as a speed or latency test does; update again once it has ended</value>

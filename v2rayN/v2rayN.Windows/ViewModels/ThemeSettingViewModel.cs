@@ -23,6 +23,12 @@ public partial class ThemeSettingViewModel : MyReactiveObject
     public ThemeSettingViewModel()
     {
         _config = ConfigTextHandler.Config;
+        // SaeidP SaeidPG layer: the calm AMOLED dark theme is the default for a
+        // fresh install; the settings still offer Follow system and Light.
+        if (_config.UiItem.CurrentTheme.IsNullOrEmpty())
+        {
+            _config.UiItem.CurrentTheme = nameof(ETheme.Dark);
+        }
 
         RegisterSystemColorSet(_config, ModifyTheme);
 
@@ -42,6 +48,59 @@ public partial class ThemeSettingViewModel : MyReactiveObject
                 ChangePrimaryColor(swatch.ExemplarHue.Color);
             }
         }
+    }
+
+    /// <summary>
+    /// SaeidP: override the MaterialDesign surface brushes with the calm AMOLED
+    /// palette (#0B0F14 background, #131922 surface, #1E2A38 hairline) while the
+    /// dark theme is active. Removing the overrides restores the stock theme
+    /// for light mode.
+    /// </summary>
+    private static readonly string[] _amoledKeys =
+    [
+        "MaterialDesign.Brush.Background",
+        "MaterialDesign.Brush.Foreground",
+        "MaterialDesign.Brush.Card.Background",
+        "MaterialDesignPaper",
+        "MaterialDesignCardBackground",
+        "MaterialDesignBody",
+        "MaterialDesignDivider",
+        "MaterialDesignSeparator",
+        "MaterialDesignTextBoxBorder",
+    ];
+
+    private void ApplyAmoledPalette()
+    {
+        var resources = Application.Current?.Resources;
+        if (resources == null)
+        {
+            return;
+        }
+        if (CurrentTheme != nameof(ETheme.Dark))
+        {
+            foreach (var key in _amoledKeys)
+            {
+                resources.Remove(key);
+            }
+            return;
+        }
+        resources["MaterialDesign.Brush.Background"] = BrushOf(SaeidPTheme.BackgroundHex);
+        resources["MaterialDesign.Brush.Foreground"] = BrushOf(SaeidPTheme.TextPrimaryHex);
+        resources["MaterialDesign.Brush.Card.Background"] = BrushOf(SaeidPTheme.SurfaceHex);
+        resources["MaterialDesignPaper"] = BrushOf(SaeidPTheme.BackgroundHex);
+        resources["MaterialDesignCardBackground"] = BrushOf(SaeidPTheme.SurfaceHex);
+        resources["MaterialDesignBody"] = BrushOf(SaeidPTheme.TextPrimaryHex);
+        resources["MaterialDesignDivider"] = BrushOf(SaeidPTheme.DividerHex);
+        resources["MaterialDesignSeparator"] = BrushOf(SaeidPTheme.SurfaceBorderHex);
+        resources["MaterialDesignTextBoxBorder"] = BrushOf(SaeidPTheme.SurfaceBorderHex);
+    }
+
+    private static System.Windows.Media.SolidColorBrush BrushOf(string hex)
+    {
+        var brush = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+        brush.Freeze();
+        return brush;
     }
 
     private void BindingUI()
@@ -123,7 +182,17 @@ public partial class ThemeSettingViewModel : MyReactiveObject
 
         var theme = _paletteHelper.GetTheme();
         theme.SetBaseTheme(baseTheme);
+        // SaeidP: calm neutral slate is the dark theme's UI accent when the user
+        // did not pick a swatch — emerald stays reserved for live/connected.
+        if (CurrentTheme == nameof(ETheme.Dark) && _config.UiItem.ColorPrimaryName.IsNullOrEmpty())
+        {
+            var slate = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(SaeidPTheme.SlatePrimaryHex);
+            theme.PrimaryLight = new ColorPair(slate.Lighten());
+            theme.PrimaryMid = new ColorPair(slate);
+            theme.PrimaryDark = new ColorPair(slate.Darken());
+        }
         _paletteHelper.SetTheme(theme);
+        ApplyAmoledPalette();
 
         WindowsUtils.SetDarkBorder(Application.Current.MainWindow, CurrentTheme);
     }
@@ -150,6 +219,7 @@ public partial class ThemeSettingViewModel : MyReactiveObject
         theme.PrimaryDark = new ColorPair(color.Darken());
 
         _paletteHelper.SetTheme(theme);
+        ApplyAmoledPalette();
     }
 
     public static void RegisterSystemColorSet(Config config, Action updateFunc)

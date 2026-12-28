@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.SpeedTest;
 
-// SaeidN S32: runs the download+upload speed test, one config at a
+// SaeidP S32: runs the download+upload speed test, one config at a
 // time, through a short-lived test core on its own port — the same
 // core-launch paths as the delay test (standard / Custom / spoofable
 // Decoy222 via sing-box), so the running connection, TUN and system
@@ -118,7 +118,7 @@ public sealed class OoklaSpeedTester(Config config)
             {
                 Timeout = Timeout.InfiniteTimeSpan,
             };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("SaeidN speed test");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("SaeidP speed test");
 
             progress("ping…", 0, "Ping");
             row.PingMs = await ConnectionHandler.GetRealPingTime(client, ct);

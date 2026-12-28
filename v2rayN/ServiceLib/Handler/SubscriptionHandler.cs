@@ -1,6 +1,6 @@
 namespace ServiceLib.Handler;
 
-// SaeidN S9 (item 4): resilient subscription update.
+// SaeidP S9 (item 4): resilient subscription update.
 //  - A failed / empty / garbage response never wipes profiles: content is
 //    validated before import (SubscriptionUpdateLogic.ValidateContent)
 //    and AddBatchServers only replaces the old set after a successful

@@ -1,12 +1,12 @@
 namespace ServiceLib.Services;
 
-// SaeidN S28: Decoy222 guard. dialMode "Decoy222.*" (SNI spoofing with a
+// SaeidP S28: Decoy222 guard. dialMode "Decoy222.*" (SNI spoofing with a
 // decoy ClientHello) works in Xray only on Linux and Android; on
 // Windows/macOS Xray refuses the whole configuration and the core fails
 // to start (Saeid hit this in S27 selecting such a config: the running
 // core died with it).
 //
-// SaeidN S31: standard Decoy222 configs (VLESS/Trojan, TLS, ws/httpupgrade/
+// SaeidP S31: standard Decoy222 configs (VLESS/Trojan, TLS, ws/httpupgrade/
 // raw/grpc, decoy SNI in the dialMode) now CONNECT on Windows through
 // sing-box instead: the bundled sing-box 1.14.10 has native
 // tls.spoof/spoof_method (WinDivert packet injection, like BPB VPN), so
@@ -28,7 +28,7 @@ public static class Decoy222Logic
     public const string SpoofBadgeText = "SNI spoof";
 
     public const string SpoofBadgeToolTip =
-        "Decoy222 (SNI spoofing): on Windows this config connects through sing-box with a decoy SNI (proxy mode, run SaeidN as administrator; not with TUN).";
+        "Decoy222 (SNI spoofing): on Windows this config connects through sing-box with a decoy SNI (proxy mode, run SaeidP as administrator; not with TUN).";
 
     public const string UnsupportedTestText = "⚠ Decoy222";
 
@@ -40,12 +40,12 @@ public static class Decoy222Logic
     public static string TunMessage(string? remarks)
         => $"⚠ \"{remarks}\" uses SNI spoofing, which on Windows works in proxy mode only — "
            + "with TUN on it can crash Windows, so it was not connected and the running core was left untouched. "
-           + "Turn TUN off, then connect (SaeidN must run as administrator).";
+           + "Turn TUN off, then connect (SaeidP must run as administrator).";
 
     public static string AdminMessage(string? remarks)
         => $"⚠ \"{remarks}\" uses SNI spoofing, which needs administrator rights on Windows (WinDivert). "
            + "It was not connected and the running core was left untouched. "
-           + "Restart SaeidN as administrator, keep TUN off, then connect.";
+           + "Restart SaeidP as administrator, keep TUN off, then connect.";
 
     public static string UnsupportedMessage(string? remarks)
         => $"⚠ \"{remarks}\" uses Decoy222 (SNI spoofing), which works only on Linux/Android. "

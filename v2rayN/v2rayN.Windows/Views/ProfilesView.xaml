@@ -18,7 +18,7 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
         <conv:DelayColorConverter x:Key="DelayColorConverter" />
-        <!--  SaeidN S33: the active config is unmistakable — filled
+        <!--  SaeidP S33: the active config is unmistakable — filled
               green-tint background + green border + bold + an "Active"
               pill (readable in light and dark: translucent green over
               the theme paper). Selection alone stays blue; a selected
@@ -42,7 +42,7 @@
                     <ColumnDefinition Width="*" MinWidth="120" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <!--  SaeidN: searchable group selector; one row however many subscriptions exist  -->
+                <!--  SaeidP: searchable group selector; one row however many subscriptions exist  -->
                 <ComboBox
                     x:Name="cmbGroup"
                     Width="280"
@@ -83,7 +83,7 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
 
-                    <!--  SaeidN S25: collapsible category sections with counts.
+                    <!--  SaeidP S25: collapsible category sections with counts.
                           The synthetic "All" group has an empty name and
                           renders without a header, first in the list.  -->
                     <ComboBox.GroupStyle>
@@ -93,7 +93,7 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="{x:Type GroupItem}">
-                                                <!--  SaeidN S32: alternating category section shade (subtle grey overlay, readable in light and dark); selection/hover still paint on the item itself  -->
+                                                <!--  SaeidP S32: alternating category section shade (subtle grey overlay, readable in light and dark); selection/hover still paint on the item itself  -->
                                                 <Border>
                                                     <Border.Style>
                                                         <Style TargetType="{x:Type Border}">
@@ -104,7 +104,7 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                <!--  SaeidN S26: persisted collapse state  -->
+                                                <!--  SaeidP S26: persisted collapse state  -->
                                                 <Expander
                                                     Collapsed="CategoryExpander_Collapsed"
                                                     Expanded="CategoryExpander_Expanded"
@@ -136,7 +136,7 @@
                             </GroupStyle.ContainerStyle>
                         </GroupStyle>
                     </ComboBox.GroupStyle>
-                    <!--  SaeidN S32: shade the rows of alternate categories too (in case the item template paints its own background); hover/selection triggers come after, so they still win  -->
+                    <!--  SaeidP S32: shade the rows of alternate categories too (in case the item template paints its own background); hover/selection triggers come after, so they still win  -->
                     <ComboBox.ItemContainerStyle>
                         <Style BasedOn="{StaticResource MaterialDesignComboBoxItemStyle}" TargetType="{x:Type ComboBoxItem}">
                             <Style.Triggers>
@@ -156,17 +156,19 @@
                     <ComboBox.ContextMenu>
                         <ContextMenu Style="{StaticResource DefContextMenu}">
                             <MenuItem x:Name="menuSubEdit" Header="{x:Static resx:ResUI.menuSubEdit}" />
+                            <!--  SaeidP (SaeidPG layer): reversible Cloudflare dialMode preset for this subscription  -->
+                            <MenuItem x:Name="menuSubCfDialMode" Header="Cloudflare dialMode preset…" />
                             <MenuItem x:Name="menuSubAdd" Header="{x:Static resx:ResUI.menuSubAdd}" />
                             <MenuItem x:Name="menuSubDelete" Header="{x:Static resx:ResUI.menuSubDelete}" />
                             <Separator />
-                            <!--  SaeidN S25: assign the selected subscription to a category  -->
+                            <!--  SaeidP S25: assign the selected subscription to a category  -->
                             <MenuItem x:Name="menuSetCategory" Header="Set category" />
                             <MenuItem x:Name="menuManageCategories" Header="Manage categories…" />
                         </ContextMenu>
                     </ComboBox.ContextMenu>
                 </ComboBox>
 
-                <!--  SaeidN S20: config count of the selected subscription,
+                <!--  SaeidP S20: config count of the selected subscription,
                       beside the subscription box. Text is bound from
                       code-behind (OneWayBind): this view's DataContext is
                       never set, so a XAML binding rendered nothing.  -->
@@ -178,7 +180,7 @@
                     Opacity="0.65"
                     ToolTip="{x:Static resx:ResUI.menuSubscription}" />
 
-                <!--  SaeidN: pin/unpin the selected group  -->
+                <!--  SaeidP: pin/unpin the selected group  -->
                 <Button
                     Grid.Column="2"
                     x:Name="btnPinSub"
@@ -203,7 +205,7 @@
                     </materialDesign:PackIcon>
                 </Button>
 
-                <!--  SaeidN: pinned groups stay visible; one row, scrolls if many  -->
+                <!--  SaeidP: pinned groups stay visible; one row, scrolls if many  -->
                 <ScrollViewer
                     Grid.Column="3"
                     Height="40"
@@ -219,7 +221,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <!-- SaeidN S12: Click handler, not a DataContext
+                                <!-- SaeidP S12: Click handler, not a DataContext
                                      command binding — the view DataContext is
                                      never set, so the command was null and
                                      clicking a pinned chip did nothing. -->
@@ -232,14 +234,14 @@
                                     <Button.Style>
                                         <Style BasedOn="{StaticResource MaterialDesignOutlinedButton}" TargetType="Button">
                                             <Style.Triggers>
-                                                <!--  SaeidN S32: pinned chip carries its category's section shade; the active (green) trigger below still wins  -->
+                                                <!--  SaeidP S32: pinned chip carries its category's section shade; the active (green) trigger below still wins  -->
                                                 <DataTrigger Binding="{Binding CategoryShadeAlt}" Value="True">
                                                     <Setter Property="Background" Value="#14808080" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsPinnedActive}" Value="True">
-                                                    <Setter Property="Background" Value="#16A34A" />
-                                                    <Setter Property="Foreground" Value="White" />
-                                                    <Setter Property="BorderBrush" Value="#16A34A" />
+                                                    <Setter Property="Background" Value="#2DD4A0" />
+                                                    <Setter Property="Foreground" Value="#04231A" />
+                                                    <Setter Property="BorderBrush" Value="#2DD4A0" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -258,7 +260,7 @@
                 </ScrollViewer>
 
                 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                <!-- SaeidN S12: stop a running delay/real-delay test -->
+                <!-- SaeidP S12: stop a running delay/real-delay test -->
                 <Button
                     x:Name="btnStopSpeedtest"
                     Margin="{StaticResource MarginLeftRight4}"
@@ -291,7 +293,7 @@
                     <materialDesign:PackIcon VerticalAlignment="Center" Kind="Plus" />
                 </Button>
 
-                <!--  SaeidN S29: star button beside the search/filter box:
+                <!--  SaeidP S29: star button beside the search/filter box:
                       one click into ★ Favorites, again back to the
                       previous group. Text (☆/★ + count) and the
                       highlighted state are bound/set from code-behind
@@ -348,7 +350,7 @@
                     ToolTip="{x:Static resx:ResUI.menuMixedTestServer}">
                     <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
                 </Button>
-                <!--  SaeidN S32: open the download+upload speed test window  -->
+                <!--  SaeidP S32: open the download+upload speed test window  -->
                 <Button
                     x:Name="btnSpeedTestWindow"
                     Width="30"
@@ -396,7 +398,7 @@
                             Height="{StaticResource MenuItemHeight}"
                             Header="{x:Static resx:ResUI.menuSetDefaultServer}"
                             InputGestureText="Enter" />
-                        <!--  SaeidN S28: header flips Add/Remove on menu opening  -->
+                        <!--  SaeidP S28: header flips Add/Remove on menu opening  -->
                         <MenuItem
                             x:Name="menuToggleFavorite"
                             Height="{StaticResource MenuItemHeight}"
@@ -406,6 +408,11 @@
                             Height="{StaticResource MenuItemHeight}"
                             Header="{x:Static resx:ResUI.menuEditServer}"
                             InputGestureText="Ctrl+D" />
+                        <!--  SaeidP (SaeidPG layer): reversible Cloudflare dialMode preset (Mode 1 IPv4 Decoy222 / Mode 2 IPv6 oob.0)  -->
+                        <MenuItem
+                            x:Name="menuCfDialMode"
+                            Height="{StaticResource MenuItemHeight}"
+                            Header="Cloudflare dialMode preset…" />
                         <MenuItem
                             x:Name="menuCopyServer"
                             Height="{StaticResource MenuItemHeight}"
@@ -452,12 +459,12 @@
                             Height="{StaticResource MenuItemHeight}"
                             Header="{x:Static resx:ResUI.menuSpeedServer}"
                             InputGestureText="Ctrl+T" />
-                        <!--  SaeidN S32: download+upload speed test window (single / all in group / checkbox-picked, with history)  -->
+                        <!--  SaeidP S32: download+upload speed test window (single / all in group / checkbox-picked, with history)  -->
                         <MenuItem
                             x:Name="menuSpeedTestWindow"
                             Height="{StaticResource MenuItemHeight}"
                             Header="Speed test (download + upload)…" />
-                        <!--  SaeidN S33: this config's speed-test history (enabled when it has any)  -->
+                        <!--  SaeidP S33: this config's speed-test history (enabled when it has any)  -->
                         <MenuItem
                             x:Name="menuSpeedTestHistory"
                             Height="{StaticResource MenuItemHeight}"
@@ -563,8 +570,8 @@
                         <Style.Triggers>
                             <!--  S33: active = green fill + green border + bold  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#264E7A5E" />
-                                <Setter Property="BorderBrush" Value="#16A34A" />
+                                <Setter Property="Background" Value="#262DD4A0" />
+                                <Setter Property="BorderBrush" Value="#2DD4A0" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
                             <!--  Selected + active: green fill stays, neutral
@@ -574,8 +581,25 @@
                                     <Condition Binding="{Binding IsActive}" Value="True" />
                                     <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
                                 </MultiDataTrigger.Conditions>
-                                <Setter Property="Background" Value="#264E7A5E" />
+                                <Setter Property="Background" Value="#262DD4A0" />
                                 <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignBody}" />
+                            </MultiDataTrigger>
+                            <!--  SaeidPG layer: a subtle amber (Mode 1) / cyan (Mode 2) row accent for the CF preset when not active  -->
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding CfIsDecoy}" Value="True" />
+                                    <Condition Binding="{Binding IsActive}" Value="False" />
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Background" Value="#14F59E0B" />
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding CfIsOob}" Value="True" />
+                                    <Condition Binding="{Binding IsActive}" Value="False" />
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Background" Value="#1438BDF8" />
                             </MultiDataTrigger>
                         </Style.Triggers>
                     </Style>
@@ -595,10 +619,10 @@
                                   profile; listed after IsRowSelected so the bar and
                                   number stay green on the blue selected row too  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#264E7A5E" />
-                                <Setter Property="BorderBrush" Value="#16A34A" />
+                                <Setter Property="Background" Value="#262DD4A0" />
+                                <Setter Property="BorderBrush" Value="#2DD4A0" />
                                 <Setter Property="BorderThickness" Value="5,0,0,0" />
-                                <Setter Property="Foreground" Value="#15803D" />
+                                <Setter Property="Foreground" Value="#2DD4A0" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -614,7 +638,7 @@
                                   selection alone is the blue fill; both together
                                   keep green (row border turns neutral)  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#264E7A5E" />
+                                <Setter Property="Background" Value="#262DD4A0" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
                             <Trigger Property="IsSelected" Value="True">
@@ -627,7 +651,7 @@
                                     <Condition Binding="{Binding IsActive}" Value="True" />
                                     <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
                                 </MultiDataTrigger.Conditions>
-                                <Setter Property="Background" Value="#336B8F71" />
+                                <Setter Property="Background" Value="#332DD4A0" />
                                 <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </MultiDataTrigger>
@@ -635,7 +659,7 @@
                     </Style>
                 </DataGrid.Resources>
                 <DataGrid.Columns>
-                    <!--  SaeidN S28: star toggle; the config stays in its own
+                    <!--  SaeidP S28: star toggle; the config stays in its own
                           subscription, Favorites is a view over the flag  -->
                     <DataGridTemplateColumn
                         x:Name="colFavorite"
@@ -670,7 +694,7 @@
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsFavorite}" Value="True">
                                                         <Setter Property="Text" Value="★" />
-                                                        <Setter Property="Foreground" Value="#F59E0B" />
+                                                        <Setter Property="Foreground" Value="#FBBF24" />
                                                         <Setter Property="Opacity" Value="1" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
@@ -681,7 +705,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <!--  SaeidN S33: "Active" pill on the active config  -->
+                    <!--  SaeidP S33: "Active" pill on the active config  -->
                     <DataGridTemplateColumn
                         Width="62"
                         CanUserResize="False"
@@ -694,19 +718,19 @@
                                     Padding="6,1"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Background="#16A34A"
+                                    Background="#2DD4A0"
                                     CornerRadius="8"
                                     Visibility="{Binding IsActive, Converter={StaticResource BoolToVisConverter}}">
                                     <TextBlock
                                         FontSize="11"
                                         FontWeight="Bold"
-                                        Foreground="White"
+                                        Foreground="#04231A"
                                         Text="Active" />
                                 </Border>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <!--  SaeidN S33: "Speed" mark = has speed-test history  -->
+                    <!--  SaeidP S33: "Speed" mark = has speed-test history  -->
                     <DataGridTemplateColumn
                         Width="56"
                         CanUserResize="False"
@@ -719,7 +743,7 @@
                                     Padding="6,1"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Background="#2563EB"
+                                    Background="#475569"
                                     CornerRadius="8"
                                     ToolTip="Has speed-test history — right-click for it"
                                     Visibility="{Binding HasSpeedTest, Converter={StaticResource BoolToVisConverter}}">
@@ -732,7 +756,42 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <!--  SaeidN S28: ⚠ marks Decoy222 configs (cannot connect on Windows)  -->
+                    <!--  SaeidP (SaeidPG layer): Cloudflare dialMode preset marker — amber Decoy222 (Mode 1), cyan oob.0 (Mode 2)  -->
+                    <DataGridTemplateColumn
+                        Width="100"
+                        CanUserResize="False"
+                        CanUserSort="False"
+                        Header=""
+                        IsReadOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border
+                                    Padding="6,1"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    CornerRadius="8"
+                                    ToolTip="{Binding CfBadgeToolTip}"
+                                    Visibility="{Binding CfDialModeEnabled, Converter={StaticResource BoolToVisConverter}}">
+                                    <Border.Style>
+                                        <Style TargetType="{x:Type Border}">
+                                            <Setter Property="Background" Value="#F59E0B" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding CfIsOob}" Value="True">
+                                                    <Setter Property="Background" Value="#38BDF8" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock
+                                        FontSize="11"
+                                        FontWeight="Bold"
+                                        Foreground="#0B0F14"
+                                        Text="{Binding CfBadgeText}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <!--  SaeidP S28: ⚠ marks Decoy222 configs (cannot connect on Windows)  -->
                     <base:MyDGTextColumn
                         Width="92"
                         Binding="{Binding ConfigTypeDisplay}"
@@ -741,16 +800,17 @@
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="{x:Type TextBlock}">
                                 <Setter Property="ToolTip" Value="{Binding DecoyToolTip}" />
+                                <Setter Property="Foreground" Value="#94A3B8" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsActive}" Value="True">
                                         <Setter Property="FontWeight" Value="Bold" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsDecoy222}" Value="True">
-                                        <Setter Property="Foreground" Value="#D97706" />
+                                        <Setter Property="Foreground" Value="#F59E0B" />
                                         <Setter Property="FontWeight" Value="Bold" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsSpoofable}" Value="True">
-                                        <Setter Property="Foreground" Value="#16A34A" />
+                                        <Setter Property="Foreground" Value="#2DD4A0" />
                                         <Setter Property="FontWeight" Value="Bold" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -878,7 +938,7 @@
                     </DataGridTemplateColumn>
                 </DataGrid.Columns>
             </DataGrid>
-            <!--  SaeidN S28: Favorites empty state (visibility bound in code-behind)  -->
+            <!--  SaeidP S28: Favorites empty state (visibility bound in code-behind)  -->
             <TextBlock
                 x:Name="txtFavoritesEmpty"
                 HorizontalAlignment="Center"

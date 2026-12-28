@@ -1,7 +1,7 @@
 namespace ServiceLib.Tests.Fmt;
 
 /// <summary>
-/// SaeidN S10 (item 8): TUIC/AnyTLS/Naive links as a Hiddify panel emits
+/// SaeidP S10 (item 8): TUIC/AnyTLS/Naive links as a Hiddify panel emits
 /// them. Synthetic hosts/credentials only.
 /// </summary>
 public class TuicFmtTests

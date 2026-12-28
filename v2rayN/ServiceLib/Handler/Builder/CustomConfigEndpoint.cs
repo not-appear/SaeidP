@@ -1,6 +1,6 @@
 namespace ServiceLib.Handler.Builder;
 
-// SaeidN: a Custom profile's Address is a config file, not a server, so
+// SaeidP: a Custom profile's Address is a config file, not a server, so
 // TCP ping has nothing to dial. Pull the first real outbound's endpoint
 // out of the full config (flat settings, or legacy vnext/servers).
 public static class CustomConfigEndpoint

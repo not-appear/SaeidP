@@ -70,7 +70,7 @@
                         </StackPanel>
                     </Button>
                     <Separator />
-                    <!--  SaeidN S25: create/rename/delete subscription categories  -->
+                    <!--  SaeidP S25: create/rename/delete subscription categories  -->
                     <Button x:Name="menuCategories">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon
@@ -92,7 +92,7 @@
                 </ToolBar>
             </ToolBarTray>
 
-            <!--  SaeidN S25: search across categories (name, URL, category)  -->
+            <!--  SaeidP S25: search across categories (name, URL, category)  -->
             <TextBox
                 x:Name="txtSearch"
                 Margin="{StaticResource Margin4}"
@@ -133,7 +133,7 @@
                             Height="{StaticResource MenuItemHeight}"
                             Header="{x:Static resx:ResUI.menuSubShare}" />
                         <Separator />
-                        <!--  SaeidN S26: reorder within the subscription's own category  -->
+                        <!--  SaeidP S26: reorder within the subscription's own category  -->
                         <MenuItem
                             x:Name="menuMoveTop"
                             Height="{StaticResource MenuItemHeight}"
@@ -151,13 +151,13 @@
                             Height="{StaticResource MenuItemHeight}"
                             Header="Move to bottom of category" />
                         <Separator />
-                        <!--  SaeidN S25: assign selected subscription(s) to a category  -->
+                        <!--  SaeidP S25: assign selected subscription(s) to a category  -->
                         <MenuItem x:Name="menuSetCategory" Header="Set category" />
                         <MenuItem x:Name="menuManageCategories" Header="Manage categories…" />
                     </ContextMenu>
                 </DataGrid.ContextMenu>
                 <DataGrid.Resources>
-                    <!--  SaeidN S32: rows of alternate categories carry the section shade; the selected cell fill still paints over it  -->
+                    <!--  SaeidP S32: rows of alternate categories carry the section shade; the selected cell fill still paints over it  -->
                     <Style BasedOn="{StaticResource MaterialDesignDataGridRow}" TargetType="DataGridRow">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding CategoryShadeAltAll}" Value="True">
@@ -166,7 +166,7 @@
                         </Style.Triggers>
                     </Style>
                 </DataGrid.Resources>
-                <!--  SaeidN S25: grouped by category, collapsible, counts in headers  -->
+                <!--  SaeidP S25: grouped by category, collapsible, counts in headers  -->
                 <DataGrid.GroupStyle>
                     <GroupStyle>
                         <GroupStyle.ContainerStyle>
@@ -174,7 +174,7 @@
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="{x:Type GroupItem}">
-                                            <!--  SaeidN S32: alternating category section shade (settings counts hidden categories too, hence CategoryShadeAltAll)  -->
+                                            <!--  SaeidP S32: alternating category section shade (settings counts hidden categories too, hence CategoryShadeAltAll)  -->
                                             <Border>
                                                 <Border.Style>
                                                     <Style TargetType="{x:Type Border}">
@@ -185,7 +185,7 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </Border.Style>
-                                            <!--  SaeidN S26: persisted collapse state  -->
+                                            <!--  SaeidP S26: persisted collapse state  -->
                                             <Expander
                                                 Collapsed="CategoryExpander_Collapsed"
                                                 Expanded="CategoryExpander_Expanded"
@@ -206,7 +206,7 @@
                         </GroupStyle.ContainerStyle>
                     </GroupStyle>
                 </DataGrid.GroupStyle>
-                <!--  SaeidN S27: MinWidth floors on every column. The grouped
+                <!--  SaeidP S27: MinWidth floors on every column. The grouped
                       DataGrid's star-width solve can collapse all columns to
                       MinColumnWidth (20px), blanking every row; floors keep
                       text visible and fit the 1000px window without scroll.  -->

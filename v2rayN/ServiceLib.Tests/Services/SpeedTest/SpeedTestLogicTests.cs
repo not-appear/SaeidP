@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Services.SpeedTest;
 
-// SaeidN S32: download+upload speed test logic — estimate shown
+// SaeidP S32: download+upload speed test logic — estimate shown
 // before anything runs, Mbps maths with ramp-up discard, exit-IP
 // parsing for the configured IP-API shapes, full-spec snapshot, and
 // which configs are refused without launching a core.
@@ -179,7 +179,7 @@ public class SpeedTestLogicTests
         await row.Id.IsNotEmpty().Should().BeTrue();
     }
 
-    // ---- SaeidN S33 parity with SaeidNG 2.4.7.12 ----
+    // ---- SaeidP S33 parity with SaeidPG 2.4.7.12 ----
 
     [Test]
     public async Task Durations_LengthenedLikePhone()

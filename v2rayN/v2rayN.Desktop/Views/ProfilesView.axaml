@@ -22,7 +22,7 @@
         <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
             <Setter Property="Fill" Value="#7FB3E8" />
         </Style>
-        <!--  SaeidN S19: blue is selection only; the active profile gets a
+        <!--  SaeidP S19: blue is selection only; the active profile gets a
               green left bar, a green Active pill and bold text, visible
               also when the active row is the selected (blue) one.  -->
         <Style Selector="TextBlock.active">
@@ -35,7 +35,7 @@
             <Setter Property="Background" Value="#16A34A" />
             <Setter Property="Foreground" Value="White" />
         </Style>
-        <!--  SaeidN S28: Favorites star  -->
+        <!--  SaeidP S28: Favorites star  -->
         <Style Selector="TextBlock.star">
             <Setter Property="Text" Value="☆" />
             <Setter Property="Opacity" Value="0.45" />
@@ -46,7 +46,7 @@
             <Setter Property="Foreground" Value="#F59E0B" />
             <Setter Property="Opacity" Value="1" />
         </Style>
-        <!--  SaeidN S29: Favorites button highlighted while selected  -->
+        <!--  SaeidP S29: Favorites button highlighted while selected  -->
         <Style Selector="Button.favoritesActive">
             <Setter Property="Background" Value="#F59E0B" />
             <Setter Property="Foreground" Value="Black" />
@@ -56,7 +56,7 @@
     <Grid>
         <DockPanel>
             <Grid Height="48" Margin="2" DockPanel.Dock="Top" ColumnDefinitions="Auto,Auto,Auto,*,Auto">
-                <!--  SaeidN: searchable group selector; one row however many subscriptions exist  -->
+                <!--  SaeidP: searchable group selector; one row however many subscriptions exist  -->
                 <AutoCompleteBox
                     x:Name="cmbGroup"
                     Width="280"
@@ -101,7 +101,7 @@
                     </AutoCompleteBox.ContextMenu>
                 </AutoCompleteBox>
 
-                <!--  SaeidN S20: config count of the selected subscription,
+                <!--  SaeidP S20: config count of the selected subscription,
                       beside the subscription box; bound from code-behind
                       (OneWayBind) like the WPF view.  -->
                 <TextBlock
@@ -112,7 +112,7 @@
                     Opacity="0.65"
                     ToolTip.Tip="{x:Static resx:ResUI.menuSubscription}" />
 
-                <!--  SaeidN: pin/unpin the selected group  -->
+                <!--  SaeidP: pin/unpin the selected group  -->
                 <Button
                     Grid.Column="2"
                     x:Name="btnPinSub"
@@ -123,7 +123,7 @@
                     <PathIcon Data="M16,9V4H17V2H7V4H8V9L6,11V13H11.2V22H12.8V13H18V11L16,9Z" Opacity="{Binding SelectedSub.Pinned, Converter={x:Static conv:BoolOpacityConverter.Instance}}" />
                 </Button>
 
-                <!--  SaeidN: pinned groups stay visible; one row, scrolls if many  -->
+                <!--  SaeidP: pinned groups stay visible; one row, scrolls if many  -->
                 <ScrollViewer
                     Grid.Column="3"
                     Height="40"
@@ -190,7 +190,7 @@
                         </Button.Content>
                     </Button>
 
-                    <!--  SaeidN S29: star button beside the search/filter
+                    <!--  SaeidP S29: star button beside the search/filter
                           box: one click into ★ Favorites, again back to
                           the previous group (text/highlight from
                           code-behind, like the WPF view).  -->
@@ -271,7 +271,7 @@
                             x:Name="menuSetDefaultServer"
                             Header="{x:Static resx:ResUI.menuSetDefaultServer}"
                             InputGesture="Enter" />
-                        <!--  SaeidN S28: header flips Add/Remove on menu opening  -->
+                        <!--  SaeidP S28: header flips Add/Remove on menu opening  -->
                         <MenuItem x:Name="menuToggleFavorite" Header="★ Add to Favorites" />
                         <MenuItem
                             x:Name="menuEditServer"
@@ -363,7 +363,7 @@
                 </DataGrid.ContextMenu>
 
                 <DataGrid.Columns>
-                    <!--  SaeidN S28: star toggle; config stays in its own subscription  -->
+                    <!--  SaeidP S28: star toggle; config stays in its own subscription  -->
                     <DataGridTemplateColumn
                         Width="36"
                         CanUserResize="False"
@@ -430,7 +430,7 @@
                                             Foreground="White"
                                             Text="{x:Static resx:ResUI.TipActiveServer}" />
                                     </Border>
-                                    <!--  SaeidN S28: Decoy222 badge (cannot connect on Windows)  -->
+                                    <!--  SaeidP S28: Decoy222 badge (cannot connect on Windows)  -->
                                     <Border
                                         Margin="{StaticResource MarginLr4}"
                                         Padding="6,2"
@@ -568,7 +568,7 @@
                         Tag="TotalDown" />
                 </DataGrid.Columns>
             </DataGrid>
-            <!--  SaeidN S28: Favorites empty state  -->
+            <!--  SaeidP S28: Favorites empty state  -->
             <TextBlock
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"

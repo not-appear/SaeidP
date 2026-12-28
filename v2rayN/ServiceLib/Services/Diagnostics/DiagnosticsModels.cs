@@ -1,6 +1,6 @@
 namespace ServiceLib.Services.Diagnostics;
 
-// SaeidN S7: in-app network diagnostics. Clean-room implementation; the
+// SaeidP S7: in-app network diagnostics. Clean-room implementation; the
 // *ideas* (compare system DNS with DoH, probe TLS handshakes for SNI
 // resets, ask which protocol family still reaches its servers) are the
 // general ones any filtered-network tool uses — no third-party code.

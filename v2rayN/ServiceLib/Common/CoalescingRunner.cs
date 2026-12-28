@@ -1,6 +1,6 @@
 namespace ServiceLib.Common;
 
-// SaeidN: latest-wins coalescing for expensive refreshes. While a run is in
+// SaeidP: latest-wins coalescing for expensive refreshes. While a run is in
 // flight, further requests do not queue one run each (with 10k+ profiles that
 // was a refresh storm on the UI thread); they collapse into a single extra
 // run after the current one, so the final state is always re-read once.

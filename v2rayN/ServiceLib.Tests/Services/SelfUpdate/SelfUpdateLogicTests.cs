@@ -2,7 +2,7 @@ using System.IO.Compression;
 
 namespace ServiceLib.Tests.Services.SelfUpdate;
 
-// SaeidN S33: in-app self-update logic — version compare, release
+// SaeidP S33: in-app self-update logic — version compare, release
 // parsing, digest/size verification, protected user data, apply
 // with previous-version backup and rollback. The same
 // SelfUpdateLogic file is link-compiled into AmazTool, so these
@@ -19,6 +19,13 @@ public class SelfUpdateLogicTests
         await SelfUpdateLogic.IsNewer("8.0.6", "8.0.6-S1").Should().BeTrue();
         await SelfUpdateLogic.IsNewer("8.0.6-S1", "8.0.6").Should().BeFalse();
         await SelfUpdateLogic.IsNewer("8.0.6-S9", "8.0.6-S10").Should().BeTrue();
+        await SelfUpdateLogic.IsNewer("8.0.6-Sp1", "8.0.6-Sp2").Should().BeTrue();
+        await SelfUpdateLogic.IsNewer("8.0.6-Sp2", "8.0.6-Sp2").Should().BeFalse();
+        await SelfUpdateLogic.IsNewer("8.0.6-Sp2", "8.0.6-Sp1").Should().BeFalse();
+        await SelfUpdateLogic.IsNewer("8.0.6-Sp9", "8.0.6-Sp10").Should().BeTrue();
+        await SelfUpdateLogic.IsNewer("8.0.6", "8.0.6-Sp1").Should().BeTrue();
+        await SelfUpdateLogic.IsNewer("8.0.6-P56", "8.0.6-Sp1").Should().BeTrue();
+        await SelfUpdateLogic.IsNewer("8.0.6-Sp9", "8.0.7-Sp1").Should().BeTrue();
         await SelfUpdateLogic.IsNewer("garbage", "8.0.6-S33").Should().BeFalse();
         await SelfUpdateLogic.IsNewer("8.0.6-S33", "0.0.0").Should().BeFalse();
         await SelfUpdateLogic.IsNewer(null, null).Should().BeFalse();
@@ -29,8 +36,8 @@ public class SelfUpdateLogicTests
     {
         var json = """
         {"tag_name":"8.0.6-S33","assets":[
-          {"name":"SaeidN-windows-64.zip","browser_download_url":"https://example.test/x.zip","size":12345,"digest":"sha256:ABCDEF"},
-          {"name":"SaeidN-windows-arm64.zip","browser_download_url":"https://example.test/a.zip","size":999,"digest":null}
+          {"name":"SaeidP-windows-64.zip","browser_download_url":"https://example.test/x.zip","size":12345,"digest":"sha256:ABCDEF"},
+          {"name":"SaeidP-windows-arm64.zip","browser_download_url":"https://example.test/a.zip","size":999,"digest":null}
         ]}
         """;
         var release = SelfUpdateLogic.ParseLatestRelease(json);
@@ -39,7 +46,7 @@ public class SelfUpdateLogicTests
         await x64!.Size.Should().BeEqualTo(12345L);
         await x64.Sha256.Should().BeEqualTo("abcdef");
         await release.PickAsset(arm64: true)!.Name
-            .Should().BeEqualTo("SaeidN-windows-arm64.zip");
+            .Should().BeEqualTo("SaeidP-windows-arm64.zip");
         await (SelfUpdateLogic.ParseLatestRelease("junk") == null).Should().BeTrue();
         await (SelfUpdateLogic.ParseLatestRelease("{}") == null).Should().BeTrue();
     }
@@ -47,7 +54,7 @@ public class SelfUpdateLogicTests
     private static string TempDir()
     {
         var dir = Path.Combine(Path.GetTempPath(),
-            "saeidn-selfupdate-test-" + Guid.NewGuid().ToString("N"));
+            "saeidp-selfupdate-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         return dir;
     }
@@ -71,7 +78,7 @@ public class SelfUpdateLogicTests
         var dir = TempDir();
         try
         {
-            var zip = MakeZip(dir, ("SaeidN-windows-64/SaeidN.exe", "new"));
+            var zip = MakeZip(dir, ("SaeidP-windows-64/SaeidP.exe", "new"));
             var size = new FileInfo(zip).Length;
             string sha;
             using (var stream = File.OpenRead(zip))
@@ -101,7 +108,7 @@ public class SelfUpdateLogicTests
         await SelfUpdateLogic.IsProtectedPath("guiConfigs/guiNConfig.json").Should().BeTrue();
         await SelfUpdateLogic.IsProtectedPath("guiBackups/backup.zip").Should().BeTrue();
         await SelfUpdateLogic.IsProtectedPath("guiNDB.db").Should().BeTrue();
-        await SelfUpdateLogic.IsProtectedPath("SaeidN.exe").Should().BeFalse();
+        await SelfUpdateLogic.IsProtectedPath("SaeidP.exe").Should().BeFalse();
         await SelfUpdateLogic.IsProtectedPath("bin/xray/xray.exe").Should().BeFalse();
     }
 
@@ -109,22 +116,22 @@ public class SelfUpdateLogicTests
     public async Task PlanApply_StripsTopFolderSkipsProtectedRejectsTraversal()
     {
         var error = SelfUpdateLogic.PlanApply(
-            ["SaeidN-windows-64/SaeidN.exe", "SaeidN-windows-64/AmazTool.exe",
-             "SaeidN-windows-64/guiConfigs/guiNDB.db",
-             "SaeidN-windows-64/bin/xray/xray.exe"],
+            ["SaeidP-windows-64/SaeidP.exe", "SaeidP-windows-64/AmazTool.exe",
+             "SaeidP-windows-64/guiConfigs/guiNDB.db",
+             "SaeidP-windows-64/bin/xray/xray.exe"],
             out var plan);
         await (error == null).Should().BeTrue();
         await plan.Count.Should().BeEqualTo(3);
         await plan.Any(t => t.RelativePath.Contains("guiNDB")).Should().BeFalse();
 
         var traversal = SelfUpdateLogic.PlanApply(
-            ["SaeidN-windows-64/SaeidN.exe", "SaeidN-windows-64/AmazTool.exe",
-             "SaeidN-windows-64/../evil.exe"],
+            ["SaeidP-windows-64/SaeidP.exe", "SaeidP-windows-64/AmazTool.exe",
+             "SaeidP-windows-64/../evil.exe"],
             out _);
         await (traversal != null).Should().BeTrue();
 
         var missingApp = SelfUpdateLogic.PlanApply(
-            ["SaeidN-windows-64/readme.txt"], out _);
+            ["SaeidP-windows-64/readme.txt"], out _);
         await (missingApp != null).Should().BeTrue();
     }
 
@@ -137,22 +144,22 @@ public class SelfUpdateLogicTests
             var install = Path.Combine(dir, "install");
             Directory.CreateDirectory(Path.Combine(install, "guiConfigs"));
             Directory.CreateDirectory(Path.Combine(install, "bin", "xray"));
-            await File.WriteAllTextAsync(Path.Combine(install, "SaeidN.exe"), "old-app");
+            await File.WriteAllTextAsync(Path.Combine(install, "SaeidP.exe"), "old-app");
             await File.WriteAllTextAsync(
                 Path.Combine(install, "guiConfigs", "guiNDB.db"), "my-configs");
             await File.WriteAllTextAsync(
                 Path.Combine(install, "bin", "xray", "xray.exe"), "old-core");
 
             var zip = MakeZip(dir,
-                ("SaeidN-windows-64/SaeidN.exe", "new-app"),
-                ("SaeidN-windows-64/AmazTool.exe", "new-updater"),
-                ("SaeidN-windows-64/bin/xray/xray.exe", "new-core"),
-                ("SaeidN-windows-64/guiConfigs/guiNDB.db", "EVIL-OVERWRITE"));
+                ("SaeidP-windows-64/SaeidP.exe", "new-app"),
+                ("SaeidP-windows-64/AmazTool.exe", "new-updater"),
+                ("SaeidP-windows-64/bin/xray/xray.exe", "new-core"),
+                ("SaeidP-windows-64/guiConfigs/guiNDB.db", "EVIL-OVERWRITE"));
             var backup = Path.Combine(dir, "backup");
             var result = SelfUpdateLogic.ApplyUpdate(zip, install, backup);
 
             await result.Success.Should().BeTrue();
-            await (await File.ReadAllTextAsync(Path.Combine(install, "SaeidN.exe")))
+            await (await File.ReadAllTextAsync(Path.Combine(install, "SaeidP.exe")))
                 .Should().BeEqualTo("new-app");
             await (await File.ReadAllTextAsync(
                     Path.Combine(install, "bin", "xray", "xray.exe")))
@@ -162,14 +169,14 @@ public class SelfUpdateLogicTests
                     Path.Combine(install, "guiConfigs", "guiNDB.db")))
                 .Should().BeEqualTo("my-configs");
             // Previous version kept for rollback.
-            await (await File.ReadAllTextAsync(Path.Combine(backup, "SaeidN.exe")))
+            await (await File.ReadAllTextAsync(Path.Combine(backup, "SaeidP.exe")))
                 .Should().BeEqualTo("old-app");
 
             // Manual rollback restores the old app/core and removes
             // files the update added.
             var rollbackError = SelfUpdateLogic.RollbackFromBackup(install, backup);
             await (rollbackError == null).Should().BeTrue();
-            await (await File.ReadAllTextAsync(Path.Combine(install, "SaeidN.exe")))
+            await (await File.ReadAllTextAsync(Path.Combine(install, "SaeidP.exe")))
                 .Should().BeEqualTo("old-app");
             await File.Exists(Path.Combine(install, "AmazTool.exe")).Should().BeFalse();
             await (await File.ReadAllTextAsync(
@@ -191,8 +198,8 @@ public class SelfUpdateLogicTests
             Size = 42,
             Sha256 = "abc",
             Tag = "8.0.6-S33",
-            InstallDir = @"C:\SaeidN",
-            BackupDir = @"C:\SaeidN\guiBackups\before",
+            InstallDir = @"C:\SaeidP",
+            BackupDir = @"C:\SaeidP\guiBackups\before",
             WasAdministrator = true,
             TunWasOn = true,
         };
@@ -211,20 +218,20 @@ public class SelfUpdateLogicTests
     {
         var info = SelfUpdateLogic.CreateUpdaterStartInfo(
             @"C:\Saeid N\guiTemps\AmazTool-update.exe",
-            @"C:\Saeid N\guiTemps\SaeidN-update-8.0.6-S35.json",
+            @"C:\Saeid N\guiTemps\SaeidP-update-8.0.6-S35.json",
             @"C:\Saeid N");
         await info.ArgumentList.Count.Should().BeEqualTo(2);
         await info.ArgumentList[0].Should().BeEqualTo("selfupdate");
         await info.ArgumentList[1]
-            .Should().BeEqualTo(@"C:\Saeid N\guiTemps\SaeidN-update-8.0.6-S35.json");
+            .Should().BeEqualTo(@"C:\Saeid N\guiTemps\SaeidP-update-8.0.6-S35.json");
         await info.UseShellExecute.Should().BeFalse();
 
         var legacy = SelfUpdateLogic.NormalizeUpdaterArgs(
-            [@"selfupdate C:\Saeid N\guiTemps\SaeidN-update-8.0.6-S34.json"]);
+            [@"selfupdate C:\Saeid N\guiTemps\SaeidP-update-8.0.6-S34.json"]);
         await legacy.Length.Should().BeEqualTo(2);
         await legacy[0].Should().BeEqualTo("selfupdate");
         await legacy[1]
-            .Should().BeEqualTo(@"C:\Saeid N\guiTemps\SaeidN-update-8.0.6-S34.json");
+            .Should().BeEqualTo(@"C:\Saeid N\guiTemps\SaeidP-update-8.0.6-S34.json");
 
         var normal = SelfUpdateLogic.NormalizeUpdaterArgs(["selfupdate", "m.json"]);
         await normal.Length.Should().BeEqualTo(2);
@@ -240,14 +247,14 @@ public class SelfUpdateLogicTests
         {
             var install = Path.Combine(dir, "install");
             Directory.CreateDirectory(Path.Combine(install, "bin", "xray"));
-            await File.WriteAllTextAsync(Path.Combine(install, "SaeidN.exe"), "old-app");
+            await File.WriteAllTextAsync(Path.Combine(install, "SaeidP.exe"), "old-app");
             var corePath = Path.Combine(install, "bin", "xray", "xray.exe");
             await File.WriteAllTextAsync(corePath, "old-core");
 
             var zip = MakeZip(dir,
-                ("SaeidN-windows-64/SaeidN.exe", "new-app"),
-                ("SaeidN-windows-64/AmazTool.exe", "new-updater"),
-                ("SaeidN-windows-64/bin/xray/xray.exe", "new-core"));
+                ("SaeidP-windows-64/SaeidP.exe", "new-app"),
+                ("SaeidP-windows-64/AmazTool.exe", "new-updater"),
+                ("SaeidP-windows-64/bin/xray/xray.exe", "new-core"));
 
             // Hold the core like a running orphan core: readable and
             // copyable, but not overwritable in place.

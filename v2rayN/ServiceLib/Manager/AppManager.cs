@@ -80,17 +80,17 @@ public sealed class AppManager
         }
 
         SQLiteHelper.Instance.CreateTable<SubItem>();
-        // SaeidN S25: subscription categories (CreateTable also adds the
+        // SaeidP S25: subscription categories (CreateTable also adds the
         // SubItem.CategoryId column to a pre-S25 guiNDB.db).
         SQLiteHelper.Instance.CreateTable<SubCategoryItem>();
         SQLiteHelper.Instance.CreateTable<SubCategoryMetaItem>();
         SQLiteHelper.Instance.CreateTable<ProfileItem>();
-        // SaeidN: group filtering/counts over 10k+ profiles need this index.
+        // SaeidP: group filtering/counts over 10k+ profiles need this index.
         SQLiteHelper.Instance.Execute("CREATE INDEX IF NOT EXISTS IX_ProfileItem_Subid ON ProfileItem(Subid)");
         SQLiteHelper.Instance.CreateTable<ServerStatItem>();
         SQLiteHelper.Instance.CreateTable<RoutingItem>();
         SQLiteHelper.Instance.CreateTable<ProfileExItem>();
-        // SaeidN S32: download+upload speed-test history.
+        // SaeidP S32: download+upload speed-test history.
         SQLiteHelper.Instance.CreateTable<SpeedTestHistoryItem>();
         SQLiteHelper.Instance.CreateTable<DNSItem>();
         SQLiteHelper.Instance.CreateTable<FullConfigTemplateItem>();
@@ -111,7 +111,7 @@ public sealed class AppManager
 
         Task.Run(async () => await ConfigDbHandler.MigrateSubItemTypes()).Wait();
 
-        // SaeidN S25: preset subscription categories, seeded once.
+        // SaeidP S25: preset subscription categories, seeded once.
         Task.Run(async () => await ConfigDbHandler.EnsureSubCategoriesSeeded()).Wait();
 
         Task.Run(async () => await ConfigDbHandler.MigrateProfileExtra()).Wait();
@@ -213,14 +213,14 @@ public sealed class AppManager
     }
 
     /// <summary>
-    /// SaeidN S10: the core for a profile and why — user pick first, then the
+    /// SaeidP S10: the core for a profile and why — user pick first, then the
     /// Settings per-protocol pick, then the auto protocol -&gt; core table
     /// (<see cref="CoreRouting" />). An impossible pick (TUIC on Xray, XHTTP
     /// on sing-box) is rerouted instead of failing validation.
     /// </summary>
     public CoreRouting.CoreChoice GetCoreChoice(ProfileItem? profileItem, EConfigType eConfigType)
     {
-        // SaeidN S31: a translatable Decoy222 profile cannot run on Xray
+        // SaeidP S31: a translatable Decoy222 profile cannot run on Xray
         // on Windows at all; sing-box runs it with tls.spoof. This wins
         // over user/Settings picks, which could only fail.
         if (Decoy222Logic.IsSpoofableHere(profileItem))

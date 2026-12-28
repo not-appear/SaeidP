@@ -1,10 +1,10 @@
 namespace ServiceLib.Tests.CoreConfig.V2ray;
 
-// SaeidN: S3 connected but no traffic passed in TUN or proxy mode with a
+// SaeidP: S3 connected but no traffic passed in TUN or proxy mode with a
 // converted routing set and Per-App on. Pin the generated config shape:
 // mixed + TUN inbounds, flat VLESS Reality outbound, Per-App direct rule
 // for the listed app only, and a final rule to the proxy outbound.
-public class SaeidNTrafficPathTests : CoreConfigV2rayServiceTestsBase
+public class SaeidPTrafficPathTests : CoreConfigV2rayServiceTestsBase
 {
     private static ProfileItem CreateVlessRealityNode()
     {
@@ -42,8 +42,8 @@ public class SaeidNTrafficPathTests : CoreConfigV2rayServiceTestsBase
         {
             RoutingItem = new RoutingItem
             {
-                Id = "r-saeidng",
-                Remarks = "SaeidNG",
+                Id = "r-saeidpg",
+                Remarks = "SaeidPG",
                 DomainStrategy = Global.IPIfNonMatch,
                 DomainStrategy4Singbox = string.Empty,
                 FinalOutboundTag = Global.ProxyTag,

@@ -4,7 +4,7 @@ using ServiceLib.ViewModels;
 
 namespace ServiceLib.Tests.Services;
 
-// SaeidN: Per-App picker catalog merge/filter and legacy bare-name matching.
+// SaeidP: Per-App picker catalog merge/filter and legacy bare-name matching.
 public class WindowsAppCatalogTests
 {
     private static AppCatalogEntry Entry(string label, string path, bool system = false)

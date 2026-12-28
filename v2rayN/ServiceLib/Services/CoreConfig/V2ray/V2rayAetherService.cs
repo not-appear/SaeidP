@@ -72,7 +72,7 @@ public partial class CoreConfigV2rayService
                 ret.Msg = echOutboundError;
                 return ret;
             }
-            // SaeidN: flatten legacy vnext/servers settings current Xray removed
+            // SaeidP: flatten legacy vnext/servers settings current Xray removed
             coreConfigContent = LegacyOutboundMigrator.Migrate(coreConfigContent);
 
             ret.Msg = string.Format(ResUI.SuccessfulConfiguration, "");

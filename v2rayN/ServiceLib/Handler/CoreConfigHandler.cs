@@ -18,7 +18,7 @@ public static class CoreConfigHandler
             result = node.CoreType switch
             {
                 ECoreType.mihomo => await new CoreConfigClashService(config, context.IsTunEnabled).GenerateClientCustomConfig(node, fileName),
-                // SaeidN: Concord reads the same Clash/mihomo YAML (experimental)
+                // SaeidP: Concord reads the same Clash/mihomo YAML (experimental)
                 ECoreType.concord => await new CoreConfigClashService(config, context.IsTunEnabled, isConcord: true).GenerateClientCustomConfig(node, fileName),
                 _ => await GenerateClientCustomConfig(context, node, fileName)
             };
@@ -72,7 +72,7 @@ public static class CoreConfigHandler
                 ret.Msg = message;
                 return ret;
             }
-            // SaeidN: a verbatim custom config may still use legacy
+            // SaeidP: a verbatim custom config may still use legacy
             // vnext/servers outbound settings current Xray removed; migrate
             // on the way through, plain copy when it does not parse. Also
             // ensure the app's mixed/TUN inbounds exist: a custom config
@@ -87,14 +87,14 @@ public static class CoreConfigHandler
                     AppManager.Instance.GetLocalPort(EInboundProtocol.socks),
                     context.IsTunEnabled,
                     config.TunModeItem.Mtu,
-                    // SaeidN S17: the list always goes in (the balancer
+                    // SaeidP S17: the list always goes in (the balancer
                     // rule is emitted on or off; the override decides),
                     // with the enabled flag for the unsafe-shape fallback
                     config.PerAppItem?.Apps,
-                    // SaeidN S11: Iran preset applies to Custom configs too
+                    // SaeidP S11: Iran preset applies to Custom configs too
                     iranPreset: config.SmartItem?.IranPresetEnabled == true,
                     perAppEnabled: config.PerAppItem?.Enabled == true,
-                    // SaeidN S21: direct exceptions apply to Custom too
+                    // SaeidP S21: direct exceptions apply to Custom too
                     // S23: EntriesOf is empty while Own List is off
                     directExceptions: DirectExceptionsLogic.EntriesOf(config)
                         .Select(t => t.Text).ToList());
@@ -184,7 +184,7 @@ public static class CoreConfigHandler
         return result;
     }
 
-    // SaeidN: delay-test config for a Custom profile: its own full config
+    // SaeidP: delay-test config for a Custom profile: its own full config
     // with the mixed inbound ensured on the test port (no TUN), so the
     // real-ping check can speak HTTP proxy to it like any other profile.
     public static async Task<RetResult> GenerateCustomSpeedtestConfig(ProfileItem node, int testPort, string fileName)

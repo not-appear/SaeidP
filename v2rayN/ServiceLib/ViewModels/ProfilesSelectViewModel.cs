@@ -32,7 +32,7 @@ public partial class ProfilesSelectViewModel : MyReactiveObject, ICloseable
     [Reactive]
     public partial SubItem SelectedSub { get; set; }
 
-    // SaeidN: binding target for the searchable group dropdown; typing a
+    // SaeidP: binding target for the searchable group dropdown; typing a
     // search can transiently null the control's selection, which must not
     // clear the real selected group.
     public SubItem SelectedSubGroup
@@ -40,7 +40,7 @@ public partial class ProfilesSelectViewModel : MyReactiveObject, ICloseable
         get => SelectedSub;
         set
         {
-            // SaeidN: same acceptance rule as the main profiles view —
+            // SaeidP: same acceptance rule as the main profiles view —
             // transient nulls and no-op re-sets must not re-notify.
             if (ProfilesViewModel.ShouldAcceptSubSelection(SelectedSub, value))
             {
@@ -191,12 +191,12 @@ public partial class ProfilesSelectViewModel : MyReactiveObject, ICloseable
     private async Task RefreshSubscriptions()
     {
         var subItems = await ConfigDbQuery.SubItems();
-        // SaeidN S28: Favorites is pickable here too, beside "All".
+        // SaeidP S28: Favorites is pickable here too, beside "All".
         subItems.Insert(0, FavoritesLogic.CreateGroupItem());
         // S30: headerless top display fields (see ProfilesViewModel).
         subItems.Insert(0, SubCategoryLogic.CreateAllGroupItem(ResUI.AllGroupServers));
 
-        // SaeidN: per-group server counts for the group selector dropdown.
+        // SaeidP: per-group server counts for the group selector dropdown.
         await ConfigDbQuery.FillServerCounts(subItems);
 
         SubItems.ReplaceRange(subItems);
@@ -227,6 +227,8 @@ public partial class ProfilesSelectViewModel : MyReactiveObject, ICloseable
                         SubRemarks = t.SubRemarks,
                         IsFavorite = t.IsFavorite,
                         DialMode = t.DialMode,
+                        CfDialModeEnabled = t.CfDialModeEnabled,
+                        CfDialModeMode = t.CfDialModeMode,
                         IsSpoofable = Decoy222Logic.IsTranslatable(t.ConfigType, t.Network,
                             t.StreamSecurity, t.DialMode),
                         IsDecoy222 = !Decoy222Logic.IsTranslatable(t.ConfigType, t.Network,

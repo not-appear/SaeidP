@@ -102,7 +102,7 @@
                         Margin="{StaticResource Margin4}"
                         Style="{StaticResource MyOutlinedTextComboBox}" />
 
-                    <!--  SaeidN S25: pick a category or type a new name (created on save); empty = no category  -->
+                    <!--  SaeidP S25: pick a category or type a new name (created on save); empty = no category  -->
                     <TextBlock
                         Grid.Row="3"
                         Grid.Column="0"

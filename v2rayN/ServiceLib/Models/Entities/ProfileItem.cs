@@ -54,6 +54,24 @@ public class ProfileItem
         return summary;
     }
 
+    // SaeidP (SaeidPG layer): reversible Cloudflare dialMode preset state.
+    // See CfDialModePreset in ServiceLib.Services.CfDialMode. The five fields the
+    // preset replaces (Address, DialMode, Finalmask, EchConfigList, Fingerprint)
+    // are snapshotted byte-for-byte in the Orig* columns when the preset is first
+    // turned ON, and restored when it is turned OFF.
+    public bool CfDialModeEnabled { get; set; }
+    public string? CfDialModeMode { get; set; }
+    public string? CfDialModeIpv6 { get; set; }
+    public string? CfDialModeIpv4 { get; set; }
+    public string? CfDialModeDomain { get; set; }
+    public string? CfDialModeSource { get; set; }
+    public bool CfDialModeHasOriginal { get; set; }
+    public string? CfDialModeOrigAddress { get; set; }
+    public string? CfDialModeOrigDialMode { get; set; }
+    public string? CfDialModeOrigFinalmask { get; set; }
+    public string? CfDialModeOrigEchConfigList { get; set; }
+    public string? CfDialModeOrigFingerprint { get; set; }
+
     public List<string>? GetAlpn()
     {
         return Alpn.IsNullOrEmpty() ? null : Utils.String2List(Alpn);
@@ -209,7 +227,7 @@ public class ProfileItem
     public string Subid { get; set; }
     public bool IsSub { get; set; } = true;
 
-    // SaeidN S28: starred config, shown in the virtual "★ Favorites"
+    // SaeidP S28: starred config, shown in the virtual "★ Favorites"
     // group (FavoritesLogic) without leaving its subscription. Stored
     // as ProfileItem.IsFavorite INTEGER (1/0) in guiNDB.db, so the
     // backup zip carries it and a phone<->PC converter carries favorites

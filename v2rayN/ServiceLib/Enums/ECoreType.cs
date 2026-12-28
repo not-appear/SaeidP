@@ -22,7 +22,7 @@ public enum ECoreType
     // v2rayN assigns, so that a core added upstream later cannot collide with it on merge (as EConfigType.Aether).
     aether = 500,
 
-    // SaeidN: fork-only experimental core, Concord (concord-net/concord), a
+    // SaeidP: fork-only experimental core, Concord (concord-net/concord), a
     // Rust Clash/mihomo-YAML core offered beside mihomo for custom configs.
     // Value clear of upstream assignments, like aether.
     concord = 501,

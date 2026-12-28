@@ -39,7 +39,7 @@ public class Route4Sbox
 {
     public Rule4Sbox? default_domain_resolver { get; set; } // or string
     public bool? auto_detect_interface { get; set; }
-    // SaeidN: sing-box needs this for process_path/process_name rules to match
+    // SaeidP: sing-box needs this for process_path/process_name rules to match
     public bool? find_process { get; set; }
     public List<Rule4Sbox> rules { get; set; }
     public List<Ruleset4Sbox>? rule_set { get; set; }
@@ -148,8 +148,8 @@ public class Outbound4Sbox : BaseServer4Sbox
     public string? username { get; set; }
     public string? password { get; set; }
     public string? congestion_control { get; set; }
-    public string? udp_relay_mode { get; set; } // SaeidN S10: TUIC
-    public bool? zero_rtt_handshake { get; set; } // SaeidN S10: TUIC
+    public string? udp_relay_mode { get; set; } // SaeidP S10: TUIC
+    public bool? zero_rtt_handshake { get; set; } // SaeidP S10: TUIC
     public bool? quic { get; set; }
     public string? quic_congestion_control { get; set; }
     public string? version { get; set; }
@@ -204,7 +204,7 @@ public class Tls4Sbox
     public List<string>? certificate_sha256 { get; set; }
     public List<string>? certificate { get; set; }
     public Ech4Sbox? ech { get; set; }
-    // SaeidN S31: sing-box 1.14+ TLS spoofing (decoy ClientHello)
+    // SaeidP S31: sing-box 1.14+ TLS spoofing (decoy ClientHello)
     public string? spoof { get; set; }
     public string? spoof_method { get; set; }
 }

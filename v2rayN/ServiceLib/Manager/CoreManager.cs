@@ -53,7 +53,7 @@ public class CoreManager
     }
 
     /// <summary>
-    /// SaeidN: whether the main core process is actually running now. The
+    /// SaeidP: whether the main core process is actually running now. The
     /// power button's colour comes from this, not from the toggle position,
     /// so a failed start or a core that exited on its own shows as stopped.
     /// </summary>
@@ -89,7 +89,7 @@ public class CoreManager
         _config = config;
         _updateFunc = updateFunc;
 
-        // SaeidN: create the kill-on-close job up front and say so if it
+        // SaeidP: create the kill-on-close job up front and say so if it
         // fails. It used to be created lazily on first core start with
         // every failure swallowed, so cores could silently survive the
         // GUI being end-tasked and keep holding the local port.
@@ -103,8 +103,8 @@ public class CoreManager
             {
                 Logging.SaveLog(_tag, ex);
                 await UpdateFunc(false,
-                    $"Warning: could not create the job object that stops cores with SaeidN ({ex.Message}). " +
-                    "A core may keep running after SaeidN closes; leftover cores are stopped on the next start.");
+                    $"Warning: could not create the job object that stops cores with SaeidP ({ex.Message}). " +
+                    "A core may keep running after SaeidP closes; leftover cores are stopped on the next start.");
             }
         }
 
@@ -209,7 +209,7 @@ public class CoreManager
     private async Task LoadCoreInTurn(CoreConfigContext mainContext, CoreConfigContext? preContext)
     {
         var node = mainContext.Node;
-        // SaeidN: Concord gets a .yaml name so it parses the Clash YAML as YAML
+        // SaeidP: Concord gets a .yaml name so it parses the Clash YAML as YAML
         var configFileName = AppManager.Instance.GetCoreType(node, node.ConfigType) == ECoreType.concord
             ? "config.yaml"
             : Global.CoreConfigFileName;
@@ -232,8 +232,8 @@ public class CoreManager
         await UpdateFunc(false, string.Format(ResUI.StartService, DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")));
         await CoreStopInTurn(); // PattN: in the turn of this load
         await Task.Delay(100);
-        // SaeidN: the previous core may still hold the local port — it
-        // did not die with the GUI (end-tasked, another SaeidN folder),
+        // SaeidP: the previous core may still hold the local port — it
+        // did not die with the GUI (end-tasked, another SaeidP folder),
         // or stopping it failed. Terminate leftover cores of ours and
         // verify the ports are free; a foreign holder refuses the start
         // with a clear message instead of a bind crash. This is what
@@ -259,7 +259,7 @@ public class CoreManager
         {
             return;
         }
-        // SaeidN S17: the Per-App balancer override is in-memory only, so
+        // SaeidP S17: the Per-App balancer override is in-memory only, so
         // re-apply the saved state immediately after every core start.
         // No-op when the generated config carries no balancer/API (TUN
         // off, empty list, sing-box/mihomo/Concord, unsafe Custom); on
@@ -357,7 +357,7 @@ public class CoreManager
         return await RunProcess(coreInfo, fileName, true, false);
     }
 
-    // SaeidN: one short-lived core for a Custom profile's delay test,
+    // SaeidP: one short-lived core for a Custom profile's delay test,
     // listening only on its test port (see GenerateCustomSpeedtestConfig).
     public async Task<ProcessService?> LoadCoreConfigSpeedtestCustom(ServerTestItem testItem)
     {
@@ -483,7 +483,7 @@ public class CoreManager
         await _updateFunc?.Invoke(notify, msg);
     }
 
-    // SaeidN: before the main core starts, no leftover core of ours may
+    // SaeidP: before the main core starts, no leftover core of ours may
     // survive (it would hold the local port and/or the TUN device) and
     // the ports the cores bind must be free. The pre core binds the
     // local port and dials the main core on the pre-socks port (the
@@ -676,7 +676,7 @@ public class CoreManager
         await procService.StartAsync();
         startHold?.Dispose();
 
-        // SaeidN: put the core in the kill-on-close job immediately and
+        // SaeidP: put the core in the kill-on-close job immediately and
         // verify it. This used to happen after a delay with the result
         // ignored, so a failed assignment left the core running after
         // the GUI was end-tasked, holding the local port.
@@ -684,7 +684,7 @@ public class CoreManager
         {
             await UpdateFunc(false,
                 $"Warning: core process {procService.Id} could not be put in the job object that stops " +
-                "cores with SaeidN; it may keep running after SaeidN closes. Leftover cores are stopped " +
+                "cores with SaeidP; it may keep running after SaeidP closes. Leftover cores are stopped " +
                 "on the next start.");
         }
 

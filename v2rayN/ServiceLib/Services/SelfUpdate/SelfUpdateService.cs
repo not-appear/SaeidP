@@ -1,14 +1,14 @@
 namespace ServiceLib.Services.SelfUpdate;
 
-// SaeidN S33: full in-app self-update against Saeid's own repo
-// (not-appear/saeidn, /releases/latest). One click: check, download
+// SaeidP S33: full in-app self-update against Saeid's own repo
+// (not-appear/SaeidP, /releases/latest). One click: check, download
 // with progress, verify size+sha256, validate the zip layout — and
 // only then stop the core, hand a manifest to a copy of AmazTool
 // (so AmazTool.exe itself can be replaced), exit, and let AmazTool
 // apply with a previous-version backup + rollback and relaunch.
 // Settings (guiConfigs/guiNDB.db/guiNConfig.json) are never touched,
 // so TUN/routing/active config come back exactly as they were; if
-// SaeidN was running as administrator (TUN/SNI), AmazTool relaunches
+// SaeidP was running as administrator (TUN/SNI), AmazTool relaunches
 // it elevated. The running core is not stopped until the verified
 // update is ready to apply, and any failure before that point
 // aborts cleanly with the app and connection untouched.
@@ -36,23 +36,23 @@ public sealed class SelfUpdateService(Config config)
         if (release == null)
         {
             return new CheckResult(false,
-                "Could not read the latest SaeidN release from GitHub.");
+                "Could not read the latest SaeidP release from GitHub.");
         }
         if (!SelfUpdateLogic.IsNewer(current, release.Tag))
         {
             return new CheckResult(false,
-                $"SaeidN {current} is the latest version.", release);
+                $"SaeidP {current} is the latest version.", release);
         }
         var arm64 = RuntimeInformation.ProcessArchitecture == Architecture.Arm64;
         var asset = release.PickAsset(arm64);
         if (asset == null)
         {
             return new CheckResult(false,
-                $"SaeidN {release.Tag} is available, but it has no " +
+                $"SaeidP {release.Tag} is available, but it has no " +
                 $"{(arm64 ? "arm64" : "x64")} Windows package.", release);
         }
         return new CheckResult(true,
-            $"SaeidN {release.Tag} is available (you have {current}).",
+            $"SaeidP {release.Tag} is available (you have {current}).",
             release, asset);
     }
 
@@ -70,11 +70,11 @@ public sealed class SelfUpdateService(Config config)
         bool launchUpdater = true,
         CancellationToken ct = default)
     {
-        var zipPath = Utils.GetTempPath($"SaeidN-update-{release.Tag}.zip");
+        var zipPath = Utils.GetTempPath($"SaeidP-update-{release.Tag}.zip");
         var partPath = zipPath + ".part";
         try
         {
-            onProgress(0, $"Downloading SaeidN {release.Tag}…");
+            onProgress(0, $"Downloading SaeidP {release.Tag}…");
             using (var downloadService = await DownloadService.CreateDownloadServiceWithCheck(
                        _config.CheckUpdateItem.UpdateViaProxy))
             using (var client = new HttpClient(downloadService.Handler, disposeHandler: false)
@@ -82,7 +82,7 @@ public sealed class SelfUpdateService(Config config)
                        Timeout = Timeout.InfiniteTimeSpan,
                    })
             {
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("SaeidN self-update");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("SaeidP self-update");
                 using var response = await client.GetAsync(asset.DownloadUrl,
                     HttpCompletionOption.ResponseHeadersRead, ct);
                 response.EnsureSuccessStatusCode();
@@ -98,7 +98,7 @@ public sealed class SelfUpdateService(Config config)
                     downloaded += read;
                     var percent = total > 0 ? downloaded * 100.0 / total : 0;
                     onProgress(percent,
-                        $"Downloading SaeidN {release.Tag}… {percent:0}% " +
+                        $"Downloading SaeidP {release.Tag}… {percent:0}% " +
                         $"({SpeedTestLogic.FormatBytes(downloaded)} / {SpeedTestLogic.FormatBytes(total)})");
                 }
             }
@@ -123,7 +123,7 @@ public sealed class SelfUpdateService(Config config)
             // Verified and ready: only now disturb anything.
             onProgress(100, launchUpdater
                 ? "Verified. Restarting into the update…"
-                : "SaeidN update verified; it will install after the cores.");
+                : "SaeidP update verified; it will install after the cores.");
             await ConfigTextHandler.SaveConfig();
             if (launchUpdater)
             {
@@ -147,7 +147,7 @@ public sealed class SelfUpdateService(Config config)
                 WasAdministrator = Utils.IsAdministrator(),
                 TunWasOn = _config.TunModeItem.EnableTun,
             };
-            var manifestPath = Utils.GetTempPath($"SaeidN-update-{release.Tag}.json");
+            var manifestPath = Utils.GetTempPath($"SaeidP-update-{release.Tag}.json");
             await File.WriteAllTextAsync(manifestPath, manifest.ToJson(), ct);
             if (!launchUpdater)
             {

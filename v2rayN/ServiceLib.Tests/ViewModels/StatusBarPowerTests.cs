@@ -2,7 +2,7 @@ using ServiceLib.ViewModels;
 
 namespace ServiceLib.Tests.ViewModels;
 
-// SaeidN: the main-window power button. A click stops a running core and
+// SaeidP: the main-window power button. A click stops a running core and
 // starts a stopped one; while a start/stop is in flight it does nothing.
 public class StatusBarPowerTests
 {

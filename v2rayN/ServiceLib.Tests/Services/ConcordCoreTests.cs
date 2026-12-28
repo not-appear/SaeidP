@@ -2,7 +2,7 @@ using TUnit.Assertions.Enums;
 
 namespace ServiceLib.Tests.Services;
 
-// SaeidN: Concord is an opt-in experimental core beside mihomo; Per-App
+// SaeidP: Concord is an opt-in experimental core beside mihomo; Per-App
 // bypass becomes PROCESS-NAME rules in Clash YAML.
 public class ConcordCoreTests
 {

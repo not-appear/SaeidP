@@ -41,7 +41,7 @@
                 Content="{x:Static resx:ResUI.menuCheckOnly}"
                 Style="{StaticResource DefButton}" />
 
-            <!--  SaeidN S33: bottom button updates everything selected together  -->
+            <!--  SaeidP S33: bottom button updates everything selected together  -->
             <Button
                 x:Name="btnCheckUpdate"
                 MinWidth="170"
@@ -49,11 +49,11 @@
                 Content="Update all selected"
                 IsDefault="True"
                 Style="{StaticResource DefButton}"
-                ToolTip="Update SaeidN and every ticked core together, in the app" />
+                ToolTip="Update SaeidP and every ticked core together, in the app" />
         </StackPanel>
 
         <StackPanel>
-            <!--  SaeidN S33: full in-app SaeidN update with progress  -->
+            <!--  SaeidP S33: full in-app SaeidP update with progress  -->
             <Border
                 Margin="{StaticResource Margin8}"
                 Padding="{StaticResource Margin8}"
@@ -65,14 +65,14 @@
                         <Button
                             x:Name="btnSelfUpdate"
                             MinWidth="190"
-                            Content="Check &amp; update SaeidN"
+                            Content="Check &amp; update SaeidP"
                             DockPanel.Dock="Right"
                             Style="{StaticResource DefButton}"
-                            ToolTip="Download, verify, install and relaunch SaeidN from not-appear/saeidn — no manual steps" />
+                            ToolTip="Download, verify, install and relaunch SaeidP from not-appear/SaeidP — no manual steps" />
                         <TextBlock
                             VerticalAlignment="Center"
                             FontWeight="Bold"
-                            Text="SaeidN app update" />
+                            Text="SaeidP app update" />
                     </DockPanel>
                     <TextBlock
                         x:Name="txtSelfUpdateStatus"
@@ -150,7 +150,7 @@
                                     Style="{StaticResource ListItemSubTitle}"
                                     Text="{Binding Remarks}"
                                     TextWrapping="WrapWithOverflow" />
-                                <!--  SaeidN S33: this row's own Update button  -->
+                                <!--  SaeidP S33: this row's own Update button  -->
                                 <Button
                                     Grid.Column="4"
                                     MinWidth="76"

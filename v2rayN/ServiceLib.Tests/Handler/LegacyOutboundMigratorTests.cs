@@ -2,7 +2,7 @@ using ServiceLib.Handler.Builder;
 
 namespace ServiceLib.Tests.Handler;
 
-// SaeidN: legacy vnext/servers outbound settings flatten for current Xray.
+// SaeidP: legacy vnext/servers outbound settings flatten for current Xray.
 public class LegacyOutboundMigratorTests
 {
     private static JsonObject SettingsOf(string config, int index = 0)
@@ -54,7 +54,7 @@ public class LegacyOutboundMigratorTests
     {
         // XTLS #7505 removed servers[] for SOCKS/HTTP too; current Xray
         // takes flat address/port/user/pass (same removal that broke
-        // SaeidNG 2.4.6.9, confirmed 2026-12-23).
+        // SaeidPG 2.4.6.9, confirmed 2026-12-23).
         const string socks = """{"outbounds":[{"protocol":"socks","settings":{"servers":[{"address":"127.0.0.1","port":1080,"users":[{"user":"u","pass":"p"}]}]}}]}""";
         var settings = SettingsOf(LegacyOutboundMigrator.Migrate(socks));
         await settings["address"]!.GetValue<string>().Should().BeEqualTo("127.0.0.1");
@@ -73,7 +73,7 @@ public class LegacyOutboundMigratorTests
     [Test]
     public async Task FlatSettings_EncryptionNoneAdded()
     {
-        // SaeidN S12: new Xray refuses VLESS without explicit encryption.
+        // SaeidP S12: new Xray refuses VLESS without explicit encryption.
         const string config = """{"outbounds":[{"protocol":"vless","settings":{"address":"a.test","port":443,"id":"uuid"}}]}""";
         var settings = SettingsOf(LegacyOutboundMigrator.Migrate(config));
         await settings["encryption"]!.GetValue<string>().Should().BeEqualTo("none");

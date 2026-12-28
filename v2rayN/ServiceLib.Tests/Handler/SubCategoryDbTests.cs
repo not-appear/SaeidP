@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Handler;
 
-// SaeidN S25: category storage in guiNDB.db — CRUD, assignment
+// SaeidP S25: category storage in guiNDB.db — CRUD, assignment
 // persistence across edit/update round-trips, seed-once presets, and
 // the backup zip carrying the tables (script-writable format).
 [NotInParallel]
@@ -137,7 +137,7 @@ public class SubCategoryDbTests
         //   SubItem.CategoryId -> SubCategoryItem.Id (null = none)
         //   SubCategoryMetaItem('seeded','1')
         var root = Path.Combine(Path.GetTempPath(),
-            "saeidn-categories-test-" + Guid.NewGuid().ToString("N"));
+            "saeidp-categories-test-" + Guid.NewGuid().ToString("N"));
         try
         {
             var guiConfigs = Path.Combine(root, "src", "guiConfigs");
@@ -150,7 +150,7 @@ public class SubCategoryDbTests
                 db.CreateTable<SubCategoryMetaItem>();
                 db.Insert(new SubCategoryItem
                 {
-                    Id = "saeidn-cat-cloudflare-subs",
+                    Id = "saeidp-cat-cloudflare-subs",
                     Name = "Cloudflare Subs",
                     Sort = 10,
                 });
@@ -160,7 +160,7 @@ public class SubCategoryDbTests
                     Id = "sub-1",
                     Remarks = "cf sub",
                     Url = "https://example.test/sub",
-                    CategoryId = "saeidn-cat-cloudflare-subs",
+                    CategoryId = "saeidp-cat-cloudflare-subs",
                 });
                 db.Insert(new SubItem { Id = "sub-2", Remarks = "loose", CategoryId = null });
             }
@@ -177,7 +177,7 @@ public class SubCategoryDbTests
             await categories.Count.Should().BeEqualTo(1);
             await categories[0].Name.Should().BeEqualTo("Cloudflare Subs");
             var subs = restored.Table<SubItem>().OrderBy(t => t.Id).ToList();
-            await subs[0].CategoryId.Should().BeEqualTo("saeidn-cat-cloudflare-subs");
+            await subs[0].CategoryId.Should().BeEqualTo("saeidp-cat-cloudflare-subs");
             await (subs[1].CategoryId == null).Should().BeTrue();
             await restored.Table<SubCategoryMetaItem>().First().Value.Should().BeEqualTo("1");
         }
@@ -190,7 +190,7 @@ public class SubCategoryDbTests
         }
     }
 
-    // SaeidN S26: category/subscription order persists in guiNDB.db
+    // SaeidP S26: category/subscription order persists in guiNDB.db
     // (Sort only), survives a fresh query and update-health writes, and
     // a move never touches category assignment or other categories.
     [Test]
@@ -265,13 +265,13 @@ public class SubCategoryDbTests
         }
     }
 
-    // SaeidN S26: the backup zip carries category and subscription
+    // SaeidP S26: the backup zip carries category and subscription
     // order (Sort values) exactly as stored.
     [Test]
     public async Task Reorder_SurvivesBackupZipRoundTrip()
     {
         var root = Path.Combine(Path.GetTempPath(),
-            "saeidn-reorder-test-" + Guid.NewGuid().ToString("N"));
+            "saeidp-reorder-test-" + Guid.NewGuid().ToString("N"));
         try
         {
             var guiConfigs = Path.Combine(root, "src", "guiConfigs");
@@ -312,7 +312,7 @@ public class SubCategoryDbTests
         }
     }
 
-    // SaeidN S26: hidden state persists in guiNDB.db, survives rename,
+    // SaeidP S26: hidden state persists in guiNDB.db, survives rename,
     // and a pre-S26 database (no Hidden column) migrates to shown.
     [Test]
     public async Task Hidden_PersistsSurvivesRenameAndMigratesOldDb()
@@ -347,7 +347,7 @@ public class SubCategoryDbTests
 
         // Pre-S26 schema: CreateTable adds Hidden, existing rows shown.
         var dbPath = Path.Combine(Path.GetTempPath(),
-            "saeidn-hidden-migrate-" + Guid.NewGuid().ToString("N") + ".db");
+            "saeidp-hidden-migrate-" + Guid.NewGuid().ToString("N") + ".db");
         try
         {
             using var db = new SQLiteConnection(dbPath);
@@ -370,7 +370,7 @@ public class SubCategoryDbTests
         }
     }
 
-    // SaeidN S26: collapse persists by name (meta row for
+    // SaeidP S26: collapse persists by name (meta row for
     // Uncategorized), and hiding a category collapses it too.
     [Test]
     public async Task Collapsed_PersistsAndHideCollapses()

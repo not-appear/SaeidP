@@ -21,7 +21,7 @@ public partial class ProfilesSelectWindow
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
 
-            // SaeidN: searchable group dropdown
+            // SaeidP: searchable group dropdown
             GroupSelector.Attach(cmbGroup, ViewModel.SubItems, () => ViewModel.SelectedSub).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedSubGroup, v => v.cmbGroup.SelectedItem).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.ServerFilter, v => v.txtServerFilter.Text).DisposeWith(disposables);
@@ -34,7 +34,7 @@ public partial class ProfilesSelectWindow
 
             ViewModel.ProfilesFocusInteraction.RegisterHandler(interaction =>
             {
-                // SaeidN: answer immediately; focus via the dispatcher (the
+                // SaeidP: answer immediately; focus via the dispatcher (the
                 // handler may run off the UI thread — see ProfilesView).
                 interaction.SetOutput(RxVoid.Default);
                 Application.Current?.Dispatcher.BeginInvoke(
@@ -155,7 +155,7 @@ public partial class ProfilesSelectWindow
 
     #endregion Event
 
-    // SaeidN S26: persisted category collapse (see SubCategoryExpander).
+    // SaeidP S26: persisted category collapse (see SubCategoryExpander).
     private void CategoryExpander_Expanded(object sender, System.Windows.RoutedEventArgs e)
         => SubCategoryExpander.OnExpanded(sender, e);
 

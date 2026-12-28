@@ -733,7 +733,7 @@
     <value>Mux multipleksləşdirməsini aktiv et</value>
   </data>
   <data name="TbSettingsN" xml:space="preserve">
-    <value>PattN parametrləri</value>
+    <value>SaeidP parametrləri</value>
   </data>
   <data name="TbSettingsPass" xml:space="preserve">
     <value>Doğrulama şifrəsi</value>
@@ -1798,7 +1798,7 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
     <value>Əvvəlcədən paylaşılmış açar</value>
   </data>
   <data name="menuExport2InnerUri" xml:space="preserve">
-    <value>PattN daxili paylaşım keçidini mübadilə buferinə ixrac et</value>
+    <value>SaeidP daxili paylaşım keçidini mübadilə buferinə ixrac et</value>
   </data>
   <data name="MsgCheckUpdateHasNewVersion" xml:space="preserve">
     <value>{0} üçün yeni versiya mövcuddur: {1}</value>
@@ -1864,7 +1864,7 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
     <value>Kök sertifikat təminatçısı</value>
   </data>
   <data name="TbRootCertificateProviderTip" xml:space="preserve">
-    <value>Yalnız PattN qrafik interfeysinin endirmələrinə və şəbəkə sorğularına tətbiq edilir. Nüvənin sertifikat yoxlamasına təsir etmir.</value>
+    <value>Yalnız SaeidP qrafik interfeysinin endirmələrinə və şəbəkə sorğularına tətbiq edilir. Nüvənin sertifikat yoxlamasına təsir etmir.</value>
   </data>
   <data name="TbProxyDialResolveStrategy" xml:space="preserve">
     <value>Proksiyə qoşularkən ünvanın həlli strategiyası</value>
@@ -2023,7 +2023,7 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
     <value>Aether dinləmə portu üçün 1024-dən 65532-yə qədər port istifadə edin</value>
   </data>
   <data name="MsgAetherListenPortLocalProxy" xml:space="preserve">
-    <value>Aether dinləmə portu və ondan sonrakı üç port PattN-in yerli portlarını əhatə edə bilməz: qarışıq portu və ondan sonrakı altı portu</value>
+    <value>Aether dinləmə portu və ondan sonrakı üç port SaeidP-in yerli portlarını əhatə edə bilməz: qarışıq portu və ondan sonrakı altı portu</value>
   </data>
   <data name="MsgAetherListenPortInUse" xml:space="preserve">
     <value>Aether nüvəsinin dinlədiyi {0} portu başqa proqram tərəfindən tutulub və ya sistem tərəfindən ehtiyatda saxlanılıb; Parametrlərdə Aether dinləmə portunu dəyişin və ya Aether profilinin əmrindəki portları dəyişin</value>
@@ -2623,7 +2623,7 @@ Təyin edildikdə sertifikat sabitlənəcək və "Təhlükəsiz olmayan əlaqəy
     <value>Aether nüvəsinin lisenziyaları</value>
   </data>
   <data name="MsgXrayRunCopyFailed" xml:space="preserve">
-    <value>Windows-da PattN Xray nüvəsini xray.exe-nin surəti olan {0} kimi işə salır və bu surəti xray.exe ilə eyni etmək mümkün olmadı: {1}</value>
+    <value>Windows-da SaeidP Xray nüvəsini xray.exe-nin surəti olan {0} kimi işə salır və bu surəti xray.exe ilə eyni etmək mümkün olmadı: {1}</value>
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>Xray nüvəsi yenilənmədi: bir Xray hələ də {0} faylından işləyir, sürət və ya gecikmə testi kimi; o bitdikdən sonra yenidən yeniləyin</value>

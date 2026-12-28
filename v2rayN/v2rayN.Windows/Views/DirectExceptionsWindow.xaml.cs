@@ -1,6 +1,6 @@
 namespace v2rayN.Views;
 
-// SaeidN S21: «استثناهای مستقیم» list editor.
+// SaeidP S21: «استثناهای مستقیم» list editor.
 public partial class DirectExceptionsWindow
 {
     public DirectExceptionsWindow()

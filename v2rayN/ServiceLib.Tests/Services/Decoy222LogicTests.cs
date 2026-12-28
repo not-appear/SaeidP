@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Services;
 
-// SaeidN S28: Decoy222 detection — DialMode field, Custom config file
+// SaeidP S28: Decoy222 detection — DialMode field, Custom config file
 // content, and the generated-config scan behind the Reload guard.
 // Platform gating (Windows/macOS only) is not asserted here: the test
 // host may be Linux, where Decoy222 is legitimately supported.
@@ -41,7 +41,7 @@ public class Decoy222LogicTests
         await Decoy222Logic.ProfileUsesDecoy222(null).Should().BeFalse();
 
         var path = Path.Combine(Path.GetTempPath(),
-            "saeidn-decoy-test-" + Guid.NewGuid().ToString("N") + ".json");
+            "saeidp-decoy-test-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
             await File.WriteAllTextAsync(path,
@@ -112,7 +112,7 @@ public class Decoy222LogicTests
         await message.Contains("running core was left untouched").Should().BeTrue();
     }
 
-    // SaeidN S31: Windows SNI spoofing via sing-box tls.spoof.
+    // SaeidP S31: Windows SNI spoofing via sing-box tls.spoof.
     [Test]
     public async Task DecoySniParsing()
     {

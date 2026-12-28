@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Services.SubCategories;
 
-// SaeidN S32: alternating category section shades. Adjacent sections
+// SaeidP S32: alternating category section shades. Adjacent sections
 // must never share a shade — including when a category is hidden from
 // the top dropdown (his "Suspended CF Subs") or a category is empty
 // (it forms no section in the grouped lists).

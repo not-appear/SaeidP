@@ -320,7 +320,7 @@ public partial class CoreConfigSingboxService
                         outbound.uuid = _node.Username;
                         outbound.password = _node.Password;
                         outbound.congestion_control = protocolExtra.CongestionControl.NullIfEmpty();
-                        // SaeidN S10: what a Hiddify-panel tuic:// link carries
+                        // SaeidP S10: what a Hiddify-panel tuic:// link carries
                         outbound.udp_relay_mode = protocolExtra.TuicUdpRelayMode.NullIfEmpty();
                         outbound.zero_rtt_handshake = protocolExtra.TuicZeroRtt == true ? true : null;
                         break;
@@ -459,7 +459,7 @@ public partial class CoreConfigSingboxService
     {
         try
         {
-            // SaeidN S10: TUIC/AnyTLS/Naive/Hysteria2 are TLS by definition in
+            // SaeidP S10: TUIC/AnyTLS/Naive/Hysteria2 are TLS by definition in
             // sing-box; a restored profile with a blank StreamSecurity still
             // gets its tls block instead of a config the core refuses.
             var implicitTls = _node.ConfigType is EConfigType.TUIC or EConfigType.Anytls
@@ -496,7 +496,7 @@ public partial class CoreConfigSingboxService
                 enabled = true,
                 server_name = serverName,
                 insecure = _node.GetAllowInsecure(),
-                // SaeidN S10: TUIC speaks h3; default it when the profile has none
+                // SaeidP S10: TUIC speaks h3; default it when the profile has none
                 alpn = _node.GetAlpn() ?? (_node.ConfigType == EConfigType.TUIC ? ["h3"] : null),
             };
             // sing-box rejects fragment on naive outbounds.
@@ -571,7 +571,7 @@ public partial class CoreConfigSingboxService
                 };
                 tls.insecure = false;
             }
-            // SaeidN S31: Decoy222 standard config -> sing-box tls.spoof.
+            // SaeidP S31: Decoy222 standard config -> sing-box tls.spoof.
             // Address/SNI/Host/Path/UUID/password already come from the
             // profile; only the decoy SNI + method are added here.
             if (Decoy222Logic.IsTranslatable(_node))

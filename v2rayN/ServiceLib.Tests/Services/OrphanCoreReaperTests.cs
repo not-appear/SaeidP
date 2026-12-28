@@ -1,27 +1,27 @@
 namespace ServiceLib.Tests.Services;
 
-// SaeidN S6: a leftover p-xray-p from an end-tasked GUI held 10808 and
+// SaeidP S6: a leftover p-xray-p from an end-tasked GUI held 10808 and
 // the TUN toggle died on bind. The reaper must recognise our cores (and
 // only ours), parse the Windows owner-PID tables, and refuse — never
 // silently proceed — when the port stays held.
 public class OrphanCoreReaperTests
 {
     [Test]
-    [Arguments(@"D:\DL\SaeidN-windows-64_S5\bin\xray\p-xray-p.exe", true)]
-    [Arguments(@"D:\DL\SaeidN-windows-64_S3\bin\xray\p-xray-p.exe", true)]
+    [Arguments(@"D:\DL\SaeidP-windows-64_S5\bin\xray\p-xray-p.exe", true)]
+    [Arguments(@"D:\DL\SaeidP-windows-64_S3\bin\xray\p-xray-p.exe", true)]
     [Arguments(@"C:\Apps\PattN\bin\sing_box\sing-box.exe", true)]
     [Arguments(@"C:\Apps\v2rayN\bin\xray\xray.exe", true)]
     [Arguments(@"D:\DL\S5\bin\xray\p-xray-p.exe", true)] // renamed folder, bin layout
     [Arguments(@"D:\DL\S5\bin\mihomo\mihomo-windows-amd64-v1.exe", true)]
     [Arguments(@"D:\DL\S5\bin\concord\concord.exe", true)]
-    [Arguments(@"D:\DL\SaeidN/p-xray-p.exe", true)] // app folder, no bin
+    [Arguments(@"D:\DL\SaeidP/p-xray-p.exe", true)] // app folder, no bin
     // Foreign apps bundling a core must never be terminated.
     [Arguments(@"C:\Program Files\ZedSecure\sing-box.exe", false)]
     [Arguments(@"C:\Program Files\ZedSecure\bin\sing-box.exe", false)]
     [Arguments(@"C:\tools\bin\xray.exe", false)]
     [Arguments(@"C:\Windows\System32\svchost.exe", false)]
-    [Arguments(@"D:\DL\SaeidN-windows-64_S5\firefox.exe", false)]
-    [Arguments(@"D:\DL\SaeidN-windows-64_S5\bin\xray\geoip.dat", false)]
+    [Arguments(@"D:\DL\SaeidP-windows-64_S5\firefox.exe", false)]
+    [Arguments(@"D:\DL\SaeidP-windows-64_S5\bin\xray\geoip.dat", false)]
     [Arguments(null, false)]
     [Arguments("", false)]
     public async Task IsOurCoreProcess_OnlyOurCores(string? exePath, bool expected)

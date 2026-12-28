@@ -3,7 +3,7 @@ using v2rayN.Desktop.Common;
 
 namespace v2rayN.Desktop.Views;
 
-// SaeidN S7: network diagnostics window (starts on open, cancellable).
+// SaeidP S7: network diagnostics window (starts on open, cancellable).
 public partial class DiagnosticsWindow : WindowBase<DiagnosticsViewModel>
 {
     public DiagnosticsWindow()

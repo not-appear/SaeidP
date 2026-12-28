@@ -21,7 +21,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
     </Window.Resources>
     <DockPanel Margin="{StaticResource Margin8}">
-        <!--  SaeidN S33: no description/estimate clutter; mode buttons in
+        <!--  SaeidP S33: no description/estimate clutter; mode buttons in
               one abbreviated row, GO/STOP, live gauge back to zero.  -->
         <StackPanel DockPanel.Dock="Top">
             <StackPanel Margin="{StaticResource Margin4}" Orientation="Horizontal">

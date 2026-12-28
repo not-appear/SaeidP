@@ -736,7 +736,7 @@
     <value>Включить мультиплексирование Mux</value>
   </data>
   <data name="TbSettingsN" xml:space="preserve">
-    <value>Настройки PattN</value>
+    <value>Настройки SaeidP</value>
   </data>
   <data name="TbSettingsPass" xml:space="preserve">
     <value>Пароль авторизации</value>
@@ -1804,7 +1804,7 @@
     <value>Общий ключ (PSK)</value>
   </data>
   <data name="menuExport2InnerUri" xml:space="preserve">
-    <value>Экспорт внутренней ссылки PattN в буфер обмена</value>
+    <value>Экспорт внутренней ссылки SaeidP в буфер обмена</value>
   </data>
   <data name="MsgCheckUpdateHasNewVersion" xml:space="preserve">
     <value>Доступна новая версия {0}: {1}</value>
@@ -1873,7 +1873,7 @@
     <value>Поставщик корневых сертификатов</value>
   </data>
   <data name="TbRootCertificateProviderTip" xml:space="preserve">
-    <value>Применяется только к загрузкам и сетевым запросам графического интерфейса PattN. Не влияет на проверку сертификатов ядром</value>
+    <value>Применяется только к загрузкам и сетевым запросам графического интерфейса SaeidP. Не влияет на проверку сертификатов ядром</value>
   </data>
   <data name="TbProxyDialResolveStrategy" xml:space="preserve">
     <value>Стратегия разрешения DNS при подключении к прокси</value>
@@ -2035,7 +2035,7 @@
     <value>Укажите для порта прослушивания Aether порт от 1024 до 65532</value>
   </data>
   <data name="MsgAetherListenPortLocalProxy" xml:space="preserve">
-    <value>Порт прослушивания Aether и три следующих за ним порта не могут включать локальные порты PattN: смешанный порт и шесть следующих за ним портов</value>
+    <value>Порт прослушивания Aether и три следующих за ним порта не могут включать локальные порты SaeidP: смешанный порт и шесть следующих за ним портов</value>
   </data>
   <data name="MsgAetherListenPortInUse" xml:space="preserve">
     <value>Порт {0}, который слушает ядро Aether, занят другой программой или зарезервирован системой; измените порт прослушивания Aether в настройках или порты команды</value>
@@ -2635,7 +2635,7 @@
     <value>Лицензии ядра Aether</value>
   </data>
   <data name="MsgXrayRunCopyFailed" xml:space="preserve">
-    <value>В Windows PattN запускает ядро Xray как {0}, копию xray.exe, а эту копию не удалось сделать такой же, как xray.exe: {1}</value>
+    <value>В Windows SaeidP запускает ядро Xray как {0}, копию xray.exe, а эту копию не удалось сделать такой же, как xray.exe: {1}</value>
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>Ядро Xray не обновлено: Xray всё ещё запущен из {0}, как при тесте скорости или задержки; обновите снова, когда он завершится</value>

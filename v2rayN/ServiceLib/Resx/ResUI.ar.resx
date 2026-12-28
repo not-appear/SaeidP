@@ -736,7 +736,7 @@
     <value>تفعيل Mux للتعدد</value>
   </data>
   <data name="TbSettingsN" xml:space="preserve">
-    <value>إعدادات PattN</value>
+    <value>إعدادات SaeidP</value>
   </data>
   <data name="TbSettingsPass" xml:space="preserve">
     <value>كلمة مرور المصادقة</value>
@@ -1804,7 +1804,7 @@
     <value>PreSharedKey</value>
   </data>
   <data name="menuExport2InnerUri" xml:space="preserve">
-    <value>تصدير رابط المشاركة الداخلي لـ PattN إلى الحافظة</value>
+    <value>تصدير رابط المشاركة الداخلي لـ SaeidP إلى الحافظة</value>
   </data>
   <data name="MsgCheckUpdateHasNewVersion" xml:space="preserve">
     <value>يتوفر إصدار جديد لـ {0}: {1}</value>
@@ -1873,7 +1873,7 @@
     <value>مزوّد الشهادات الجذرية</value>
   </data>
   <data name="TbRootCertificateProviderTip" xml:space="preserve">
-    <value>ينطبق فقط على عمليات التنزيل وطلبات الشبكة لواجهة PattN الرسومية. لا يؤثر على التحقق من شهادات النواة.</value>
+    <value>ينطبق فقط على عمليات التنزيل وطلبات الشبكة لواجهة SaeidP الرسومية. لا يؤثر على التحقق من شهادات النواة.</value>
   </data>
   <data name="TbProxyDialResolveStrategy" xml:space="preserve">
     <value>استراتيجية تحليل عنوان IP للوكيل عند الاتصال به</value>
@@ -2035,7 +2035,7 @@
     <value>استخدم منفذًا من 1024 إلى 65532 لمنفذ استماع Aether</value>
   </data>
   <data name="MsgAetherListenPortLocalProxy" xml:space="preserve">
-    <value>لا يجوز أن يشمل منفذ استماع Aether والمنافذ الثلاثة التي تليه المنافذ المحلية لـ PattN: المنفذ المختلط والمنافذ الستة التي تليه</value>
+    <value>لا يجوز أن يشمل منفذ استماع Aether والمنافذ الثلاثة التي تليه المنافذ المحلية لـ SaeidP: المنفذ المختلط والمنافذ الستة التي تليه</value>
   </data>
   <data name="MsgAetherListenPortInUse" xml:space="preserve">
     <value>المنفذ {0}، الذي تستمع عليه نواة Aether، يستخدمه برنامج آخر أو يحجزه النظام؛ غيّر منفذ استماع Aether في الإعدادات، أو منافذ الأمر</value>
@@ -2635,7 +2635,7 @@
     <value>تراخيص نواة Aether</value>
   </data>
   <data name="MsgXrayRunCopyFailed" xml:space="preserve">
-    <value>على Windows يشغّل PattN نواة Xray-core باسم {0}، وهو نسخة من xray.exe، وتعذّر جعل هذه النسخة مطابقة لـ xray.exe: {1}</value>
+    <value>على Windows يشغّل SaeidP نواة Xray-core باسم {0}، وهو نسخة من xray.exe، وتعذّر جعل هذه النسخة مطابقة لـ xray.exe: {1}</value>
   </data>
   <data name="MsgXrayCopyInUse" xml:space="preserve">
     <value>لم تُحدَّث Xray-core: لا تزال نسخة من Xray تعمل من {0}، كما يفعل اختبار السرعة أو زمن الاستجابة؛ حدّث مجددًا بعد انتهائه</value>

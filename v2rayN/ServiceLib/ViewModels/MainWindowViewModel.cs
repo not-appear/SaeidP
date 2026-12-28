@@ -296,7 +296,7 @@ public partial class MainWindowViewModel : MyReactiveObject
 
         #endregion AppEvents
 
-        // SaeidN: not SubscribeAsync — that queues every request and runs
+        // SaeidP: not SubscribeAsync — that queues every request and runs
         // each full profile-list load in turn, so rapid group switching
         // stacked up renders and looked like a hang. The coalescer is
         // latest-wins; just hand it the request.
@@ -305,12 +305,12 @@ public partial class MainWindowViewModel : MyReactiveObject
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(x => { _ = RefreshServersDispatcherAsync(); });
 
-        // SaeidN S11: smart select / auto-fallback changed the default
+        // SaeidP S11: smart select / auto-fallback changed the default
         // server; move the grid highlight to the winner.
         SmartSelectService.Instance.DefaultServerChangedAsync =
             indexId => ProfilesViewModel.SelectDefaultProfileAsync(indexId);
 
-        // SaeidN S21: «برو به کانفیگ فعال» from the status bar.
+        // SaeidP S21: «برو به کانفیگ فعال» from the status bar.
         StatusBarViewModel.GoToActiveRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
@@ -429,7 +429,7 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     #region Servers && Groups
 
-    // SaeidN: coalesce refresh storms (10k+ profiles): requests during a
+    // SaeidP: coalesce refresh storms (10k+ profiles): requests during a
     // refresh collapse into one extra refresh instead of queueing each.
     private CoalescingRunner? _refreshCoalescer;
 
@@ -445,7 +445,7 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     private async Task RefreshServersDispatcherAsync()
     {
-        // SaeidN: latest-wins; the heavy profile load runs off the UI thread
+        // SaeidP: latest-wins; the heavy profile load runs off the UI thread
         // inside RefreshServersBiz, only the collection swap is marshalled.
         try
         {
@@ -604,14 +604,14 @@ public partial class MainWindowViewModel : MyReactiveObject
         }
     }
 
-    // SaeidN S9: the running subscription update, if any. Asking for an
+    // SaeidP S9: the running subscription update, if any. Asking for an
     // update while one is running cancels it (unfinished subs keep their
     // last-good profiles) instead of stacking a second update-all.
     private CancellationTokenSource? _subUpdateCts;
 
     public async Task UpdateSubscriptionProcess(string subId, bool blProxy)
     {
-        // SaeidN S28: "update current subscription" while the virtual
+        // SaeidP S28: "update current subscription" while the virtual
         // Favorites group is selected has no single subscription to
         // update; say so instead of a misleading "no valid subscription".
         if (FavoritesLogic.IsFavoritesGroup(subId))
@@ -746,7 +746,7 @@ public partial class MainWindowViewModel : MyReactiveObject
 
         try
         {
-            // SaeidN: powered off from the status-bar power button. Reloads
+            // SaeidP: powered off from the status-bar power button. Reloads
             // (server/routing/TUN/Per-App changes, subscription updates)
             // must not restart the core until it is enabled again.
             if (!StatusBarViewModel.IsPowerEnabled)
@@ -778,7 +778,7 @@ public partial class MainWindowViewModel : MyReactiveObject
                 return;
             }
 
-            // SaeidN S28: Decoy222 guard — Xray refuses any generated
+            // SaeidP S28: Decoy222 guard — Xray refuses any generated
             // config containing a Decoy222 outbound on Windows/macOS
             // (selected config, group child, chain hop, custom/ECH
             // outbound). Refuse here, before LoadCore stops anything:
@@ -794,7 +794,7 @@ public partial class MainWindowViewModel : MyReactiveObject
                 return;
             }
 
-            // SaeidN S31: translatable Decoy222 connects via sing-box
+            // SaeidP S31: translatable Decoy222 connects via sing-box
             // tls.spoof (WinDivert) — proxy mode + administrator only.
             // Refuse before LoadCore so TUN cannot crash Windows and a
             // running core keeps running.
@@ -816,7 +816,7 @@ public partial class MainWindowViewModel : MyReactiveObject
             await Task.Run(async () =>
             {
                 await LoadCore(allResult.MainResult.Context, allResult.PreSocksResult?.Context);
-                // SaeidN S12: toggling options repeatedly could leave no
+                // SaeidP S12: toggling options repeatedly could leave no
                 // core running at all (stale TUN adapter/routes or a
                 // leftover core from the previous reload), and every
                 // later toggle kept failing the same way. Verify the
@@ -833,7 +833,7 @@ public partial class MainWindowViewModel : MyReactiveObject
                         ? "Reload: core running after retry"
                         : "Reload: core still not running after retry");
                 }
-                // SaeidN: a failed start must not leave the system proxy
+                // SaeidP: a failed start must not leave the system proxy
                 // pointing at a dead local port.
                 await SysProxyHandler.UpdateSysProxy(_config, !CoreManager.Instance.IsCoreRunning);
                 await Task.Delay(1000);
@@ -882,7 +882,7 @@ public partial class MainWindowViewModel : MyReactiveObject
         finally
         {
             SetReloadEnabled(true);
-            // SaeidN: the power button now shows the real process state;
+            // SaeidP: the power button now shows the real process state;
             // stay busy only when a queued reload is about to run.
             StatusBarViewModel.RefreshPowerState();
             if (!_hasNextReloadJob)

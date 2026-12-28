@@ -1,6 +1,6 @@
 namespace ServiceLib.Tests.Services.Favorites;
 
-// SaeidN S28: Favorites group identity + subscription-update carry-over
+// SaeidP S28: Favorites group identity + subscription-update carry-over
 // matching tiers (pure logic; the DB half is FavoritesDbTests).
 public class FavoritesLogicTests
 {
@@ -145,7 +145,7 @@ public class FavoritesLogicTests
         await carry.Contains(alreadyStarred).Should().BeFalse();
     }
 
-    // SaeidN S29: star button beside the filter box. Existing group ids
+    // SaeidP S29: star button beside the filter box. Existing group ids
     // as in the dropdown: "All" (null), Favorites, then subscriptions.
     private static readonly string?[] GroupIds = [null, FavoritesLogic.GroupId, "sub-a", "sub-b"];
 

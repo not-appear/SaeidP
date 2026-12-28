@@ -81,7 +81,7 @@ public partial class CoreConfigSingboxService
                     });
                 }
 
-                // SaeidN: per-app bypass - listed apps go direct (their DNS still hijacked,
+                // SaeidP: per-app bypass - listed apps go direct (their DNS still hijacked,
                 // like the manual Process rule Saeid tested on PattN)
                 if (_config.PerAppItem is { Enabled: true } && _config.PerAppItem.Apps is { Count: > 0 })
                 {
@@ -157,7 +157,7 @@ public partial class CoreConfigSingboxService
                 });
             }
 
-            // SaeidN S21: «استثناهای مستقیم» — after sniff/DNS-hijack (so a
+            // SaeidP S21: «استثناهای مستقیم» — after sniff/DNS-hijack (so a
             // domain is known) and ahead of clash-mode, the Iran-preset
             // routing set and every user rule, TUN and proxy mode alike.
             var directExceptions = DirectExceptionsLogic.EntriesOf(_config);

@@ -1,6 +1,6 @@
 namespace ServiceLib.Models.Entities;
 
-// SaeidN S32: one row of the in-app download+upload speed test
+// SaeidP S32: one row of the in-app download+upload speed test
 // (Speed Test window). Stored in guiNDB.db so backup/restore carries
 // the history like delay results, and rows stay comparable after the
 // config itself is renamed, moved or deleted: the full config spec
@@ -38,7 +38,7 @@ public class SpeedTestHistoryItem
     public long DownloadBytes { get; set; }
     public long UploadBytes { get; set; }
 
-    // SaeidN S33: the connected (underlying, non-tunnel) network at
+    // SaeidP S33: the connected (underlying, non-tunnel) network at
     // test time — "Wi-Fi (SSID)", "Ethernet", "Mobile broadband", …
     // Empty on pre-S33 rows. History can be filtered by it.
     public string ConnectedNetwork { get; set; } = string.Empty;

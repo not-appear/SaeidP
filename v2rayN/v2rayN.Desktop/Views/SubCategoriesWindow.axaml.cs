@@ -3,7 +3,7 @@ using v2rayN.Desktop.Common;
 
 namespace v2rayN.Desktop.Views;
 
-// SaeidN S25: subscription category manager (create/rename/delete/reorder).
+// SaeidP S25: subscription category manager (create/rename/delete/reorder).
 public partial class SubCategoriesWindow : WindowBase<SubCategoriesViewModel>
 {
     public SubCategoriesWindow()
@@ -36,7 +36,7 @@ public partial class SubCategoriesWindow : WindowBase<SubCategoriesViewModel>
         });
     }
 
-    // SaeidN S26: Show toggle beside the category name.
+    // SaeidP S26: Show toggle beside the category name.
     private async void ChkShow_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (sender is Avalonia.Controls.CheckBox { DataContext: SubCategoriesViewModel.CategoryRow row } checkBox

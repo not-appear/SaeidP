@@ -12,7 +12,7 @@ public partial class StatusBarViewModel : MyReactiveObject
     public static StatusBarViewModel Instance => _instance.Value;
 
     public EventChannel<RxVoid> ReloadRequested { get; } = new();
-    // SaeidN S21: «برو به کانفیگ فعال» — MainWindow routes this to the grid
+    // SaeidP S21: «برو به کانفیگ فعال» — MainWindow routes this to the grid
     public EventChannel<RxVoid> GoToActiveRequested { get; } = new();
     public EventChannel<RxVoid> AddServerViaScanRequested { get; } = new();
     public EventChannel<RxVoid> AddServerViaClipboardRequested { get; } = new();
@@ -73,7 +73,7 @@ public partial class StatusBarViewModel : MyReactiveObject
     [Reactive]
     public partial string RunningServerDisplay { get; set; }
 
-    // SaeidN S21: always-visible active config + its subscription, e.g.
+    // SaeidP S21: always-visible active config + its subscription, e.g.
     // «کانفیگ فعال: X — اشتراک: Y». He pressed start and could not tell
     // which config was active or which sub it belonged to.
     [Reactive]
@@ -100,17 +100,17 @@ public partial class StatusBarViewModel : MyReactiveObject
     [Reactive]
     public partial bool EnableTun { get; set; }
 
-    // SaeidN: per-app bypass toggle on the main page, next to the TUN switch
+    // SaeidP: per-app bypass toggle on the main page, next to the TUN switch
     [Reactive]
     public partial bool EnablePerApp { get; set; }
 
-    // SaeidN: "Apps (n)" button beside the toggle, opens the app picker
+    // SaeidP: "Apps (n)" button beside the toggle, opens the app picker
     [Reactive]
     public partial string PerAppAppsText { get; set; }
 
     public ReactiveCommand<RxVoid, RxVoid> PerAppAppsCmd { get; }
 
-    // SaeidN S23: "Own List (n)" pill toggle (green when on, like the
+    // SaeidP S23: "Own List (n)" pill toggle (green when on, like the
     // other bottom-bar toggles) + a small edit button beside it. Clicking
     // the pill only switches the list on/off; editing is the pencil.
     [Reactive]
@@ -121,10 +121,10 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public ReactiveCommand<RxVoid, RxVoid> OwnListEditCmd { get; }
 
-    // SaeidN S7: network diagnostics window
+    // SaeidP S7: network diagnostics window
     public ReactiveCommand<RxVoid, RxVoid> DiagnosticsCmd { get; }
 
-    // SaeidN S8: smart auto-select + Iran preset
+    // SaeidP S8: smart auto-select + Iran preset
     [Reactive]
     public partial bool EnableSmartAuto { get; set; }
 
@@ -133,7 +133,7 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public ReactiveCommand<RxVoid, RxVoid> SmartSelectCmd { get; }
 
-    // SaeidN: the circular Enable/Disable power button, like SaeidNG's.
+    // SaeidP: the circular Enable/Disable power button, like SaeidPG's.
     // IsCoreRunning mirrors the actual core process (polled), never just
     // the last click, so a failed start stays grey.
     [Reactive]
@@ -142,7 +142,7 @@ public partial class StatusBarViewModel : MyReactiveObject
     [Reactive]
     public partial bool IsPowerBusy { get; set; }
 
-    // SaeidN: !IsPowerBusy, as the power command's can-execute source
+    // SaeidP: !IsPowerBusy, as the power command's can-execute source
     [Reactive]
     public partial bool IsPowerIdle { get; set; } = true;
 
@@ -154,7 +154,7 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public ReactiveCommand<RxVoid, RxVoid> PowerToggleCmd { get; }
 
-    /// <summary>SaeidN: the user's power intent, persisted in the config.</summary>
+    /// <summary>SaeidP: the user's power intent, persisted in the config.</summary>
     public bool IsPowerEnabled => _config.GuiItem.CoreEnabled;
 
     public enum PowerAction
@@ -203,7 +203,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         this.WhenAnyValue(x => x.EnableTun)
             .SubscribeAsync(async _ => await DoEnableTun());
 
-        // SaeidN: per-app bypass toggle
+        // SaeidP: per-app bypass toggle
         EnablePerApp = _config.PerAppItem?.Enabled ?? false;
         this.WhenAnyValue(x => x.EnablePerApp)
             .SubscribeAsync(async _ => await DoEnablePerApp());
@@ -219,7 +219,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         GoToActiveCmd = ReactiveCommand.Create(() => GoToActiveRequested.Publish());
         DiagnosticsCmd = ReactiveCommand.CreateFromTask(OpenDiagnosticsAsync);
 
-        // SaeidN S8: smart select button, auto-fallback toggle, Iran preset toggle
+        // SaeidP S8: smart select button, auto-fallback toggle, Iran preset toggle
         _config.SmartItem ??= new SmartItem();
         SmartSelectService.Instance.ReloadAsync = async () =>
         {
@@ -251,7 +251,7 @@ public partial class StatusBarViewModel : MyReactiveObject
                 string.Join("\n", new[] { RunningServerDisplay, RunningInfoDisplay }
                     .Where(t => !string.IsNullOrWhiteSpace(t))));
 
-        // SaeidN: power button. Disabled while a start/stop is in flight;
+        // SaeidP: power button. Disabled while a start/stop is in flight;
         // the colour follows the real core process, refreshed every second
         // so a core that dies on its own turns the button grey by itself.
         PowerToggleCmd = ReactiveCommand.CreateFromTask(
@@ -392,7 +392,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         await Task.Delay(1000);
     }
 
-    // SaeidN S21: «کانفیگ فعال: نام — اشتراک: نام اشتراک», always visible.
+    // SaeidP S21: «کانفیگ فعال: نام — اشتراک: نام اشتراک», always visible.
     public static string FormatActiveConfigText(string? remarks, string? subRemarks)
     {
         if (remarks.IsNullOrEmpty())
@@ -500,7 +500,7 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public async Task ChangeSystemProxyAsync(ESysProxyType type, bool blChange)
     {
-        // SaeidN: while powered off, keep the system proxy cleared; the
+        // SaeidP: while powered off, keep the system proxy cleared; the
         // chosen type applies when the power button starts the core again.
         await SysProxyHandler.UpdateSysProxy(_config, !_config.GuiItem.CoreEnabled);
 
@@ -623,7 +623,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         PerAppAppsText = $"Apps ({_config.PerAppItem?.Apps?.Count ?? 0})";
     }
 
-    // SaeidN: pick the bypassed apps. S17: the process list lives in the
+    // SaeidP: pick the bypassed apps. S17: the process list lives in the
     // generated rules, so a list change reloads whenever TUN is on (the
     // hot toggle only flips the balancer override); with TUN off the
     // saved list applies at the next TUN-on reload.
@@ -645,7 +645,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         OwnListText = $"Own List ({DirectExceptionsLogic.StoredCountOf(_config)})";
     }
 
-    // SaeidN S23: Own List on/off. The entries stay saved either way;
+    // SaeidP S23: Own List on/off. The entries stay saved either way;
     // off only stops the direct-rule injection. Reloads a running core
     // so the change applies at once.
     private async Task DoEnableOwnList()
@@ -663,7 +663,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
     }
 
-    // SaeidN S21: edit the direct-exceptions list; a save reloads the
+    // SaeidP S21: edit the direct-exceptions list; a save reloads the
     // running core so new entries apply immediately in every mode.
     private async Task OpenDirectExceptionsAsync()
     {
@@ -678,7 +678,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
     }
 
-    // SaeidN S8: auto-fallback toggle (default off)
+    // SaeidP S8: auto-fallback toggle (default off)
     private async Task DoEnableSmartAuto()
     {
         _config.SmartItem ??= new SmartItem();
@@ -691,8 +691,8 @@ public partial class StatusBarViewModel : MyReactiveObject
         SmartSelectService.Instance.SetMonitorEnabled(EnableSmartAuto);
     }
 
-    // SaeidN S8: one-click Iran preset, reversible
-    // SaeidN S14: Iran preset must never look active by default. A restored
+    // SaeidP S8: one-click Iran preset, reversible
+    // SaeidP S14: Iran preset must never look active by default. A restored
     // backup can carry the preset routing set as active (or a stale flag)
     // without the user pressing the toggle in this install. Reconcile once
     // at startup: flag and active routing must agree, and a preset routing
@@ -702,10 +702,10 @@ public partial class StatusBarViewModel : MyReactiveObject
         try
         {
             // S15 exact behaviour, no new controls: preset ON switches
-            // routing to the SaeidN Iran-direct set; preset OFF switches
+            // routing to the SaeidP Iran-direct set; preset OFF switches
             // to «مستقیم» (default/global, everything via tunnel except
             // private/LAN). The routing menu stays manually selectable
-            // (e.g. SaeidNG set); a manual choice wins at startup and
+            // (e.g. SaeidPG set); a manual choice wins at startup and
             // only the toggle flag is synced to it. The one inconsistency
             // repaired here: preset routing active while flag is off
             // (restored backup) -> switch to «مستقیم».
@@ -747,13 +747,13 @@ public partial class StatusBarViewModel : MyReactiveObject
         await RefreshRoutingsMenu();
     }
 
-    // SaeidN S7: open the diagnostics window (it starts checking on open)
+    // SaeidP S7: open the diagnostics window (it starts checking on open)
     private async Task OpenDiagnosticsAsync()
     {
         await AppManager.Instance.WindowDialog.ShowDialogAsync(new DiagnosticsViewModel());
     }
 
-    // SaeidN S17: save the per-app bypass switch and apply it without a
+    // SaeidP S17: save the per-app bypass switch and apply it without a
     // disconnect when the running Xray config carries the Per-App
     // balancer+API (flip the override); sing-box/mihomo/Concord/v2fly
     // and stale configs reload as before, and with TUN off or an empty
@@ -793,13 +793,13 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
     }
 
-    #region Power (SaeidN)
+    #region Power (SaeidP)
 
     private bool _powerBusyStopping;
     private DateTime _powerBusySince;
 
     /// <summary>
-    /// SaeidN: mark a start/stop in flight. MainWindowViewModel.Reload owns
+    /// SaeidP: mark a start/stop in flight. MainWindowViewModel.Reload owns
     /// the busy state of a start (it also covers TUN/Per-App/routing
     /// reloads); the stop path below owns its own.
     /// </summary>
@@ -818,7 +818,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         });
     }
 
-    /// <summary>SaeidN: re-read the actual core process state into the button.</summary>
+    /// <summary>SaeidP: re-read the actual core process state into the button.</summary>
     public void RefreshPowerState()
     {
         var running = CoreManager.Instance.IsCoreRunning;
@@ -843,7 +843,7 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     private void UpdatePowerTexts()
     {
-        // SaeidN S11: while a reload is in flight but the core is up, the
+        // SaeidP S11: while a reload is in flight but the core is up, the
         // button must still read as ON (green + Disable), not "Starting...".
         PowerButtonText = IsPowerBusy && _powerBusyStopping
             ? ResUI.TbPowerStopping
@@ -896,7 +896,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         _ = PowerBusyWatchdogAsync();
     }
 
-    // SaeidN: a start whose reload never runs (or never ends) must not
+    // SaeidP: a start whose reload never runs (or never ends) must not
     // leave the button disabled forever.
     private async Task PowerBusyWatchdogAsync()
     {
@@ -908,7 +908,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
     }
 
-    #endregion Power (SaeidN)
+    #endregion Power (SaeidP)
 
     private bool AllowEnableTun()
     {

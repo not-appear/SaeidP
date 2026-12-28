@@ -182,14 +182,18 @@ public class SemanticVersion : IEquatable<SemanticVersion>, IComparable
     {
         // PattN: "-P<n>" marks a PattN revision on top of the upstream version, not a semver pre-release,
         // so it ranks above the bare version (and above any real pre-release) and compares numerically.
-        // SaeidN: "-S<n>" is the same idea for SaeidN revisions (8.0.5-S1, -S2, ...)
+        // SaeidP: "-Sp<n>" is SaeidP's own revision sequence (8.0.6-Sp1, -Sp2, ...); it outranks
+        // upstream PattN-style P/S revisions of the same base version.
         var leftRevision = GetPattNRevision(left);
         var rightRevision = GetPattNRevision(right);
         if (leftRevision.HasValue || rightRevision.HasValue)
         {
             if (leftRevision.HasValue && rightRevision.HasValue)
             {
-                return leftRevision.Value.CompareTo(rightRevision.Value);
+                var kindCmp = leftRevision.Value.Kind.CompareTo(rightRevision.Value.Kind);
+                return kindCmp != 0
+                    ? kindCmp
+                    : leftRevision.Value.Number.CompareTo(rightRevision.Value.Number);
             }
             return leftRevision.HasValue ? 1 : -1;
         }
@@ -241,14 +245,26 @@ public class SemanticVersion : IEquatable<SemanticVersion>, IComparable
         }
     }
 
-    private static int? GetPattNRevision(string? prerelease)
+    private static (int Kind, int Number)? GetPattNRevision(string? prerelease)
     {
-        if (prerelease is { Length: > 1 }
+        if (prerelease is null)
+        {
+            return null;
+        }
+        // SaeidP: "Sp<n>" is SaeidP's own revision (kind 1), above the P/S revisions (kind 0).
+        if (prerelease.Length > 2
+            && prerelease.StartsWith("Sp", StringComparison.Ordinal)
+            && prerelease.AsSpan(2).IndexOfAnyExceptInRange('0', '9') < 0
+            && int.TryParse(prerelease.AsSpan(2), out var spRevision))
+        {
+            return (1, spRevision);
+        }
+        if (prerelease.Length > 1
             && prerelease[0] is 'P' or 'S'
             && prerelease.AsSpan(1).IndexOfAnyExceptInRange('0', '9') < 0
             && int.TryParse(prerelease.AsSpan(1), out var revision))
         {
-            return revision;
+            return (0, revision);
         }
         return null;
     }
