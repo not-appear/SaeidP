@@ -1,4 +1,4 @@
-<base:WindowBase
+﻿<base:WindowBase
     x:Class="v2rayN.Views.CfDialModeWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,28 +8,73 @@
     xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
     Title="Cloudflare dialMode preset"
-    Width="560"
-    Height="560"
+    Width="600"
+    MinWidth="560"
+    SizeToContent="Height"
+    ResizeMode="NoResize"
     x:TypeArguments="vms:CfDialModeViewModel"
     ShowInTaskbar="False"
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-    <DockPanel Margin="{StaticResource Margin8}">
+    <Window.Resources>
+        <!--  Crisp dark box: the visible frame is the Border around it, the TextBox itself draws no underline  -->
+        <Style x:Key="CfTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="CaretBrush" Value="#2DD4A0" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="SelectionBrush" Value="#2DD4A0" />
+        </Style>
+        <Style x:Key="CfBox" TargetType="Border">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Background" Value="#0B0F14" />
+            <Setter Property="BorderBrush" Value="#2A384A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style x:Key="CfRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="CfPrimaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="Background" Value="#2DD4A0" />
+            <Setter Property="Foreground" Value="#04231A" />
+            <Setter Property="BorderBrush" Value="#2DD4A0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="CfSecondaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="MinWidth" Value="100" />
+            <Setter Property="Background" Value="#131922" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#334155" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Top">
             <TextBlock
                 x:Name="txtTargetTitle"
-                Margin="{StaticResource Margin4}"
-                FontSize="{DynamicResource StdFontSize1}"
-                FontWeight="SemiBold" />
+                Margin="0,0,0,4"
+                FontSize="17"
+                FontWeight="SemiBold"
+                Foreground="#F1F5F9"
+                TextWrapping="Wrap" />
             <TextBlock
                 x:Name="txtTargetSubtitle"
-                Margin="{StaticResource Margin4}"
-                Opacity="0.75"
+                Margin="0,0,0,4"
+                Foreground="#94A3B8"
                 TextWrapping="Wrap" />
             <TextBlock
                 x:Name="txtEligibility"
-                Margin="{StaticResource Margin4}"
+                Margin="0,0,0,6"
                 Foreground="#F59E0B"
                 TextWrapping="Wrap" />
         </StackPanel>
@@ -37,38 +82,54 @@
         <StackPanel DockPanel.Dock="Bottom">
             <TextBlock
                 x:Name="txtError"
-                Margin="{StaticResource Margin4}"
+                Margin="0,6,0,4"
                 Foreground="#F87171"
                 TextWrapping="Wrap" />
-            <StackPanel
-                Margin="{StaticResource Margin4}"
-                HorizontalAlignment="Center"
-                Orientation="Horizontal">
+            <Border
+                Margin="0,0,0,10"
+                Padding="10"
+                Background="#131922"
+                BorderBrush="#1E2A38"
+                BorderThickness="1"
+                CornerRadius="8">
+                <TextBlock
+                    x:Name="txtNote"
+                    Foreground="#94A3B8"
+                    Text="Turning the preset off restores all five fields (Address, dialMode, finalMask, echConfigList, fingerprint) byte-for-byte from the snapshot. Switching Mode 1 ↔ Mode 2 always starts from that saved snapshot."
+                    TextWrapping="Wrap" />
+            </Border>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
                 <Button
                     x:Name="btnSave"
-                    MinWidth="100"
+                    Margin="0,0,10,0"
                     Content="{x:Static resx:ResUI.TbConfirm}"
                     IsDefault="True"
-                    Style="{StaticResource DefButton}" />
+                    Style="{StaticResource CfPrimaryButton}" />
                 <Button
                     x:Name="btnCancel"
-                    MinWidth="100"
-                    Margin="{StaticResource MarginLeftRight8}"
                     Content="{x:Static resx:ResUI.TbCancel}"
-                    IsCancel="true"
-                    Style="{StaticResource DefButton}" />
+                    IsCancel="True"
+                    Style="{StaticResource CfSecondaryButton}" />
             </StackPanel>
         </StackPanel>
 
-        <StackPanel Margin="{StaticResource Margin4}">
-            <CheckBox
-                x:Name="chkEnable"
-                Margin="{StaticResource Margin4}"
-                Content="Enable the Cloudflare dialMode preset (OFF restores the original values exactly)" />
+        <StackPanel>
+            <Border
+                Margin="0,0,0,8"
+                Padding="10"
+                Background="#131922"
+                BorderBrush="#1E2A38"
+                BorderThickness="1"
+                CornerRadius="8">
+                <CheckBox
+                    x:Name="chkEnable"
+                    Foreground="#F1F5F9"
+                    Content="Enable the Cloudflare dialMode preset (OFF restores the original values exactly)" />
+            </Border>
 
             <Border
-                Margin="{StaticResource Margin4}"
-                Padding="8"
+                Margin="0,0,0,8"
+                Padding="12"
                 Background="#131922"
                 BorderBrush="#1E2A38"
                 BorderThickness="1"
@@ -76,54 +137,99 @@
                 <StackPanel>
                     <RadioButton
                         x:Name="rbMode1"
-                        Margin="{StaticResource Margin4}"
+                        Margin="0,0,0,4"
                         Content="Mode 1 — IPv4 Decoy222 (default)"
-                        GroupName="cfmode" />
+                        GroupName="cfmode"
+                        Style="{StaticResource CfRadio}" />
                     <TextBlock
-                        Margin="24,0,0,4"
-                        Opacity="0.7"
-                        Text="{Binding Mode1Defaults}"
+                        x:Name="txtMode1Defaults"
+                        Margin="24,0,0,8"
+                        Foreground="#94A3B8"
                         TextWrapping="Wrap" />
-                    <Grid Margin="24,0,0,6">
+                    <Grid Margin="24,0,0,4">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="160" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock
                             Grid.Row="0"
                             Grid.Column="0"
-                            Margin="{StaticResource Margin4}"
+                            Margin="0,0,8,6"
                             VerticalAlignment="Center"
-                            Text="IPv4 (blank = default)" />
-                        <TextBox
-                            x:Name="txtIpv4"
+                            Foreground="#E2E8F0"
+                            Text="IPv4 address"
+                            TextWrapping="Wrap" />
+                        <Border
                             Grid.Row="0"
                             Grid.Column="1"
-                            Margin="{StaticResource Margin4}"
-                            Style="{StaticResource DefTextBox}" />
+                            Margin="0,0,0,6"
+                            Style="{StaticResource CfBox}">
+                            <TextBox
+                                x:Name="txtIpv4"
+                                Style="{StaticResource CfTextBox}"
+                                ToolTip="Cloudflare IPv4 address to dial (default 188.114.99.0). Pre-filled with the effective value." />
+                        </Border>
+                        <Button
+                            x:Name="btnScanIps"
+                            Grid.Row="0"
+                            Grid.Column="2"
+                            MinWidth="0"
+                            Margin="6,0,0,6"
+                            Padding="8,2"
+                            Content="Scan clean IPs…"
+                            Style="{StaticResource CfSecondaryButton}"
+                            ToolTip="Open the clean IP scanner and put the chosen IP here" />
                         <TextBlock
                             Grid.Row="1"
                             Grid.Column="0"
-                            Margin="{StaticResource Margin4}"
+                            Margin="0,0,8,6"
                             VerticalAlignment="Center"
-                            Text="Decoy domain (blank = default)" />
-                        <TextBox
-                            x:Name="txtDomain"
+                            Foreground="#E2E8F0"
+                            Text="Decoy domain"
+                            TextWrapping="Wrap" />
+                        <Border
                             Grid.Row="1"
                             Grid.Column="1"
-                            Margin="{StaticResource Margin4}"
-                            Style="{StaticResource DefTextBox}" />
+                            Margin="0,0,0,6"
+                            Style="{StaticResource CfBox}">
+                            <TextBox
+                                x:Name="txtDomain"
+                                Style="{StaticResource CfTextBox}"
+                                ToolTip="Domain used as Decoy222.auto.&lt;domain&gt; (default chatgpt.com). Pre-filled with the effective value." />
+                        </Border>
+                        <Button
+                            x:Name="btnPickDomain"
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            Width="34"
+                            Height="34"
+                            MinWidth="0"
+                            Margin="6,0,0,6"
+                            Padding="0"
+                            Content="↻"
+                            FontSize="15"
+                            Style="{StaticResource CfSecondaryButton}"
+                            ToolTip="Refresh from GitHub and pick a live Decoy domain" />
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="3"
+                            Foreground="#94A3B8"
+                            Text="IPv4 and Decoy domain are pre-filled with the effective values; edit them freely or click ↻ for the live domain list."
+                            TextWrapping="Wrap" />
                     </Grid>
                 </StackPanel>
             </Border>
 
             <Border
-                Margin="{StaticResource Margin4}"
-                Padding="8"
+                Margin="0,0,0,8"
+                Padding="12"
                 Background="#131922"
                 BorderBrush="#1E2A38"
                 BorderThickness="1"
@@ -131,38 +237,36 @@
                 <StackPanel>
                     <RadioButton
                         x:Name="rbMode2"
-                        Margin="{StaticResource Margin4}"
+                        Margin="0,0,0,4"
                         Content="Mode 2 — IPv6 oob.0"
-                        GroupName="cfmode" />
+                        GroupName="cfmode"
+                        Style="{StaticResource CfRadio}" />
                     <TextBlock
-                        Margin="24,0,0,4"
-                        Opacity="0.7"
-                        Text="{Binding Mode2Defaults}"
+                        x:Name="txtMode2Defaults"
+                        Margin="24,0,0,8"
+                        Foreground="#94A3B8"
                         TextWrapping="Wrap" />
-                    <Grid Margin="24,0,0,6">
+                    <Grid Margin="24,0,0,4">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="160" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock
                             Grid.Column="0"
-                            Margin="{StaticResource Margin4}"
+                            Margin="0,0,8,0"
                             VerticalAlignment="Center"
-                            Text="IPv6 (blank = default)" />
-                        <TextBox
-                            x:Name="txtIpv6"
-                            Grid.Column="1"
-                            Margin="{StaticResource Margin4}"
-                            Style="{StaticResource DefTextBox}" />
+                            Foreground="#E2E8F0"
+                            Text="IPv6 address"
+                            TextWrapping="Wrap" />
+                        <Border Grid.Column="1" Style="{StaticResource CfBox}">
+                            <TextBox
+                                x:Name="txtIpv6"
+                                Style="{StaticResource CfTextBox}"
+                                ToolTip="Cloudflare IPv6 address to dial (default 2606:4700:3030::6815:1001). Pre-filled with the effective value." />
+                        </Border>
                     </Grid>
                 </StackPanel>
             </Border>
-
-            <TextBlock
-                Margin="{StaticResource Margin4}"
-                Opacity="0.65"
-                Text="Switching Mode 1 ↔ Mode 2 always starts from the saved original snapshot, and turning the preset off restores all five fields (Address, dialMode, finalMask, echConfigList, fingerprint) byte-for-byte."
-                TextWrapping="Wrap" />
         </StackPanel>
     </DockPanel>
 </base:WindowBase>

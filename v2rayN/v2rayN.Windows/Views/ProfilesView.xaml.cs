@@ -46,6 +46,13 @@ public partial class ProfilesView
         // SaeidP (SaeidPG layer): reversible Cloudflare dialMode preset dialogs.
         menuCfDialMode.Click += MenuCfDialMode_Click;
         menuSubCfDialMode.Click += MenuSubCfDialMode_Click;
+        // SaeidP Sp2: Stop test is wired straight to the view model's Stop
+        // (no command binding / CanExecute in the way), so the click always
+        // cancels the run the moment it is pressed.
+        btnStopSpeedtest.Click += BtnStopSpeedtest_Click;
+        // SaeidP Sp2: shared Clean Cloudflare IP scanner from the toolbar.
+        btnCleanIp.Click += BtnCleanIp_Click;
+        menuCleanIp.Click += BtnCleanIp_Click;
 
         if (_config.UiItem.EnableDragDropSort)
         {
@@ -67,10 +74,13 @@ public partial class ProfilesView
             // SaeidP S20: selected sub's config count beside the box.
             this.OneWayBind(ViewModel, vm => vm.SelectedSubCountText, v => v.txtSelectedSubCount.Text).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.PinnedSubItems, v => v.lstPinnedGroup.ItemsSource).DisposeWith(disposables);
-            // SaeidP S12: Stop test button, visible only while testing
-            this.BindCommand(ViewModel, vm => vm.StopSpeedtestCmd, v => v.btnStopSpeedtest).DisposeWith(disposables);
+            // SaeidP S12 / Sp2: Stop test button, visible only while testing.
+            // Set on the dispatcher: IsSpeedTesting may be raised from a
+            // worker continuation, and touching a WPF element from that
+            // thread throws (which used to break the run's start path).
             ViewModel.WhenAnyValue(x => x.IsSpeedTesting)
-                .Subscribe(testing => btnStopSpeedtest.Visibility = testing ? Visibility.Visible : Visibility.Collapsed)
+                .Subscribe(testing => Dispatcher.BeginInvoke(new Action(() =>
+                    btnStopSpeedtest.Visibility = testing ? Visibility.Visible : Visibility.Collapsed)))
                 .DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.ServerFilter, v => v.txtServerFilter.Text).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddSubCmd, v => v.btnAddSub).DisposeWith(disposables);
@@ -423,6 +433,36 @@ public partial class ProfilesView
                     ViewModel?.ServerSpeedtestStop();
                     break;
             }
+        }
+    }
+
+    // SaeidP Sp2: Cancel every running grid test right away.
+    private void BtnStopSpeedtest_Click(object sender, RoutedEventArgs e)
+    {
+        ViewModel?.ServerSpeedtestStop();
+    }
+
+    // SaeidP Sp2: Clean Cloudflare IP scanner for the selected config /
+    // the selected subscription.
+    private async void BtnCleanIp_Click(object sender, RoutedEventArgs e)
+    {
+        var row = ViewModel?.SelectedProfiles is { Count: > 0 } rows
+            ? rows[0]
+            : ViewModel?.SelectedProfile;
+        ProfileItem? profile = row?.IndexId.IsNotEmpty() == true
+            ? await ConfigDbQuery.GetProfileItem(row.IndexId)
+            : null;
+        SubItem? sub = null;
+        var subId = ViewModel?.SelectedSub?.Id;
+        if (subId.IsNotEmpty() && !FavoritesLogic.IsFavoritesGroup(subId))
+        {
+            sub = await ConfigDbQuery.GetSubItem(subId);
+        }
+        var vm = new CleanIpViewModel(profile, sub);
+        await AppManager.Instance.WindowDialog.ShowDialogAsync(vm);
+        if (vm.Applied && ViewModel != null)
+        {
+            await ViewModel.RefreshServers();
         }
     }
 

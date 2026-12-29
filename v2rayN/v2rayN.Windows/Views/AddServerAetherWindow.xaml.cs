@@ -10,6 +10,21 @@ public partial class AddServerAetherWindow
     {
         InitializeComponent();
 
+        // SaeidP Sp2: ↻ beside the MASQUE SNI — live presets picker.
+        btnPickMasqueSni.Click += async (_, _) =>
+        {
+            if (ViewModel == null)
+            {
+                return;
+            }
+            var picker = new PresetPickerViewModel("sni", ViewModel.MasqueSni);
+            await AppManager.Instance.WindowDialog.ShowDialogAsync(picker);
+            if (picker.ChosenValue.IsNotEmpty())
+            {
+                ViewModel.MasqueSni = picker.ChosenValue!;
+            }
+        };
+
         Loaded += Window_Loaded;
         Closed += (_, _) => ViewModel?.OnClosed();
         Title = nameof(EConfigType.Aether);

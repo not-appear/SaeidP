@@ -50,7 +50,7 @@ internal class UI
         return true;
     }
 
-    public static bool? SaveFileDialog(out string fileName, string filter)
+    public static bool? SaveFileDialog(out string fileName, string filter, string? defaultFileName = null)
     {
         fileName = string.Empty;
 
@@ -58,7 +58,8 @@ internal class UI
         {
             Filter = filter,
             FilterIndex = 2,
-            RestoreDirectory = true
+            RestoreDirectory = true,
+            FileName = defaultFileName ?? string.Empty
         };
         if (fileDialog.ShowDialog() != true)
         {

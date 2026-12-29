@@ -1,0 +1,253 @@
+﻿<base:WindowBase
+    x:Class="v2rayN.Views.CleanIpWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:v2rayN.Base"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    Title="Clean Cloudflare IP scanner"
+    Width="780"
+    Height="660"
+    MinWidth="700"
+    MinHeight="560"
+    x:TypeArguments="vms:CleanIpViewModel"
+    ShowInTaskbar="False"
+    Style="{StaticResource WindowGlobal}"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+    <Window.Resources>
+        <Style x:Key="CfTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="CaretBrush" Value="#2DD4A0" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="SelectionBrush" Value="#2DD4A0" />
+        </Style>
+        <Style x:Key="CfBox" TargetType="Border">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Background" Value="#0B0F14" />
+            <Setter Property="BorderBrush" Value="#2A384A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style x:Key="CfPrimaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="Background" Value="#2DD4A0" />
+            <Setter Property="Foreground" Value="#04231A" />
+            <Setter Property="BorderBrush" Value="#2DD4A0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="CfSecondaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="Background" Value="#131922" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#334155" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="14">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock
+                x:Name="txtTitle"
+                Margin="0,0,0,4"
+                FontSize="18"
+                FontWeight="SemiBold"
+                Foreground="#F1F5F9"
+                TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="txtSubtitle"
+                Margin="0,0,0,4"
+                Foreground="#94A3B8"
+                TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="txtCacheInfo"
+                Margin="0,0,0,8"
+                Foreground="#5EEAD4"
+                TextWrapping="Wrap" />
+            <Border
+                Margin="0,0,0,8"
+                Padding="10"
+                Background="#131922"
+                BorderBrush="#1E2A38"
+                BorderThickness="1"
+                CornerRadius="8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Foreground="#94A3B8"
+                        Text="SNI (TLS)" />
+                    <Border
+                        Grid.Column="1"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource CfBox}">
+                        <TextBox
+                            x:Name="txtSni"
+                            Style="{StaticResource CfTextBox}"
+                            ToolTip="SNI name used for the TLS handshake (e.g. chatgpt.com). Empty = TCP only." />
+                    </Border>
+                    <TextBlock
+                        Grid.Column="2"
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Foreground="#94A3B8"
+                        Text="Port" />
+                    <Border
+                        Grid.Column="3"
+                        Width="66"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource CfBox}">
+                        <TextBox
+                            x:Name="txtPort"
+                            Style="{StaticResource CfTextBox}"
+                            ToolTip="Cloudflare edge port (usually 443)." />
+                    </Border>
+                    <Button
+                        x:Name="btnScan"
+                        Grid.Column="4"
+                        MinWidth="84"
+                        Margin="0,0,8,0"
+                        Content="▶ Scan"
+                        Style="{StaticResource CfPrimaryButton}" />
+                    <Button
+                        x:Name="btnStopScan"
+                        Grid.Column="5"
+                        MinWidth="84"
+                        Content="■ Stop"
+                        Style="{StaticResource CfSecondaryButton}" />
+                </Grid>
+            </Border>
+            <ProgressBar
+                x:Name="progress"
+                Height="8"
+                Margin="0,0,0,8"
+                Foreground="#2DD4A0" />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock
+                x:Name="txtStatus"
+                Margin="0,8,0,6"
+                Foreground="#E2E8F0"
+                TextWrapping="Wrap" />
+            <Border
+                Margin="0,0,0,8"
+                Padding="10"
+                Background="#131922"
+                BorderBrush="#1E2A38"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel>
+                    <TextBlock
+                        Margin="0,0,0,6"
+                        FontWeight="SemiBold"
+                        Foreground="#F1F5F9"
+                        Text="Auto-rotate clean IP (optional)" />
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox
+                            x:Name="chkAutoRotate"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center"
+                            Content="Enable auto-rotate (default OFF)"
+                            Foreground="#E2E8F0" />
+                        <TextBlock
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            Foreground="#94A3B8"
+                            Text="Mode" />
+                        <ComboBox
+                            x:Name="cmbAutoMode"
+                            Width="180"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            Foreground="#94A3B8"
+                            Text="Every" />
+                        <ComboBox
+                            x:Name="cmbAutoInterval"
+                            Width="90"
+                            VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock
+                        x:Name="txtAutoNote"
+                        Margin="0,6,0,0"
+                        Foreground="#94A3B8"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                    x:Name="btnApplyConfig"
+                    MinWidth="130"
+                    Margin="0,0,8,0"
+                    Content="Apply to this config"
+                    Style="{StaticResource CfPrimaryButton}" />
+                <Button
+                    x:Name="btnApplySub"
+                    MinWidth="180"
+                    Margin="0,0,8,0"
+                    Content="Apply to all eligible in subscription"
+                    Style="{StaticResource CfSecondaryButton}" />
+                <Button
+                    x:Name="btnRefreshCache"
+                    Margin="0,0,8,0"
+                    Content="↻ Reload list"
+                    Style="{StaticResource CfSecondaryButton}" />
+                <Button
+                    x:Name="btnClose"
+                    MinWidth="84"
+                    Content="Close"
+                    Style="{StaticResource CfSecondaryButton}" />
+            </StackPanel>
+        </StackPanel>
+
+        <DataGrid
+            x:Name="gridResults"
+            Margin="0,0,0,8"
+            AutoGenerateColumns="False"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False"
+            GridLinesVisibility="Horizontal"
+            HeadersVisibility="Column"
+            IsReadOnly="True"
+            SelectionMode="Single"
+            SelectionUnit="FullRow"
+            RowHeight="30">
+            <DataGrid.Columns>
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding Ip}"
+                    Header="Clean IP" />
+                <DataGridTextColumn
+                    Width="90"
+                    Binding="{Binding LatencyLabel}"
+                    Header="Latency" />
+                <DataGridTextColumn
+                    Width="80"
+                    Binding="{Binding FamilyLabel}"
+                    Header="Family" />
+                <DataGridTextColumn
+                    Width="80"
+                    Binding="{Binding TlsLabel}"
+                    Header="Probe" />
+                <DataGridTextColumn
+                    Width="150"
+                    Binding="{Binding FoundAtLabel}"
+                    Header="Found" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</base:WindowBase>

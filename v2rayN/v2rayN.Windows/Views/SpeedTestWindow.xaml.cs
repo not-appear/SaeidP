@@ -12,6 +12,18 @@ public partial class SpeedTestWindow
     {
         InitializeComponent();
 
+        // SaeidP Sp2: GO / STOP wired straight to the view model (no
+        // CanExecute-gated command in the way of stopping).
+        btnStart.Click += (_, _) => ViewModel?.StartRequest();
+        btnStop.Click += (_, _) => ViewModel?.StopRequest();
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape)
+            {
+                ViewModel?.StopRequest();
+            }
+        };
+
         rdoSelected.Checked += (_, _) => SetScope(SpeedTestViewModel.Scope.Selected);
         rdoAll.Checked += (_, _) => SetScope(SpeedTestViewModel.Scope.AllInGroup);
         rdoChoose.Checked += (_, _) =>
@@ -65,10 +77,6 @@ public partial class SpeedTestWindow
             this.Bind(ViewModel, vm => vm.SelectedHistory, v => v.gridHistory.SelectedItem)
                 .DisposeWith(disposables);
 
-            this.BindCommand(ViewModel, vm => vm.StartCmd, v => v.btnStart)
-                .DisposeWith(disposables);
-            this.BindCommand(ViewModel, vm => vm.StopCmd, v => v.btnStop)
-                .DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.CheckAllCmd, v => v.btnCheckAll)
                 .DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.CheckNoneCmd, v => v.btnCheckNone)

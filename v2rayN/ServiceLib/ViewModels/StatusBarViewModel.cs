@@ -450,6 +450,12 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
 
         var result = await Task.Run(ConnectionHandler.RunAvailabilityCheck);
+        // SaeidP Sp2: a failed availability check is the "On fail" trigger of
+        // the optional clean-IP auto-rotate (OFF unless the user turned it on).
+        if (result.Time <= 0)
+        {
+            _ = CleanIpAutoRotateService.Instance.NotifyFailureAsync();
+        }
         var msg = string.Format(ResUI.TestMeOutput, result.Time, result.Ip);
 
         var ip = result.GetValidIp();
@@ -870,6 +876,7 @@ public partial class StatusBarViewModel : MyReactiveObject
             SetPowerBusy(true, stopping: true);
             try
             {
+                CleanIpAutoRotateService.Instance.OnDisconnected();
                 await CoreManager.Instance.CoreStop();
                 // The system proxy would point at a dead local port and
                 // take the whole machine offline; clear it like app exit.

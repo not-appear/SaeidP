@@ -198,7 +198,7 @@ public partial class SpeedTestViewModel : MyReactiveObject
 
         StartCmd = ReactiveCommand.CreateFromTask(RunAsync,
             this.WhenAnyValue(x => x.IsRunning, running => !running));
-        StopCmd = ReactiveCommand.Create(() => _runCts?.Cancel(),
+        StopCmd = ReactiveCommand.Create(StopRequest,
             this.WhenAnyValue(x => x.IsRunning));
         CheckAllCmd = ReactiveCommand.Create(() => SetAllChecked(true));
         CheckNoneCmd = ReactiveCommand.Create(() => SetAllChecked(false));
@@ -450,6 +450,29 @@ public partial class SpeedTestViewModel : MyReactiveObject
         }
     }
 
+    // SaeidP Sp2: the Speed test window's GO / STOP buttons call these
+    // directly from their Click handlers, so stopping never depends on a
+    // command binding's CanExecute state.
+    public void StartRequest()
+    {
+        if (!IsRunning)
+        {
+            _ = RunAsync();
+        }
+    }
+
+    public void StopRequest()
+    {
+        try
+        {
+            _runCts?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The run already ended and disposed its source.
+        }
+    }
+
     private async Task RunAsync()
     {
         if (IsRunning)
@@ -480,11 +503,12 @@ public partial class SpeedTestViewModel : MyReactiveObject
             }
         }
 
+        var runCts = new CancellationTokenSource();
+        _runCts = runCts;
+        var ct = runCts.Token;
         IsRunning = true;
         GaugeMbps = 0;
         GaugePhase = string.Empty;
-        _runCts = new CancellationTokenSource();
-        var ct = _runCts.Token;
         ProgressMax = ids.Count;
         ProgressValue = 0;
         var tester = new OoklaSpeedTester(_config!);
@@ -541,6 +565,10 @@ public partial class SpeedTestViewModel : MyReactiveObject
                     ct);
                 done++;
                 ProgressValue = done;
+                if (ct.IsCancellationRequested)
+                {
+                    break;
+                }
             }
             StatusText = ct.IsCancellationRequested
                 ? $"Stopped. {done}/{ids.Count} config(s) done; finished results are in History."
@@ -556,8 +584,11 @@ public partial class SpeedTestViewModel : MyReactiveObject
             GaugeMbps = 0;
             GaugePhase = string.Empty;
             IsRunning = false;
-            _runCts?.Dispose();
-            _runCts = null;
+            if (ReferenceEquals(_runCts, runCts))
+            {
+                _runCts = null;
+            }
+            runCts.Dispose();
         }
     }
 

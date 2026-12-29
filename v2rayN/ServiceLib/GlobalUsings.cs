@@ -50,6 +50,7 @@ global using ServiceLib.Services.Resilient; // SaeidP S9: resilient sub update +
 global using ServiceLib.Services.CoreRouting; // SaeidP S10: auto protocol -> core routing
 global using ServiceLib.Services.DirectExceptions;
 global using ServiceLib.Services.SubCategories;
+global using ServiceLib.Services.CleanIp; // SaeidP Sp2: clean IP scanner
 global using ServiceLib.Services.CfDialMode; // SaeidP: reversible Cloudflare dialMode preset
 global using ServiceLib.Services.LeakGuard; // SaeidP: DNS/IPv6 leak guard
 global using ServiceLib.Services.Favorites; // SaeidP S28: Favorites // SaeidP S25: subscription categories // SaeidP S21: «استثناهای مستقیم»
@@ -58,3 +59,4 @@ global using ServiceLib.Services.SpeedTest; // SaeidP S32: download+upload speed
 global using ServiceLib.Services.SelfUpdate; // SaeidP S33: in-app self-update
 global using SaeidP.SelfUpdate; // SaeidP S33: shared with AmazTool
 global using SQLite;
+global using ServiceLib.Services.NetPresets; // SaeidP Sp2: live network presets

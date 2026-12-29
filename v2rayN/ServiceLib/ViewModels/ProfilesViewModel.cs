@@ -1608,7 +1608,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             }
             else
             {
-                EnqueueSpeedTestResult(result);
+                EnqueueSpeedTestResult(result, generation);
             }
             await Task.CompletedTask;
         });
@@ -1641,19 +1641,43 @@ public partial class ProfilesViewModel : MyReactiveObject
         while (_speedTestQueue.TryDequeue(out _))
         {
         }
-        foreach (var service in _activeSpeedtestServices.Keys)
+        foreach (var service in _activeSpeedtestServices.Keys.ToList())
         {
-            service.ExitLoop();
+            // SaeidP Sp2: one run's failing ExitLoop must not leave the
+            // remaining runs or the Stop button state untouched.
+            try
+            {
+                service.ExitLoop();
+            }
+            catch (Exception ex)
+            {
+                Logging.SaveLog(nameof(ProfilesViewModel), ex);
+            }
         }
         IsSpeedTesting = false;
     }
 
-    private readonly ConcurrentQueue<SpeedTestResult> _speedTestQueue = new();
+    private readonly ConcurrentQueue<(SpeedTestResult Result, int Generation)> _speedTestQueue = new();
     private int _speedTestFlushScheduled;
 
-    private void EnqueueSpeedTestResult(SpeedTestResult result)
+    private void DrainSpeedTestQueue()
     {
-        _speedTestQueue.Enqueue(result);
+        var generation = Volatile.Read(ref _speedTestGeneration);
+        while (_speedTestQueue.TryDequeue(out var queued))
+        {
+            // SaeidP Sp2: a row result that raced with Stop is dropped here
+            // too, so nothing can land in the grid after the button.
+            if (queued.Generation != generation)
+            {
+                continue;
+            }
+            _ = SetSpeedTestResult(queued.Result);
+        }
+    }
+
+    private void EnqueueSpeedTestResult(SpeedTestResult result, int generation)
+    {
+        _speedTestQueue.Enqueue((result, generation));
         if (Interlocked.Exchange(ref _speedTestFlushScheduled, 1) != 0)
         {
             return;
@@ -1663,10 +1687,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             await Task.Delay(100);
             RxSchedulers.MainThreadScheduler.Schedule(() =>
             {
-                while (_speedTestQueue.TryDequeue(out var queued))
-                {
-                    _ = SetSpeedTestResult(queued);
-                }
+                DrainSpeedTestQueue();
                 Interlocked.Exchange(ref _speedTestFlushScheduled, 0);
                 // Anything that arrived while draining gets its own flush.
                 if (!_speedTestQueue.IsEmpty
@@ -1677,10 +1698,7 @@ public partial class ProfilesViewModel : MyReactiveObject
                         await Task.Delay(100);
                         RxSchedulers.MainThreadScheduler.Schedule(() =>
                         {
-                            while (_speedTestQueue.TryDequeue(out var queued))
-                            {
-                                _ = SetSpeedTestResult(queued);
-                            }
+                            DrainSpeedTestQueue();
                             Interlocked.Exchange(ref _speedTestFlushScheduled, 0);
                         });
                     });

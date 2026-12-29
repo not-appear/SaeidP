@@ -44,7 +44,7 @@ internal class UI
         return files.FirstOrDefault()?.TryGetLocalPath();
     }
 
-    public static async Task<string?> SaveFileDialog(string filter)
+    public static async Task<string?> SaveFileDialog(string filter, string? defaultFileName = null)
     {
         var sp = GetStorageProvider();
         if (sp is null)
@@ -53,9 +53,12 @@ internal class UI
         }
 
         // Start async operation to open the dialog.
-        var files = await sp.SaveFilePickerAsync(new FilePickerSaveOptions
+        var options = new FilePickerSaveOptions();
+        if (defaultFileName.IsNotEmpty())
         {
-        });
+            options.SuggestedFileName = defaultFileName;
+        }
+        var files = await sp.SaveFilePickerAsync(options);
 
         return files?.TryGetLocalPath();
     }

@@ -18,6 +18,12 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         if (processService != null)
         {
             _activeCores.TryAdd(processService, 0);
+            // SaeidP Sp2: Stop pressed while this core was still starting:
+            // kill it here and now instead of letting it run on.
+            if (_stopped)
+            {
+                _ = StopCoreAsync(processService);
+            }
         }
         return processService;
     }
@@ -38,6 +44,9 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     // in as each test finishes; this only adds a throttled x/y line.
     private StreamingProgress? _progress;
 
+    /// <summary>Test seam: called with the run's token as soon as a run starts.</summary>
+    public Action<CancellationToken>? RunStarted { get; init; }
+
     public Task RunLoop(ESpeedActionType actionType, List<ProfileItem> selecteds, CancellationToken ct = default)
     {
         CancellationTokenSource runCts;
@@ -48,12 +57,44 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
             _runCtsList.Add(runCts);
         }
+        if (_stopped)
+        {
+            SafeCancel(runCts);
+        }
+        try
+        {
+            RunStarted?.Invoke(runCts.Token);
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+        }
 
         return RunLoopAsync(actionType, selecteds, runCts);
     }
 
     // SaeidP S19: set by ExitLoop so cleanup phases can bail out at once.
     private volatile bool _stopped;
+
+    public bool IsStopped => _stopped;
+
+    private static void SafeCancel(CancellationTokenSource cts)
+    {
+        try
+        {
+            cts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Ignored: the run already finished and disposed its source.
+        }
+        catch (Exception ex)
+        {
+            // SaeidP Sp2: a throwing cancellation callback of one run must
+            // never stop Stop from cancelling the other runs / the cores.
+            Logging.SaveLog(_tag, ex);
+        }
+    }
 
     public void ExitLoop()
     {
@@ -67,21 +108,24 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             counter = listToCancel.Count;
         }
 
+        // SaeidP Sp2: cancel every run, each independently guarded (a
+        // callback throwing from one source used to abort the loop and
+        // leave the remaining runs and the UI button untouched).
         foreach (var cts in listToCancel)
+        {
+            SafeCancel(cts);
+        }
+
+        foreach (var core in _activeCores.Keys.ToList())
         {
             try
             {
-                cts.Cancel();
+                _ = StopCoreAsync(core);
             }
-            catch (ObjectDisposedException)
+            catch (Exception ex)
             {
-                // Ignored
+                Logging.SaveLog(_tag, ex);
             }
-        }
-
-        foreach (var core in _activeCores.Keys)
-        {
-            _ = StopCoreAsync(core);
         }
 
         if (counter > 0)
@@ -161,7 +205,8 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         try
         {
             // PattN: inside the try, so that a failed lookup of the stored profiles is logged and shown as the run's failure
-            lstAether = await AetherCandidates().TakeAsync(actionType, lstSelected);
+            lstAether = await AetherCandidates().TakeAsync(actionType, lstSelected, ct);
+            ct.ThrowIfCancellationRequested();
             // SaeidP: Custom profiles cannot batch into one generated
             // config; test them one core each after the rest.
             lstCustom = lstSelected.Where(it => it.ConfigType == EConfigType.Custom).ToList();
@@ -246,6 +291,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
     private async Task<List<ServerTestItem>> GetClearItem(ESpeedActionType actionType, List<ProfileItem> selecteds)
     {
+        var ct = CancellationToken.None;
         var ids = selecteds.Where(it => !it.IndexId.IsNullOrEmpty())
             .Select(it => it.IndexId)
             .ToList();
@@ -278,9 +324,9 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
         //clear test result
         await SetTestResultAsync(lstSelected, actionType, ResUI.Speedtesting).ConfigureAwait(false);
-        if (_stopped)
+        if (_stopped || ct.IsCancellationRequested)
         {
-            throw new OperationCanceledException();
+            throw new OperationCanceledException(ct);
         }
 
         if (lstSelected.Count > 1 && (actionType == ESpeedActionType.Speedtest || actionType == ESpeedActionType.Mixedtest))
@@ -297,7 +343,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         {
             // SaeidP S19: after Stop the grid drops these by generation
             // anyway; walking every untested row only delays the unwind.
-            if (message == ResUI.SpeedtestingSkip && _stopped)
+            if (_stopped)
             {
                 return;
             }
@@ -426,6 +472,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 return false;
             }
             var responseTime = await GetTcpingTime(address, port, ct);
+            ct.ThrowIfCancellationRequested();
             ProfileExManager.Instance.SetTestDelay(it.IndexId, responseTime);
             await UpdateFunc(it.IndexId, responseTime.ToString());
             completedIds.TryAdd(it.IndexId, 0);
@@ -462,6 +509,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 try
                 {
                     var responseTime = await GetTcpingTime(item.Address, item.Port, innerCt);
+                    innerCt.ThrowIfCancellationRequested();
 
                     ProfileExManager.Instance.SetTestDelay(item.IndexId, responseTime);
                     await UpdateFunc(item.IndexId, responseTime.ToString());
@@ -497,6 +545,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         List<ServerTestItem> lstFailed = [];
         foreach (var lst in lstTest)
         {
+            ct.ThrowIfCancellationRequested();
             var ret = await RunRealPingAsync(lst, completedIds, ct);
             if (ret == false)
             {
@@ -601,6 +650,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         List<ServerTestItem> lstFailed = [];
         foreach (var lst in lstTest)
         {
+            ct.ThrowIfCancellationRequested();
             var ret = await RunUdpTestAsync(lst, completedIds, ct);
             if (ret == false)
             {
@@ -750,6 +800,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             handler.ConnectTimeout = Global.LocalFetch;
             using var client = new HttpClient(handler, false);
             responseTime = await ConnectionHandler.GetRealPingTime(client, ct);
+            ct.ThrowIfCancellationRequested();
 
             ProfileExManager.Instance.SetTestDelay(it.IndexId, responseTime);
             await UpdateFunc(it.IndexId, responseTime.ToString());
@@ -762,6 +813,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                     DisposeHandler = false,
                 };
                 var ipInfo = await ConnectionHandler.GetIPInfo(downloadHandle, ct);
+                ct.ThrowIfCancellationRequested();
                 var ipStr = ipInfo?.ToString() ?? Global.None;
                 ProfileExManager.Instance.SetTestIpInfo(it.IndexId, ipStr);
                 await UpdateIpInfoFunc(it.IndexId, ipStr);
@@ -802,6 +854,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         };
         await downloadHandle.DownloadDataAsync(url, async (success, msg) =>
         {
+            if (linkedCt.IsCancellationRequested)
+            {
+                return;
+            }
             decimal.TryParse(msg, out var dec);
             if (dec > 0)
             {
@@ -809,6 +865,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             }
             await UpdateFunc(it.IndexId, "", msg);
         }, linkedCt);
+        linkedCt.ThrowIfCancellationRequested();
         completedIds.TryAdd(it.IndexId, 0);
     }
 
@@ -830,6 +887,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             // Ignore
         }
 
+        ct.ThrowIfCancellationRequested();
         ProfileExManager.Instance.SetTestDelay(it.IndexId, responseTime);
         await UpdateFunc(it.IndexId, responseTime.ToString());
         completedIds.TryAdd(it.IndexId, 0);
@@ -905,6 +963,12 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
     private async Task UpdateFunc(string indexId, string delay, string speed = "")
     {
+        // SaeidP Sp2: after Stop no per-row result may reach the grid or
+        // be persisted as a fresh message, even if a worker is unwinding.
+        if (_stopped && indexId.IsNotEmpty())
+        {
+            return;
+        }
         await _updateFunc?.Invoke(new() { IndexId = indexId, Delay = delay, Speed = speed });
         if (indexId.IsNotEmpty() && speed.IsNotEmpty())
         {
@@ -1014,7 +1078,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         {
             var webProxy = new WebProxy($"socks5://{Global.Loopback}:{port}");
             var delay = await ConnectionHandler.GetRealPingTime(webProxy, _config.SpeedTestItem.SpeedPingTestUrl, left(), token);
-            await ShowAetherDelay(it, new AetherTestResult(delay));
+            await ShowAetherDelay(it, new AetherTestResult(delay), token);
             delayShown = true;
             try
             {
@@ -1047,7 +1111,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         }, ct);
         if (!delayShown)
         {
-            await ShowAetherDelay(it, result);
+            await ShowAetherDelay(it, result, ct);
             await ShowAetherIpInfo(it, result.Delay, null, ct);
         }
         if (withSpeedTest && !speedDone)
@@ -1064,7 +1128,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         var delay = await AetherDelayTester.ReachabilityAsync(it.Profile, ct);
         await ShowAetherDelay(it, delay == AetherDelayTester.Untested
             ? AetherTestResult.Untested(ResUI.SpeedtestingSkip)
-            : new AetherTestResult(delay));
+            : new AetherTestResult(delay), ct);
         completedIds.TryAdd(it.IndexId, 0);
     }
 
@@ -1072,8 +1136,9 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     /// PattN: stores and shows what an Aether test gave. An untested row shows why, never "0" (critique 24); 0 is stored,
     /// which the list shows as nothing once it reads the results again.
     /// </summary>
-    private async Task ShowAetherDelay(ServerTestItem it, AetherTestResult result)
+    private async Task ShowAetherDelay(ServerTestItem it, AetherTestResult result, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         ProfileExManager.Instance.SetTestDelay(it.IndexId, result.Delay);
         await UpdateFunc(it.IndexId, result.IsUntested ? result.Reason ?? ResUI.SpeedtestingSkip : result.Delay.ToString());
     }
@@ -1089,6 +1154,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 DisposeHandler = true,
             };
             var ipInfo = await ConnectionHandler.GetIPInfo(downloadHandle, ct);
+            ct.ThrowIfCancellationRequested();
             var ipStr = ipInfo?.ToString() ?? Global.None;
             ProfileExManager.Instance.SetTestIpInfo(it.IndexId, ipStr);
             await UpdateIpInfoFunc(it.IndexId, ipStr);

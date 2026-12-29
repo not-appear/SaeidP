@@ -1,4 +1,4 @@
-<base:WindowBase
+﻿<base:WindowBase
     x:Class="v2rayN.Views.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -255,6 +255,10 @@
                                         Header="{x:Static resx:ResUI.menuRegionalPresetsChina}" />
                                 </MenuItem>
                                 <MenuItem
+                                    x:Name="menuCleanIps"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="Clean Cloudflare IPs…" />
+                                <MenuItem
                                     x:Name="menuBackupAndRestore"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuBackupAndRestore}" />
@@ -313,24 +317,6 @@
                                             VerticalAlignment="Center"
                                             Kind="VolumeHigh" />
                                         <TextBlock Text="{x:Static resx:ResUI.menuPromotion}" />
-                                    </StackPanel>
-                                </MenuItem.Header>
-                            </MenuItem>
-                        </Menu>
-                        <Separator />
-                        <!--  PattN: Donate, after the Telegram channel, opens the window of PattN's donation wallets  -->
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
-                            <MenuItem
-                                x:Name="menuDonate"
-                                Padding="{StaticResource MarginLeftRight8}"
-                                AutomationProperties.Name="{x:Static resx:ResUI.menuDonate}">
-                                <MenuItem.Header>
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            Margin="{StaticResource MarginRight8}"
-                                            VerticalAlignment="Center"
-                                            Kind="Heart" />
-                                        <TextBlock Text="{x:Static resx:ResUI.menuDonate}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                             </MenuItem>

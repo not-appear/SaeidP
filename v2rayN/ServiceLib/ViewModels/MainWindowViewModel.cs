@@ -833,6 +833,11 @@ public partial class MainWindowViewModel : MyReactiveObject
                         ? "Reload: core running after retry"
                         : "Reload: core still not running after retry");
                 }
+                // SaeidP Sp2: auto-rotate "On fail" — the core did not come up.
+                if (!CoreManager.Instance.IsCoreRunning && StatusBarViewModel.IsPowerEnabled)
+                {
+                    _ = CleanIpAutoRotateService.Instance.NotifyFailureAsync();
+                }
                 // SaeidP: a failed start must not leave the system proxy
                 // pointing at a dead local port.
                 await SysProxyHandler.UpdateSysProxy(_config, !CoreManager.Instance.IsCoreRunning);
@@ -885,6 +890,16 @@ public partial class MainWindowViewModel : MyReactiveObject
             // SaeidP: the power button now shows the real process state;
             // stay busy only when a queued reload is about to run.
             StatusBarViewModel.RefreshPowerState();
+            // SaeidP Sp2: optional clean-IP auto-rotate follows the real core
+            // state — started when the core runs, stopped when it does not.
+            if (CoreManager.Instance.IsCoreRunning)
+            {
+                CleanIpAutoRotateService.Instance.OnConnected();
+            }
+            else
+            {
+                CleanIpAutoRotateService.Instance.OnDisconnected();
+            }
             if (!_hasNextReloadJob)
             {
                 StatusBarViewModel.SetPowerBusy(false);

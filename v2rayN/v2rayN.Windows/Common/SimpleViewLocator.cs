@@ -30,6 +30,8 @@ public class SimpleViewLocator : IViewLocator
         Register<PerAppPickerViewModel, PerAppPickerWindow>(); // SaeidP
         Register<DirectExceptionsViewModel, DirectExceptionsWindow>(); // SaeidP S21
         Register<CfDialModeViewModel, CfDialModeWindow>(); // SaeidP (SaeidPG layer)
+        Register<CleanIpViewModel, CleanIpWindow>(); // SaeidP Sp2: clean IP scanner
+        Register<PresetPickerViewModel, PresetPickerWindow>(); // SaeidP Sp2: ↻ live presets picker
         Register<DiagnosticsViewModel, DiagnosticsWindow>(); // SaeidP S7
         Register<ProfilesSelectViewModel, ProfilesSelectWindow>();
         Register<ProfilesViewModel, ProfilesView>();

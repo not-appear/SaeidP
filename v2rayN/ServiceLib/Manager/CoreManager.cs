@@ -391,6 +391,8 @@ public class CoreManager
     // PattN: CoreStop's own work, from inside a turn
     private async Task CoreStopInTurn()
     {
+        // SaeidP Sp2: leaving/disconnecting cancels any clean-IP auto-rotate timer.
+        CleanIpAutoRotateService.Instance.Stop();
         // PattN: no TUN runs from here on (IsTunRunning, TunInterface)
         _tunProcess = null;
         _tunInterface = null;

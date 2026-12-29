@@ -1,4 +1,4 @@
-<reactiveui:ReactiveUserControl
+﻿<reactiveui:ReactiveUserControl
     x:Class="v2rayN.Views.ProfilesView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -361,6 +361,17 @@
                     ToolTip="Speed test (download + upload)…">
                     <materialDesign:PackIcon VerticalAlignment="Center" Kind="Gauge" />
                 </Button>
+                <!--  SaeidP Sp2: shared Clean Cloudflare IP scanner (scan once, apply with 1 click)  -->
+                <Button
+                    x:Name="btnCleanIp"
+                    Width="30"
+                    Height="30"
+                    Margin="{StaticResource MarginLeftRight4}"
+                    AutomationProperties.Name="Clean Cloudflare IP scanner"
+                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    ToolTip="Clean Cloudflare IP scanner…">
+                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Radar" />
+                </Button>
                 </StackPanel>
             </Grid>
             <Grid>
@@ -413,6 +424,10 @@
                             x:Name="menuCfDialMode"
                             Height="{StaticResource MenuItemHeight}"
                             Header="Cloudflare dialMode preset…" />
+                        <MenuItem
+                            x:Name="menuCleanIp"
+                            Height="{StaticResource MenuItemHeight}"
+                            Header="Clean Cloudflare IPs…" />
                         <MenuItem
                             x:Name="menuCopyServer"
                             Height="{StaticResource MenuItemHeight}"

@@ -1,4 +1,4 @@
-<base:WindowBase
+﻿<base:WindowBase
     x:Class="v2rayN.Views.AddServerAetherWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -146,6 +146,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -161,12 +162,25 @@
                     <TextBox
                         x:Name="txtMasqueSni"
                         Grid.Column="1"
-                        Width="400"
+                        Width="360"
                         Margin="{StaticResource Margin4}"
                         Style="{StaticResource DefTextBox}" />
+                    <!--  SaeidP Sp2: ↻ live Aether SNI presets from GitHub (shared with SaeidPG)  -->
+                    <Button
+                        x:Name="btnPickMasqueSni"
+                        Grid.Column="2"
+                        Width="34"
+                        Height="34"
+                        Margin="{StaticResource MarginLeftRight4}"
+                        VerticalAlignment="Center"
+                        FontSize="15"
+                        ToolTip="Refresh from GitHub and pick a live Aether SNI name"
+                        Content="↻"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" />
                     <TextBlock
                         Grid.Row="1"
                         Grid.Column="1"
+                        Grid.ColumnSpan="2"
                         Width="400"
                         Margin="{StaticResource MarginLeftRight8}"
                         HorizontalAlignment="Left"

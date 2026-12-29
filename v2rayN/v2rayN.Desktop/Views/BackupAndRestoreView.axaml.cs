@@ -28,7 +28,7 @@ public partial class BackupAndRestoreView : ReactiveUserControl<BackupAndRestore
 
     private async void MenuLocalBackup_Click(object? sender, RoutedEventArgs e)
     {
-        var fileName = await UI.SaveFileDialog("Zip|*.zip");
+        var fileName = await UI.SaveFileDialog("Zip|*.zip", BackupAndRestoreViewModel.BackupFileNameSuggestion());
         if (fileName.IsNullOrEmpty())
         {
             return;

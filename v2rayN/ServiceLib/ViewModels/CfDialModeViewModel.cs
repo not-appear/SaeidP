@@ -47,6 +47,12 @@ public partial class CfDialModeViewModel : MyReactiveObject, ICloseable
 
     public string Mode2Defaults => $"IPv6 {CfDialModePreset.DefaultIpv6} · dialMode oob.0 · finalMask/ECH/fingerprint kept";
 
+    public string Ipv4Hint => $"Cloudflare IPv4 address to dial (default {CfDialModePreset.Ipv4DecoyServer}). Blank uses the default.";
+
+    public string DecoyHint => $"Decoy domain used as Decoy222.auto.<domain> (default {CfDialModePreset.Ipv4DecoyDomain}). Blank uses the default; ↻ lists the live domains.";
+
+    public string Ipv6Hint => $"Cloudflare IPv6 address to dial (default {CfDialModePreset.DefaultIpv6}). Blank uses the default.";
+
     public bool IsModified { get; private set; }
 
     public bool SelectedChanged { get; private set; }
@@ -89,13 +95,16 @@ public partial class CfDialModeViewModel : MyReactiveObject, ICloseable
         var normalized = CfDialModePreset.NormalizedMode(mode);
         IsMode1 = normalized != CfDialModePreset.ModeIpv6Oob;
         IsMode2 = !IsMode1;
-        Ipv4 = ipv4 ?? string.Empty;
-        DecoyDomain = domain ?? string.Empty;
-        Ipv6 = ipv6 ?? string.Empty;
+        // SaeidP Sp2: pre-fill the effective values (not blank boxes) so the
+        // dialog shows what will actually be saved; a blank still resolves to
+        // the same default on save.
+        Ipv4 = CfDialModePreset.ResolvedIpv4(ipv4);
+        DecoyDomain = CfDialModePreset.ResolvedDecoyDomain(domain);
+        Ipv6 = CfDialModePreset.ResolvedIpv6(ipv6);
         ErrorText = string.Empty;
     }
 
-    private async Task SaveAsync()
+    public async Task SaveAsync()
     {
         ErrorText = string.Empty;
         var mode = IsMode2 ? CfDialModePreset.ModeIpv6Oob : CfDialModePreset.ModeIpv4Decoy;

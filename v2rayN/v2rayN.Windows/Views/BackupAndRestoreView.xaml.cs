@@ -26,7 +26,7 @@ public partial class BackupAndRestoreView
 
     private void MenuLocalBackup_Click(object sender, RoutedEventArgs e)
     {
-        if (UI.SaveFileDialog(out var fileName, "Zip|*.zip") != true)
+        if (UI.SaveFileDialog(out var fileName, "Zip|*.zip", BackupAndRestoreViewModel.BackupFileNameSuggestion()) != true)
         {
             return;
         }

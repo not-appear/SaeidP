@@ -49,11 +49,13 @@ public sealed class AetherTestCandidates(
     /// session is refused, as PattNG fails the test of such a profile.
     /// </para>
     /// </summary>
-    public async Task<List<ServerTestItem>> TakeAsync(ESpeedActionType actionType, List<ServerTestItem> items)
+    public async Task<List<ServerTestItem>> TakeAsync(ESpeedActionType actionType, List<ServerTestItem> items,
+        CancellationToken ct = default)
     {
         var taken = new List<ServerTestItem>();
         foreach (var item in items)
         {
+            ct.ThrowIfCancellationRequested();
             if (actionType == ESpeedActionType.Tcping
                     ? item.ConfigType == EConfigType.Aether
                     : await LeavesTheBatchAsync(item))

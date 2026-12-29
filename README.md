@@ -12,6 +12,6 @@
    - **DNS / IPv6 leak guard** — TUN DNS hijack rule enforced ahead of catch-all rules, DNS module queries proxied, IPv6 status verified.
    - **In-app updater** pointed to `not-appear/SaeidP/releases/latest` (asset digest SHA-256 verified).
 
-- Version: **8.0.6-Sp1**
+- Version: **8.0.6-Sp2**
 - Upstream base: `patterniha/PattN` `8.0.6-P56` (`928e7b9b`)
 - Repository: https://github.com/not-appear/SaeidP

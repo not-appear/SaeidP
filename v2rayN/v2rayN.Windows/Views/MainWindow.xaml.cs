@@ -25,7 +25,7 @@ public partial class MainWindow
         PreviewKeyDown += MainWindow_PreviewKeyDown;
         menuSettingsSetUWP.Click += MenuSettingsSetUWP_Click;
         menuPromotion.Click += MenuPromotion_Click;
-        menuDonate.Click += MenuDonate_Click;
+        menuCleanIps.Click += MenuCleanIps_Click;
         menuClose.Click += MenuClose_Click;
         menuCheckUpdate.Click += MenuCheckUpdate_Click;
         btnNewUpdate.Click += MenuCheckUpdate_Click;
@@ -257,10 +257,23 @@ public partial class MainWindow
         ProcUtils.ProcessStart(Utils.Base64Decode(Global.PromotionUrl));
     }
 
-    private void MenuDonate_Click(object sender, RoutedEventArgs e)
+    // SaeidP Sp2: Clean Cloudflare IP scanner from the main menu — scans once,
+    // results live in the shared cache, one click applies to the active
+    // config or its subscription.
+    private async void MenuCleanIps_Click(object sender, RoutedEventArgs e)
     {
-        // PattN: the window of PattN's donation wallets
-        new DonateWindow { Owner = this }.ShowDialog();
+        var config = ConfigTextHandler.Config;
+        var profile = config.IndexId.IsNotEmpty()
+            ? await ConfigDbQuery.GetProfileItem(config.IndexId)
+            : null;
+        var subId = profile?.Subid.IsNotEmpty() == true ? profile!.Subid : config.SubIndexId;
+        var sub = subId.IsNotEmpty() ? await ConfigDbQuery.GetSubItem(subId) : null;
+        var vm = new CleanIpViewModel(profile, sub);
+        await AppManager.Instance.WindowDialog.ShowDialogAsync(vm);
+        if (vm.Applied && ViewModel?.ProfilesViewModel != null)
+        {
+            await ViewModel.ProfilesViewModel.RefreshServers();
+        }
     }
 
     private void MenuSettingsSetUWP_Click(object sender, RoutedEventArgs e)

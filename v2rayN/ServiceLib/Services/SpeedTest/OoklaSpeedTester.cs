@@ -52,6 +52,12 @@ public sealed class OoklaSpeedTester(Config config)
                 (text, mbps, phase) => onProgress?.Invoke(new Progress(done, items.Count,
                     $"{done + 1}/{items.Count}  {profile.Remarks} — {text}", mbps, phase)), ct);
             done++;
+            // SaeidP Sp2: Stop during a test ends the run here; a cancelled
+            // measurement is not written as a new History row.
+            if (ct.IsCancellationRequested)
+            {
+                break;
+            }
             if (row != null)
             {
                 row.TestedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();

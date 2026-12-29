@@ -200,6 +200,11 @@ public class JsonUtils
     }
 }
 
+[JsonSerializable(typeof(ServiceLib.Services.CleanIp.CleanIpScanCache))]
+[JsonSerializable(typeof(ServiceLib.Services.CleanIp.CleanIpResult))]
+[JsonSerializable(typeof(List<ServiceLib.Services.CleanIp.CleanIpResult>))]
+[JsonSerializable(typeof(ServiceLib.Services.CleanIp.CleanIpSettings))]
+[JsonSerializable(typeof(ServiceLib.Services.NetPresets.NetworkPresetsDocument))]
 [JsonSerializable(typeof(Config))]
 [JsonSerializable(typeof(RulesItem))]
 [JsonSerializable(typeof(ProfileItem))]

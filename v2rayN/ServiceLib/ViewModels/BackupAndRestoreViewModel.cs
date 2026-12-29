@@ -3,7 +3,19 @@ namespace ServiceLib.ViewModels;
 public partial class BackupAndRestoreViewModel : MyReactiveObject
 {
     private readonly string _guiConfigs = "guiConfigs";
-    private static string BackupFileName => $"backup_{DateTime.Now:yyyyMMddHHmmss}.zip";
+    // SaeidP Sp2: SaeidP's backup name — SaeidP_Backup_YYYY-MM-DD_HH-mm.zip
+    // (no '/' because Windows file names forbid it). Restoring reads any zip
+    // the user picks, so older backup_*.zip files stay restorable.
+    public const string BackupFilePrefix = "SaeidP_Backup_";
+
+    public static string BackupFileNameAt(DateTime now, int collision = 0)
+        => $"{BackupFilePrefix}{now:yyyy-MM-dd_HH-mm}{(collision > 0 ? $"_{collision}" : string.Empty)}.zip";
+
+    /// <summary>The suggested file name for the Save dialog (the new format).</summary>
+    public static string BackupFileNameSuggestion(DateTime? now = null)
+        => BackupFileNameAt(now ?? DateTime.Now);
+
+    private static string BackupFileName => BackupFileNameSuggestion();
 
     public ReactiveCommand<RxVoid, RxVoid> RemoteBackupCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> RemoteRestoreCmd { get; }
@@ -125,8 +137,13 @@ public partial class BackupAndRestoreViewModel : MyReactiveObject
             return;
         }
 
-        //backup first
-        var fileBackup = Utils.GetBackupPath(BackupFileName);
+        //backup first (unique name if one for this minute exists already)
+        var now = DateTime.Now;
+        var fileBackup = Utils.GetBackupPath(BackupFileNameAt(now));
+        for (var collision = 1; File.Exists(fileBackup) && collision < 100; collision++)
+        {
+            fileBackup = Utils.GetBackupPath(BackupFileNameAt(now, collision));
+        }
         var result = await CreateZipFileFromDirectory(fileBackup);
         if (result)
         {
