@@ -220,13 +220,16 @@ public sealed class AppManager
     /// </summary>
     public CoreRouting.CoreChoice GetCoreChoice(ProfileItem? profileItem, EConfigType eConfigType)
     {
-        // SaeidP S31: a translatable Decoy222 profile cannot run on Xray
-        // on Windows at all; sing-box runs it with tls.spoof. This wins
-        // over user/Settings picks, which could only fail.
-        if (Decoy222Logic.IsSpoofableHere(profileItem))
+        // SaeidP S31: a translatable Decoy222 profile runs on sing-box with
+        // tls.spoof. SaeidP Sp5: only in proxy mode (TUN off) and as
+        // administrator — with TUN on, or without administrator rights, it
+        // goes straight to Xray with its dialMode unchanged, like upstream
+        // PattN (sing-box's WinDivert beside a TUN tunnel can crash Windows).
+        if (Decoy222Logic.IsSpoofableHere(profileItem)
+            && Decoy222Logic.UseSingboxSpoof(CurrentConfig, Utils.IsAdministrator()))
         {
             return new CoreRouting.CoreChoice(ECoreType.sing_box,
-                "Decoy222 SNI spoofing runs on sing-box (tls.spoof) on Windows");
+                "Decoy222 SNI spoofing runs on sing-box (tls.spoof) on Windows in proxy mode as administrator");
         }
         var item = CurrentConfig.CoreTypeItem?.FirstOrDefault(it => it.ConfigType == eConfigType);
         return CoreRouting.Resolve(profileItem?.CoreType, item?.CoreType, eConfigType,

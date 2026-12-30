@@ -134,14 +134,14 @@ public class SpeedTestLogicTests
             Remarks = "decoy",
             DialMode = "Decoy222.auto.example.com",
         };
-        // On this (Linux) test host Decoy222 is supported by Xray, so
-        // the guard only bites on Windows/macOS; assert the platform
-        // rule instead of a fixed answer.
-        var reason = SpeedTestLogic.UnsupportedReason(decoyCustom, isAdministrator: true);
+        // On this (Linux) test host Decoy222 is supported by Xray, so the
+        // guard (macOS only since Sp5) does not bite here; assert the
+        // platform rule instead of a fixed answer.
+        var reason = SpeedTestLogic.UnsupportedReason(decoyCustom);
         await (reason != null == Decoy222Logic.IsUnsupportedPlatform()).Should().BeTrue();
 
         var aether = new ProfileItem { ConfigType = EConfigType.Aether, Remarks = "aether" };
-        await SpeedTestLogic.UnsupportedReason(aether, isAdministrator: true)!
+        await SpeedTestLogic.UnsupportedReason(aether)!
             .Contains("Aether").Should().BeTrue();
 
         var plain = new ProfileItem
@@ -151,7 +151,7 @@ public class SpeedTestLogicTests
             Address = "example.test",
             Port = 443,
         };
-        await (SpeedTestLogic.UnsupportedReason(plain, isAdministrator: false) == null)
+        await (SpeedTestLogic.UnsupportedReason(plain) == null)
             .Should().BeTrue();
     }
 

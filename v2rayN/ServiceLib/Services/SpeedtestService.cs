@@ -168,10 +168,11 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
     {
         ct.ThrowIfCancellationRequested();
         var lstSelected = await GetClearItem(actionType, selecteds);
-        // SaeidP S28: Decoy222 configs cannot start a core on Windows;
-        // report them as unsupported at once instead of launching a
-        // core Xray refuses (which read as a hang / -1). Delay -1 is
-        // persisted so sorting and smart select treat them as failed.
+        // SaeidP S28: on a platform whose Xray refuses a Decoy222 dialMode
+        // (macOS only since Sp5; Xray v26.12.27 runs it on Windows) report
+        // them as unsupported at once instead of launching a core Xray
+        // refuses (which read as a hang / -1). Delay -1 is persisted so
+        // sorting and smart select treat them as failed.
         var lstDecoy = lstSelected.Where(it => Decoy222Logic.IsUnsupportedHere(it.Profile)).ToList();
         if (lstDecoy.Count > 0)
         {
@@ -183,20 +184,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             await SetTestResultAsync(lstDecoy, actionType, Decoy222Logic.UnsupportedTestText)
                 .ConfigureAwait(false);
         }
-        // SaeidP S31: spoofable Decoy222 tests through sing-box tls.spoof,
-        // which needs administrator (WinDivert); without it say so plainly
-        // instead of a false -1/hang. No delay is persisted for this.
-        if (!Utils.IsAdministrator())
-        {
-            var lstSpoof = lstSelected
-                .Where(it => Decoy222Logic.IsSpoofableHere(it.Profile)).ToList();
-            if (lstSpoof.Count > 0)
-            {
-                lstSelected = lstSelected.Except(lstSpoof).ToList();
-                await SetTestResultAsync(lstSpoof, actionType, Decoy222Logic.AdminTestText)
-                    .ConfigureAwait(false);
-            }
-        }
+        // SaeidP Sp5: no administrator filter here any more. A translatable
+        // Decoy222 profile runs through sing-box tls.spoof only in proxy mode
+        // as administrator; without administrator rights (or with TUN on) it
+        // is tested through Xray with its dialMode unchanged, like PattN.
         var completedIds = new ConcurrentDictionary<string, byte>();
         // PattN: what needs an Aether core leaves the batch, and is tested one at a time after the rest (design 2.12.1)
         List<ServerTestItem> lstAether = [];

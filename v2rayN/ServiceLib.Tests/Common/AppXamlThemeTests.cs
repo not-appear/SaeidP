@@ -48,6 +48,127 @@ public class AppXamlThemeTests
         await secondaryNames.Contains(secondaryColor!).Should().BeTrue();
     }
 
+    /// <summary>
+    /// SaeidP Sp5: tooltips rendered dark-on-dark (MaterialDesignTheme.ToolTip
+    /// paints Foreground with MaterialDesign.Brush.Background, #0B0F14 here).
+    /// App.xaml now carries its own bright implicit ToolTip style — pin it.
+    /// </summary>
+    [Test]
+    public async Task AppXaml_ToolTipStyle_IsBrightOnDark()
+    {
+        var doc = XDocument.Load(AppXamlPath());
+        var toolTipStyle = doc.Descendants()
+            .Where(e => e.Name.LocalName == "Style")
+            .FirstOrDefault(e => e.Attribute("TargetType")?.Value.Contains("ToolTip", StringComparison.Ordinal) == true);
+        await (toolTipStyle != null).Should().BeTrue();
+
+        var setters = toolTipStyle!.Elements()
+            .Where(e => e.Name.LocalName == "Setter")
+            .ToDictionary(e => e.Attribute("Property")!.Value, e => e.Attribute("Value")?.Value);
+        await setters["Background"].Should().BeEqualTo("#16202B");
+        await setters["Foreground"].Should().BeEqualTo("#E6EDF3");
+        await setters["BorderBrush"].Should().BeEqualTo("#334155");
+        await setters["BorderThickness"].Should().BeEqualTo("1");
+        await setters["Padding"].Should().BeEqualTo("10,6");
+        await setters["TextElement.Foreground"].Should().BeEqualTo("#E6EDF3");
+
+        var template = toolTipStyle.Descendants().FirstOrDefault(e => e.Name.LocalName == "ControlTemplate");
+        await (template != null).Should().BeTrue();
+        var border = template!.Descendants().First(e => e.Name.LocalName == "Border");
+        await border.Attribute("CornerRadius")!.Value.Should().BeEqualTo("8");
+        var presenter = template.Descendants().FirstOrDefault(e => e.Name.LocalName == "ContentPresenter");
+        await (presenter != null).Should().BeTrue();
+        await presenter!.Attributes().Any(a => a.Name.LocalName == "TextElement.Foreground" && a.Value == "#E6EDF3")
+            .Should().BeTrue();
+    }
+
+    /// <summary>
+    /// SaeidP Sp5: the theme's Snackbar style paints text with
+    /// MaterialDesign.Brush.Background (#0B0F14) and caps messages at 568 wide
+    /// and 36 high (SnackbarMessage.ContentMaxHeight). MainWindow's MainSnackbar
+    /// overrides them so long warnings wrap in full on a #18232F surface.
+    /// </summary>
+    [Test]
+    public async Task MainWindow_Snackbar_IsBrightAndWrapsInFull()
+    {
+        var repoRoot = FindRepoRoot();
+        var doc = XDocument.Load(Path.Combine(repoRoot, "v2rayN", "v2rayN.Windows", "Views", "MainWindow.xaml"));
+        var snackbar = doc.Descendants().FirstOrDefault(e => e.Name.LocalName == "Snackbar");
+        await (snackbar != null).Should().BeTrue();
+
+        string? Attr(string localName) => snackbar!.Attributes()
+            .FirstOrDefault(a => a.Name.LocalName == localName)?.Value;
+
+        await (Attr("Name")).Should().BeEqualTo("MainSnackbar");
+        await Attr("Background").Should().BeEqualTo("#18232F");
+        await Attr("Foreground").Should().BeEqualTo("#E6EDF3");
+        await Attr("BorderBrush").Should().BeEqualTo("#334155");
+        await Attr("BorderThickness").Should().BeEqualTo("1");
+        await Attr("CornerRadius").Should().BeEqualTo("8");
+        await Attr("Padding").Should().BeEqualTo("14,10");
+        await Attr("MaxWidth").Should().BeEqualTo("820");
+        await (snackbar!.Attributes().Any(a => a.Name.LocalName == "SnackbarMessage.ContentMaxHeight"
+                                             && a.Name.NamespaceName.Contains("materialdesign", StringComparison.OrdinalIgnoreCase)))
+            .Should().BeTrue();
+    }
+
+    /// <summary>
+    /// SaeidP Sp5: the active/selected row is one seamless band — data cells
+    /// paint no border box of their own, the grid draws no vertical lines and
+    /// the row carries the emerald tint with only top/bottom hairlines.
+    /// </summary>
+    [Test]
+    public async Task ProfilesView_GridRow_IsOneSeamlessBand()
+    {
+        var repoRoot = FindRepoRoot();
+        var doc = XDocument.Load(Path.Combine(repoRoot, "v2rayN", "v2rayN.Windows", "Views", "ProfilesView.xaml"));
+        var grid = doc.Descendants().FirstOrDefault(e => e.Name.LocalName == "DataGrid"
+            && e.Attributes().Any(a => a.Name.LocalName == "Name" && a.Value == "lstProfiles"));
+        await (grid != null).Should().BeTrue();
+        await grid!.Attribute("GridLinesVisibility")?.Value.Should().BeEqualTo("None");
+
+        XElement? StyleOf(string targetType) => grid.Elements()
+            .Where(e => e.Name.LocalName == "DataGrid.Resources")
+            .Elements()
+            .Where(e => e.Name.LocalName == "Style")
+            .FirstOrDefault(e => e.Attribute("TargetType")?.Value == targetType);
+
+        var cell = StyleOf("DataGridCell");
+        await (cell != null).Should().BeTrue();
+        var cellSetters = cell!.Elements().Where(e => e.Name.LocalName == "Setter")
+            .ToDictionary(e => e.Attribute("Property")!.Value, e => e.Attribute("Value")?.Value);
+        await cellSetters["BorderThickness"].Should().BeEqualTo("0");
+        await cellSetters["BorderBrush"].Should().BeEqualTo("Transparent");
+        // no per-cell green border / fill trigger survives
+        await cell.Descendants().Any(e => e.Name.LocalName == "Setter"
+                                         && e.Attribute("Property")?.Value == "BorderBrush"
+                                         && e.Attribute("Value")?.Value != "Transparent")
+            .Should().BeFalse();
+        await cell.Descendants().Any(e => e.Name.LocalName == "Setter"
+                                         && e.Attribute("Property")?.Value == "Background"
+                                         && e.Attribute("Value")?.Value != "Transparent")
+            .Should().BeFalse();
+
+        var row = StyleOf("DataGridRow");
+        await (row != null).Should().BeTrue();
+        var rowXml = row!.ToString();
+        await rowXml.Contains("#1F10B981").Should().BeTrue();   // active band
+        await rowXml.Contains("#2A10B981").Should().BeTrue();   // active + selected
+        await rowXml.Contains("#1B3A31").Should().BeTrue();     // selected only
+        await rowXml.Contains("0,1,0,1").Should().BeTrue();     // top & bottom hairline only
+        await rowXml.Contains("#4010B981").Should().BeTrue();   // subtle emerald hairline on active
+
+        var header = StyleOf("DataGridRowHeader");
+        await (header != null).Should().BeTrue();
+        var headerXml = header!.ToString();
+        await headerXml.Contains("4,0,0,0").Should().BeTrue(); // 4px left accent bar
+        await headerXml.Contains("#10B981").Should().BeTrue();
+        await headerXml.Contains("Transparent").Should().BeTrue(); // sits on the row band
+    }
+
+    private static string AppXamlPath()
+        => Path.Combine(FindRepoRoot(), "v2rayN", "v2rayN.Windows", "App.xaml");
+
     private static Dictionary<string, string[]> ReadMaterialDesignColorEnums(string dllPath)
     {
         var assembly = System.Reflection.Assembly.LoadFrom(dllPath);

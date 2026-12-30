@@ -41,16 +41,20 @@ public partial class ProfileItemModel : ReactiveObject
             : "Cloudflare dialMode preset: Mode 1 (IPv4 Decoy222). Turn it off in the config menu to restore the original values.";
 
     // SaeidP S28/S31: Decoy222 (SNI spoofing) badge in the list.
-    // IsDecoy222 = cannot connect on Windows (Custom/raw, guard);
-    // IsSpoofable = standard config that connects via sing-box tls.spoof.
+    // IsSpoofable = standard config sing-box tls.spoof can run (Windows).
+    // IsDecoy222  = any other Decoy222 profile. Since Sp5 Xray v26.12.27 runs
+    //               DialMode itself on Windows, so the ⚠ warning is shown
+    //               only where the platform core still refuses it (macOS;
+    //               see Decoy222Logic.IsUnsupportedPlatform).
     public bool IsDecoy222 { get; set; }
     public bool IsSpoofable { get; set; }
+    public bool IsDecoyUnsupported => IsDecoy222 && Decoy222Logic.IsUnsupportedPlatform();
 
     public string ConfigTypeDisplay => IsSpoofable ? $"{ConfigType} · SNI"
-        : IsDecoy222 ? $"{ConfigType} ⚠" : ConfigType.ToString();
+        : IsDecoyUnsupported ? $"{ConfigType} ⚠" : ConfigType.ToString();
 
     public string? DecoyToolTip => IsSpoofable ? Decoy222Logic.SpoofBadgeToolTip
-        : IsDecoy222 ? Decoy222Logic.BadgeToolTip : null;
+        : IsDecoyUnsupported ? Decoy222Logic.BadgeToolTip : null;
 
     public string DecoyBadgeText => IsSpoofable
         ? Decoy222Logic.SpoofBadgeText : Decoy222Logic.BadgeText;

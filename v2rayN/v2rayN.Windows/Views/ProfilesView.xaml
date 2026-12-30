@@ -419,7 +419,7 @@
                 VirtualizingPanel.ScrollUnit="Pixel"
                 VirtualizingPanel.VirtualizationMode="Recycling"
                 Focusable="True"
-                GridLinesVisibility="All"
+                GridLinesVisibility="None"
                 HeadersVisibility="All"
                 IsReadOnly="True"
                 RowHeaderWidth="40"
@@ -608,25 +608,70 @@
                 <DataGrid.Resources>
                     <Style BasedOn="{StaticResource MaterialDesignDataGridRow}" TargetType="DataGridRow">
                         <EventSetter Event="MouseDoubleClick" Handler="LstProfiles_MouseDoubleClick" />
-                        <Setter Property="BorderThickness" Value="2" />
-                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <!--  SaeidP Sp5: one seamless row band. A plain row is separated
+                              by a single hairline; the active row is one continuous emerald
+                              tint with a top & bottom emerald hairline (no per-cell boxes).  -->
+                        <Setter Property="BorderThickness" Value="0,0,0,1" />
+                        <Setter Property="BorderBrush" Value="#1E293B" />
+                        <!--  MDIX's MaterialDesignDataGridRow template, without its own
+                              IsMouseOver / IsSelected triggers: those wrote fixed brushes
+                              straight onto DGR_Border over the TemplateBinding Background,
+                              so the row fill could not follow the active/selected states.
+                              Every state is set in the Style.Triggers below.  -->
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type DataGridRow}">
+                                    <Border
+                                        x:Name="DGR_Border"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        SnapsToDevicePixels="True">
+                                        <SelectiveScrollingGrid>
+                                            <SelectiveScrollingGrid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </SelectiveScrollingGrid.ColumnDefinitions>
+                                            <SelectiveScrollingGrid.RowDefinitions>
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="Auto" />
+                                            </SelectiveScrollingGrid.RowDefinitions>
+                                            <DataGridCellsPresenter
+                                                Grid.Column="1"
+                                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                            <DataGridDetailsPresenter
+                                                Grid.Row="1"
+                                                Grid.Column="1"
+                                                Visibility="{TemplateBinding DetailsVisibility}"
+                                                SelectiveScrollingGrid.SelectiveScrollingOrientation="{Binding AreRowDetailsFrozen, ConverterParameter={x:Static SelectiveScrollingOrientation.Vertical}, Converter={x:Static DataGrid.RowDetailsScrollingConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}, FallbackValue=None}" />
+                                            <DataGridRowHeader
+                                                Grid.Row="0"
+                                                Grid.RowSpan="2"
+                                                Grid.Column="0"
+                                                SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical"
+                                                Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Row}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}, FallbackValue=Visible}" />
+                                        </SelectiveScrollingGrid>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
                         <Style.Triggers>
-                            <!--  S33: active = green fill + green border + bold  -->
+                            <!--  hover on a plain row  -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#15202B" />
+                            </Trigger>
+                            <!--  active: one emerald tint band, emerald top/bottom hairline, bold  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#2610B981" />
-                                <Setter Property="BorderBrush" Value="#10B981" />
+                                <Setter Property="Background" Value="#1F10B981" />
+                                <Setter Property="BorderBrush" Value="#4010B981" />
+                                <Setter Property="BorderThickness" Value="0,1,0,1" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
-                            <!--  Selected + active: green fill stays, neutral
-                                  border shows the selection  -->
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsActive}" Value="True" />
-                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter Property="Background" Value="#2610B981" />
-                                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignBody}" />
-                            </MultiDataTrigger>
+                            <!--  selected only: solid emerald-ink band  -->
+                            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True">
+                                <Setter Property="Background" Value="#1B3A31" />
+                            </DataTrigger>
                             <!--  SaeidPG layer: a subtle amber (Mode 1) / cyan (Mode 2) row accent for the CF preset when not active  -->
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
@@ -644,27 +689,39 @@
                                 </MultiDataTrigger.Conditions>
                                 <Setter Property="Background" Value="#1438BDF8" />
                             </MultiDataTrigger>
+                            <!--  hovering the active band lifts it a little  -->
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsActive}" Value="True" />
+                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Background" Value="#2610B981" />
+                            </MultiDataTrigger>
+                            <!--  active + selected: strongest emerald tint, crisp emerald hairline  -->
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsActive}" Value="True" />
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Background" Value="#2A10B981" />
+                                <Setter Property="BorderBrush" Value="#10B981" />
+                            </MultiDataTrigger>
                         </Style.Triggers>
                     </Style>
-                    <!--  S16: themed row header; without these setters the
-                          default template renders white in the dark theme  -->
+                    <!--  SaeidP Sp5: the row header is part of the row band (transparent
+                          background) so the fill runs unbroken from the row number to the
+                          last column; the active row draws one crisp 4px emerald accent
+                          bar on its left edge with a bold emerald number.  -->
                     <Style TargetType="DataGridRowHeader">
-                        <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
+                        <Setter Property="Background" Value="Transparent" />
                         <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
                         <Style.Triggers>
-                            <Trigger Property="IsRowSelected" Value="True">
-                                <Setter Property="Background" Value="#1B3A31" />
-                                <Setter Property="Foreground" Value="#E6EDF3" />
-                                <Setter Property="BorderBrush" Value="#10B981" />
-                            </Trigger>
-                            <!--  S19: green left bar + green number mark the active
-                                  profile; listed after IsRowSelected so the bar and
-                                  number stay green on the blue selected row too  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#2610B981" />
                                 <Setter Property="BorderBrush" Value="#10B981" />
-                                <Setter Property="BorderThickness" Value="5,0,0,0" />
+                                <Setter Property="BorderThickness" Value="4,0,0,0" />
                                 <Setter Property="Foreground" Value="#10B981" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
@@ -672,32 +729,45 @@
                     </Style>
                     <Style BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}" TargetType="DataGridColumnHeader">
                         <EventSetter Event="Click" Handler="LstProfiles_ColumnHeader_Click" />
+                        <!--  SaeidP Sp5: GridLinesVisibility=None (no per-cell lines), so the
+                              header keeps its own hairline under the columns  -->
+                        <Setter Property="BorderBrush" Value="#1E293B" />
+                        <Setter Property="BorderThickness" Value="0,0,0,1" />
                     </Style>
 
-                    <Style BasedOn="{StaticResource MaterialDesignDataGridCell}" TargetType="DataGridCell">
+                    <!--  SaeidP Sp5: data cells never paint a box, fill or border of their
+                          own — the row (fill, hover, selection) and its header (left accent
+                          bar, number) carry every state, so the active/selected row reads as
+                          one continuous band across all columns.  -->
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
+                        <Setter Property="Padding" Value="{Binding RelativeSource={RelativeSource Self}, Path=(materialDesign:DataGridAssist.CellPadding)}" />
                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Setter Property="SnapsToDevicePixels" Value="True" />
+                        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type DataGridCell}">
+                                    <Grid>
+                                        <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True" />
+                                        <ContentPresenter
+                                            Margin="{TemplateBinding Padding}"
+                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
                         <Style.Triggers>
-                            <!--  S33: active cells carry the green fill + bold;
-                                  selection alone is the blue fill; both together
-                                  keep green (row border turns neutral)  -->
+                            <!--  only the bold weight of the active row stays on the cells  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#2610B981" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="#1B3A31" />
-                                <Setter Property="Foreground" Value="#E6EDF3" />
-                                <Setter Property="BorderBrush" Value="#10B981" />
-                            </Trigger>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsActive}" Value="True" />
-                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter Property="Background" Value="#3310B981" />
-                                <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
-                                <Setter Property="FontWeight" Value="Bold" />
-                            </MultiDataTrigger>
                         </Style.Triggers>
                     </Style>
                 </DataGrid.Resources>
@@ -834,7 +904,7 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <!--  SaeidP S28: ⚠ marks Decoy222 configs (cannot connect on Windows)  -->
+                    <!--  SaeidP S28: ⚠ marks a Decoy222 config the platform core refuses (macOS only since Sp5; on Windows Xray runs it)  -->
                     <base:MyDGTextColumn
                         Width="92"
                         Binding="{Binding ConfigTypeDisplay}"
@@ -848,7 +918,7 @@
                                     <DataTrigger Binding="{Binding IsActive}" Value="True">
                                         <Setter Property="FontWeight" Value="Bold" />
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsDecoy222}" Value="True">
+                                    <DataTrigger Binding="{Binding IsDecoyUnsupported}" Value="True">
                                         <Setter Property="Foreground" Value="#F59E0B" />
                                         <Setter Property="FontWeight" Value="Bold" />
                                     </DataTrigger>

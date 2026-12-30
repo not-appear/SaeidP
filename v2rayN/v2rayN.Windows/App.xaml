@@ -56,7 +56,8 @@
             <SolidColorBrush x:Key="MaterialDesignCheckBoxDisabled" Color="#334155" />
             <SolidColorBrush x:Key="MaterialDesignFlatButtonClick" Color="#18232F" />
             <SolidColorBrush x:Key="MaterialDesignDataGridRowHoverBackground" Color="#15202B" />
-            <SolidColorBrush x:Key="MaterialDesignToolTipBackground" Color="#111820" />
+            <!--  SaeidP Sp5: lifted #16202B tooltip surface (was #111820)  -->
+            <SolidColorBrush x:Key="MaterialDesignToolTipBackground" Color="#16202B" />
             <SolidColorBrush x:Key="MaterialDesignToolForeground" Color="#E6EDF3" />
             <SolidColorBrush x:Key="MaterialDesignToolBackground" Color="#111820" />
 
@@ -92,8 +93,14 @@
             <SolidColorBrush x:Key="MaterialDesign.Brush.ComboBox.OutlineBorder" Color="#1E293B" />
             <SolidColorBrush x:Key="MaterialDesign.Brush.ComboBox.OutlineInactiveBorder" Color="#1E293B" />
             <SolidColorBrush x:Key="MaterialDesign.Brush.ComboBox.DropDown.Background" Color="#111820" />
-            <SolidColorBrush x:Key="MaterialDesign.Brush.SnackBar.Background" Color="#111820" />
-            <SolidColorBrush x:Key="MaterialDesign.Brush.ToolTip.Background" Color="#111820" />
+            <!--  SaeidP Sp5: Snackbar surface #18232F with a brighter hover; note
+                  MaterialDesignThemes 5.4.0 has no SnackBar.Foreground key (its
+                  Snackbar style paints Foreground with MaterialDesign.Brush.Background,
+                  which is #0B0F14 here -> dark-on-dark). The MainSnackbar in
+                  MainWindow.xaml therefore sets Foreground="#E6EDF3" itself.  -->
+            <SolidColorBrush x:Key="MaterialDesign.Brush.SnackBar.Background" Color="#18232F" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.SnackBar.MouseOver" Color="#1E2C3B" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ToolTip.Background" Color="#16202B" />
             <SolidColorBrush x:Key="MaterialDesign.Brush.ScrollBar.Foreground" Color="#334155" />
             <SolidColorBrush x:Key="MaterialDesign.Brush.ScrollBar.ActiveBackground" Color="#1E293B" />
             <SolidColorBrush x:Key="MaterialDesign.Brush.Separator.Background" Color="#1E293B" />
@@ -163,6 +170,39 @@
                 TargetType="{x:Type TextBlock}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
                 <Setter Property="Padding" Value="0" />
+            </Style>
+            <!--  SaeidP Sp5: readable ToolTips. MaterialDesignTheme.ToolTip paints the
+                  text with MaterialDesign.Brush.Background (#0B0F14 in this palette) over
+                  #111820, i.e. dark-on-dark on Windows 10. This implicit style replaces
+                  the theme's MaterialDesignToolTip for every ToolTip: a lifted #16202B
+                  surface, bright #E6EDF3 text, a #334155 hairline, 10,6 padding, 8px
+                  corners, and TextElement.Foreground so TextBlocks inside inherit it.  -->
+            <Style TargetType="{x:Type ToolTip}">
+                <Setter Property="Background" Value="#16202B" />
+                <Setter Property="Foreground" Value="#E6EDF3" />
+                <Setter Property="BorderBrush" Value="#334155" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="TextElement.Foreground" Value="#E6EDF3" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type ToolTip}">
+                            <Border
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                                <ContentPresenter
+                                    Margin="{TemplateBinding Padding}"
+                                    Content="{TemplateBinding ContentControl.Content}"
+                                    ContentStringFormat="{TemplateBinding ContentControl.ContentStringFormat}"
+                                    ContentTemplate="{TemplateBinding ContentControl.ContentTemplate}"
+                                    TextElement.Foreground="#E6EDF3" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
             <Style TargetType="{x:Type TextElement}">
                 <Setter Property="FontWeight" Value="Regular" />

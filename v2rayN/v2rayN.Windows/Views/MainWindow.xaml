@@ -495,7 +495,25 @@
                             </TabItem>
                         </TabControl>
                     </Grid>
-                    <materialDesign:Snackbar x:Name="MainSnackbar" MessageQueue="{materialDesign:MessageQueue}" />
+                    <!--  SaeidP Sp5: the theme's Snackbar style paints its text with
+                          MaterialDesign.Brush.Background (#0B0F14) and caps every message
+                          at 568 wide / 36 high (SnackbarMessage.ContentMaxHeight), which
+                          cut long warnings off with an ellipsis. The instance overrides
+                          give it the #18232F surface, bright #E6EDF3 text, a #334155
+                          hairline, 8px corners, 14,10 padding and up to 820 wide with
+                          wrapped, untruncated multi-line text.  -->
+                    <materialDesign:Snackbar
+                        x:Name="MainSnackbar"
+                        Padding="14,10"
+                        MaxWidth="820"
+                        Background="#18232F"
+                        BorderBrush="#334155"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Foreground="#E6EDF3"
+                        MessageQueue="{materialDesign:MessageQueue}"
+                        TextElement.Foreground="#E6EDF3"
+                        materialDesign:SnackbarMessage.ContentMaxHeight="400" />
                 </Grid>
             </DockPanel>
         </Grid>

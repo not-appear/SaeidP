@@ -238,19 +238,17 @@ public static class SpeedTestLogic
     }
 
     // Why this config cannot be speed-tested here, or null when it can.
-    // Mirrors the delay test: guarded Decoy222 never launches a core,
-    // spoofable Decoy222 needs administrator (WinDivert). Aether needs
-    // its own session core with a different lifecycle; it is reported
-    // plainly instead of being measured wrong.
-    public static string? UnsupportedReason(ProfileItem profile, bool isAdministrator)
+    // Mirrors the delay test: a guarded Decoy222 profile (macOS only since
+    // Sp5 — Xray v26.12.27 runs Decoy222 on Windows) never launches a core.
+    // A Decoy222 profile runnable here goes through sing-box tls.spoof (proxy
+    // mode as administrator) or straight to Xray, whichever the routing
+    // picks. Aether needs its own session core with a different lifecycle;
+    // it is reported plainly instead of being measured wrong.
+    public static string? UnsupportedReason(ProfileItem profile)
     {
         if (Decoy222Logic.IsUnsupportedHere(profile))
         {
             return Decoy222Logic.UnsupportedTestText;
-        }
-        if (!isAdministrator && Decoy222Logic.IsSpoofableHere(profile))
-        {
-            return Decoy222Logic.AdminTestText;
         }
         if (profile.ConfigType == EConfigType.Aether)
         {

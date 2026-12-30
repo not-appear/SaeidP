@@ -2,8 +2,9 @@ namespace ServiceLib.Tests.Services;
 
 // SaeidP S28: Decoy222 detection — DialMode field, Custom config file
 // content, and the generated-config scan behind the Reload guard.
-// Platform gating (Windows/macOS only) is not asserted here: the test
-// host may be Linux, where Decoy222 is legitimately supported.
+// Platform gating is not asserted with fixed values here: the test host may
+// be Linux (Decoy222 supported by Xray, and IsUnsupportedPlatform macOS-only
+// since Sp5), so the tests compare against the platform predicates.
 public class Decoy222LogicTests
 {
     [Test]
@@ -68,7 +69,7 @@ public class Decoy222LogicTests
     {
         if (!Decoy222Logic.IsUnsupportedPlatform())
         {
-            // Linux test host: Decoy222 is supported, guard stays off.
+            // Linux/Windows test host: Decoy222 is supported by Xray, guard stays off.
             await Decoy222Logic.FindUnsupportedInContext(new CoreConfigContext
             {
                 Node = new ProfileItem { DialMode = "Decoy222.auto.chatgpt.com" },
@@ -108,8 +109,73 @@ public class Decoy222LogicTests
     {
         var message = Decoy222Logic.UnsupportedMessage("my-node");
         await message.Contains("my-node").Should().BeTrue();
-        await message.Contains("Linux/Android").Should().BeTrue();
+        await message.Contains("macOS").Should().BeTrue();
         await message.Contains("running core was left untouched").Should().BeTrue();
+    }
+
+    // SaeidP Sp5: Xray v26.12.27 runs dialMode Decoy222 on Linux, Android and
+    // Windows; the "unsupported here" guard is macOS-only.
+    [Test]
+    public async Task UnsupportedPlatform_IsMacOsOnly()
+    {
+        await Decoy222Logic.IsUnsupportedPlatform().Should().BeEqualTo(OperatingSystem.IsMacOS());
+        await Decoy222Logic.IsUnsupportedPlatform().Should().BeFalse();
+        var standard = new ProfileItem
+        {
+            ConfigType = EConfigType.VLESS,
+            Address = "188.114.99.0",
+            Port = 443,
+            Network = "ws",
+            StreamSecurity = "tls",
+            DialMode = "Decoy222.auto.chatgpt.com",
+        };
+        await Decoy222Logic.IsUnsupportedHere(standard).Should().BeEqualTo(OperatingSystem.IsMacOS());
+    }
+
+    // SaeidP Sp5: sing-box tls.spoof (WinDivert) is used strictly in proxy mode
+    // as administrator on Windows; every other case leaves the profile to Xray
+    // (streamSettings.sockopt.dialMode unchanged, like upstream PattN).
+    [Test]
+    public async Task SingboxSpoof_OnlyWindowsProxyModeAdministrator()
+    {
+        await Decoy222Logic.UseSingboxSpoof(isWindows: true, tunEnabled: false, isAdministrator: true)
+            .Should().BeTrue();
+        await Decoy222Logic.UseSingboxSpoof(isWindows: true, tunEnabled: true, isAdministrator: true)
+            .Should().BeFalse();
+        await Decoy222Logic.UseSingboxSpoof(isWindows: true, tunEnabled: false, isAdministrator: false)
+            .Should().BeFalse();
+        await Decoy222Logic.UseSingboxSpoof(isWindows: true, tunEnabled: true, isAdministrator: false)
+            .Should().BeFalse();
+        await Decoy222Logic.UseSingboxSpoof(isWindows: false, tunEnabled: false, isAdministrator: true)
+            .Should().BeFalse();
+        await Decoy222Logic.UseSingboxSpoof(isWindows: false, tunEnabled: true, isAdministrator: true)
+            .Should().BeFalse();
+    }
+
+    // The safety rule: WinDivert (sing-box tls.spoof) and TUN must never be
+    // emitted together — whenever the sing-box route is chosen, TUN is off;
+    // with TUN on the route is Xray (which handles Decoy222 itself) or refused.
+    [Test]
+    public async Task SingboxSpoof_IsNeverChosenWithTunOn()
+    {
+        foreach (var isWindows in new[] { false, true })
+        {
+            foreach (var isAdministrator in new[] { false, true })
+            {
+                var chosen = Decoy222Logic.UseSingboxSpoof(isWindows, tunEnabled: true, isAdministrator);
+                await chosen.Should().BeFalse();
+            }
+        }
+    }
+
+    [Test]
+    public async Task UseSingboxSpoof_ConfigOverload_ReadsTunSwitch()
+    {
+        var config = new Config { TunModeItem = new TunModeItem() };
+        await Decoy222Logic.UseSingboxSpoof(config, isAdministrator: true)
+            .Should().BeEqualTo(OperatingSystem.IsWindows());
+        config.TunModeItem.EnableTun = true;
+        await Decoy222Logic.UseSingboxSpoof(config, isAdministrator: true).Should().BeFalse();
     }
 
     // SaeidP S31: Windows SNI spoofing via sing-box tls.spoof.

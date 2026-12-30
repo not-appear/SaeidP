@@ -790,10 +790,12 @@ public partial class MainWindowViewModel : MyReactiveObject
             }
 
             // SaeidP S28: Decoy222 guard — Xray refuses any generated
-            // config containing a Decoy222 outbound on Windows/macOS
-            // (selected config, group child, chain hop, custom/ECH
-            // outbound). Refuse here, before LoadCore stops anything:
-            // a running core keeps running on its previous config.
+            // config containing a Decoy222 outbound on macOS only (since
+            // Sp5 Windows Xray v26.12.27 runs dialMode itself and the
+            // guard is off; selected config, group child, chain hop,
+            // custom/ECH outbound all checked). Refuse here, before
+            // LoadCore stops anything: a running core keeps running on its
+            // previous config.
             var decoy = Decoy222Logic.FindUnsupportedInContext(allResult.MainResult.Context)
                         ?? Decoy222Logic.FindUnsupportedInContext(allResult.PreSocksResult?.Context);
             if (decoy != null)
@@ -805,22 +807,29 @@ public partial class MainWindowViewModel : MyReactiveObject
                 return;
             }
 
-            // SaeidP S31: translatable Decoy222 connects via sing-box
-            // tls.spoof (WinDivert) — proxy mode + administrator only.
-            // Refuse before LoadCore so TUN cannot crash Windows and a
-            // running core keeps running.
+            // SaeidP Sp5: sing-box tls.spoof (WinDivert) is chosen only in
+            // proxy mode as administrator (Decoy222Logic.UseSingboxSpoof, in
+            // AppManager.GetCoreChoice). This is the last line of defence: a
+            // sing-box context carrying a Decoy222 spoof profile must never
+            // start with TUN on (WinDivert beside a TUN tunnel can crash
+            // Windows) or without administrator rights. With TUN on, or no
+            // administrator, the profile is routed to Xray instead
+            // (streamSettings.sockopt.dialMode unchanged, like upstream
+            // PattN), so this guard should not be reached.
             var spoof = Decoy222Logic.FindSpoofableInContext(allResult.MainResult.Context)
                         ?? Decoy222Logic.FindSpoofableInContext(allResult.PreSocksResult?.Context);
-            if (spoof != null && allResult.MainResult.Context.IsTunEnabled)
+            var spoofOnSingbox = spoof != null
+                && allResult.MainResult.Context.RunCoreType == ECoreType.sing_box;
+            if (spoofOnSingbox && allResult.MainResult.Context.IsTunEnabled)
             {
-                NoticeManager.Instance.SendMessageAndEnqueue(Decoy222Logic.TunMessage(spoof.Remarks));
-                Logging.SaveLog($"SNI spoof guard: reload refused with TUN on, {spoof.Remarks} ({spoof.IndexId})");
+                NoticeManager.Instance.SendMessageAndEnqueue(Decoy222Logic.TunMessage(spoof!.Remarks));
+                Logging.SaveLog($"SNI spoof guard: reload refused, sing-box spoof with TUN on, {spoof.Remarks} ({spoof.IndexId})");
                 return;
             }
-            if (spoof != null && !Utils.IsAdministrator())
+            if (spoofOnSingbox && !Utils.IsAdministrator())
             {
-                NoticeManager.Instance.SendMessageAndEnqueue(Decoy222Logic.AdminMessage(spoof.Remarks));
-                Logging.SaveLog($"SNI spoof guard: reload refused without administrator, {spoof.Remarks} ({spoof.IndexId})");
+                NoticeManager.Instance.SendMessageAndEnqueue(Decoy222Logic.AdminMessage(spoof!.Remarks));
+                Logging.SaveLog($"SNI spoof guard: reload refused, sing-box spoof without administrator, {spoof.Remarks} ({spoof.IndexId})");
                 return;
             }
 

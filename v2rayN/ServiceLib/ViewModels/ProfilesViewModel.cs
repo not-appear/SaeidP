@@ -1338,11 +1338,12 @@ public partial class ProfilesViewModel : MyReactiveObject
             return;
         }
 
-        // SaeidP S28: Decoy222 guard — refuse before changing the
-        // default or reloading, so a running core keeps running and no
-        // core is started with a config Xray will refuse on Windows.
-        // (A group containing a Decoy222 child is caught in Reload,
-        // where the generated config is known.)
+        // SaeidP S28: Decoy222 guard for platforms whose Xray refuses
+        // the dialMode (macOS) — refuse before changing the default or
+        // reloading, so a running core keeps running. On Windows Xray
+        // runs Decoy222 itself (v26.12.27), so nothing is blocked there.
+        // (A group containing a blocked child is caught in Reload, where
+        // the generated config is known.)
         if (Decoy222Logic.IsUnsupportedHere(item))
         {
             NoticeManager.Instance.SendMessageAndEnqueue(
@@ -1351,21 +1352,12 @@ public partial class ProfilesViewModel : MyReactiveObject
             return;
         }
 
-        // SaeidP S31: translatable Decoy222 connects via sing-box
-        // tls.spoof — proxy mode + administrator only; refuse before
-        // switching the default so nothing is disturbed.
-        if (Decoy222Logic.IsSpoofableHere(item) && _config.TunModeItem.EnableTun)
-        {
-            NoticeManager.Instance.SendMessageAndEnqueue(Decoy222Logic.TunMessage(item.Remarks));
-            Logging.SaveLog($"SNI spoof guard: connect refused with TUN on for {item.Remarks} ({item.IndexId})");
-            return;
-        }
-        if (Decoy222Logic.IsSpoofableHere(item) && !Utils.IsAdministrator())
-        {
-            NoticeManager.Instance.SendMessageAndEnqueue(Decoy222Logic.AdminMessage(item.Remarks));
-            Logging.SaveLog($"SNI spoof guard: connect refused without administrator for {item.Remarks} ({item.IndexId})");
-            return;
-        }
+        // SaeidP Sp5: no TUN / administrator block here any more. A
+        // translatable Decoy222 profile is routed to sing-box tls.spoof
+        // only in proxy mode as administrator (Decoy222Logic.UseSingboxSpoof,
+        // in AppManager.GetCoreChoice); with TUN on, or without
+        // administrator rights, it goes straight to Xray with its dialMode
+        // unchanged — exactly as upstream PattN behaves.
 
         if (await ConfigTextHandler.SetDefaultServerIndex(indexId) == 0)
         {

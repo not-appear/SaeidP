@@ -87,7 +87,7 @@ public sealed class OoklaSpeedTester(Config config)
             await ReadCustomContentAsync(profile, ct));
         row.ConnectedNetwork = _connectedNetwork;
 
-        var unsupported = SpeedTestLogic.UnsupportedReason(profile, Utils.IsAdministrator());
+        var unsupported = SpeedTestLogic.UnsupportedReason(profile);
         if (unsupported != null)
         {
             row.Status = unsupported;

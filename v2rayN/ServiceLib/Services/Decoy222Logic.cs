@@ -1,10 +1,10 @@
 namespace ServiceLib.Services;
 
 // SaeidP S28: Decoy222 guard. dialMode "Decoy222.*" (SNI spoofing with a
-// decoy ClientHello) works in Xray only on Linux and Android; on
-// Windows/macOS Xray refuses the whole configuration and the core fails
-// to start (Saeid hit this in S27 selecting such a config: the running
-// core died with it).
+// decoy ClientHello) worked in Xray only on Linux and Android; on
+// Windows/macOS that Xray refused the whole configuration and the core
+// failed to start (Saeid hit this in S27 selecting such a config: the
+// running core died with it).
 //
 // SaeidP S31: standard Decoy222 configs (VLESS/Trojan, TLS, ws/httpupgrade/
 // raw/grpc, decoy SNI in the dialMode) now CONNECT on Windows through
@@ -18,21 +18,30 @@ namespace ServiceLib.Services;
 // guard remains for them (and on macOS): badged, connect refused before
 // any core is stopped, smart select / auto-fallback skip, delay tests
 // report unsupported. Config data is never touched either way.
+//
+// SaeidP Sp5: the sing-box tls.spoof route is now used strictly in proxy
+// mode (TUN off) AND as administrator — UseSingboxSpoof below. With TUN
+// on, or without administrator rights, a Decoy222 profile is NOT blocked
+// any more: it goes straight to Xray with streamSettings.sockopt.dialMode
+// unchanged, exactly as upstream PattN routes it. The bundled
+// patterniha/Xray-core v26.12.27 runs Decoy222 on Windows itself (no
+// root; its own WinDivert only when elevated and needed), so the S28
+// "Xray refuses it on Windows" guard is now macOS-only
+// (IsUnsupportedPlatform). If Xray still refuses a configuration, its
+// own concise error is shown in the snackbar instead.
 public static class Decoy222Logic
 {
     public const string BadgeText = "Decoy222 ⚠";
 
     public const string BadgeToolTip =
-        "Decoy222 (SNI spoofing) works only on Linux/Android — Xray refuses it on Windows, so this config cannot connect here. It is kept unchanged for your phone.";
+        "Decoy222 (SNI spoofing) is not supported on macOS — Xray refuses its dialMode here, so this config cannot connect on this computer. It is kept unchanged for your phone/Windows.";
 
     public const string SpoofBadgeText = "SNI spoof";
 
     public const string SpoofBadgeToolTip =
-        "Decoy222 (SNI spoofing): on Windows this config connects through sing-box with a decoy SNI (proxy mode, run SaeidP as administrator; not with TUN).";
+        "Decoy222 (SNI spoofing): on Windows this config connects with a decoy SNI — through sing-box tls.spoof in proxy mode as administrator, otherwise directly through Xray (dialMode, also with TUN on).";
 
     public const string UnsupportedTestText = "⚠ Decoy222";
-
-    public const string AdminTestText = "⚠ SNI: run as administrator";
 
     /// <summary>sing-box tls.spoof_method default (BPB recommends wrong-ack / wrong-md5 for Iran).</summary>
     public const string SpoofMethod = "wrong-ack";
@@ -48,13 +57,31 @@ public static class Decoy222Logic
            + "Restart SaeidP as administrator, keep TUN off, then connect.";
 
     public static string UnsupportedMessage(string? remarks)
-        => $"⚠ \"{remarks}\" uses Decoy222 (SNI spoofing), which works only on Linux/Android. "
-           + "Xray refuses it on Windows, so it was not connected and the running core was left untouched. "
-           + "The config is kept unchanged for your phone.";
+        => $"⚠ \"{remarks}\" uses Decoy222 (SNI spoofing), which works on Linux, Android and Windows — Xray refuses it on macOS, "
+           + "so it was not connected and the running core was left untouched. "
+           + "The config is kept unchanged for your phone/Windows.";
 
-    /// <summary>Xray takes Decoy222 on Linux/Android only.</summary>
+    /// <summary>
+    /// Xray refuses a Decoy222 dialMode on macOS only: the bundled
+    /// patterniha/Xray-core v26.12.27 runs it on Linux, Android and Windows.
+    /// </summary>
     public static bool IsUnsupportedPlatform()
-        => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+        => OperatingSystem.IsMacOS();
+
+    /// <summary>
+    /// SaeidP Sp5: whether a Decoy222 profile is run through sing-box
+    /// tls.spoof (WinDivert packet injection) — only on Windows, in proxy
+    /// mode (TUN off) and as administrator. With TUN on (WinDivert beside
+    /// a TUN tunnel can crash Windows) or without administrator rights the
+    /// profile goes straight to Xray with streamSettings.sockopt.dialMode
+    /// unchanged, like upstream PattN.
+    /// </summary>
+    public static bool UseSingboxSpoof(bool isWindows, bool tunEnabled, bool isAdministrator)
+        => isWindows && !tunEnabled && isAdministrator;
+
+    /// <summary>UseSingboxSpoof for this app: current TUN switch and elevation.</summary>
+    public static bool UseSingboxSpoof(Config config, bool isAdministrator)
+        => UseSingboxSpoof(OperatingSystem.IsWindows(), config.TunModeItem.EnableTun, isAdministrator);
 
     public static bool IsDecoy222DialMode(string? dialMode)
         => dialMode.IsNotEmpty()
@@ -121,7 +148,11 @@ public static class Decoy222Logic
            && IsTranslatable(profile.ConfigType, profile.GetNetwork(),
                profile.StreamSecurity, profile.DialMode);
 
-    /// <summary>Translatable and on Windows, where sing-box spoof (WinDivert) runs it.</summary>
+    /// <summary>
+    /// Translatable Decoy222 profile that sing-box could run with tls.spoof
+    /// on Windows (whether it actually does is UseSingboxSpoof: proxy mode
+    /// and administrator only).
+    /// </summary>
     public static bool IsSpoofableHere(ProfileItem? profile)
         => OperatingSystem.IsWindows() && IsTranslatable(profile);
 
@@ -131,7 +162,8 @@ public static class Decoy222Logic
 
     /// <summary>
     /// First profile in a generated core config that would make Xray
-    /// refuse it on this platform, or null. Covers the selected config,
+    /// refuse it on this platform (macOS — Windows Xray v26.12.27 runs
+    /// Decoy222 itself), or null. Covers the selected config,
     /// policy-group/chain children and prev/next hops (AllProxiesMap),
     /// custom outbound contents and ECH outbounds — any one Decoy222
     /// outbound poisons the whole generated config.
@@ -144,12 +176,12 @@ public static class Decoy222Logic
         }
         foreach (var profile in context.AllProxiesMap.Values)
         {
-            if (IsUnsupportedInContext(profile, context))
+            if (IsUnsupportedInContext(profile))
             {
                 return profile;
             }
         }
-        if (IsUnsupportedInContext(context.Node, context))
+        if (IsUnsupportedInContext(context.Node))
         {
             return context.Node;
         }
@@ -170,14 +202,17 @@ public static class Decoy222Logic
         return null;
     }
 
-    // A translatable Decoy222 profile is fine in a sing-box context (its
-    // outbound carries tls.spoof); in an Xray context it still poisons
-    // the generated config, so the guard keeps refusing it there.
-    private static bool IsUnsupportedInContext(ProfileItem? profile, CoreConfigContext context)
-        => ProfileUsesDecoy222(profile)
-           && !(context.RunCoreType == ECoreType.sing_box && IsSpoofableHere(profile));
+    // Reached only where IsUnsupportedPlatform() is true (macOS), where Xray
+    // refuses any Decoy222 outbound. On Windows nothing is blocked: Xray
+    // v26.12.27 runs dialMode itself, or sing-box tls.spoof translates it.
+    private static bool IsUnsupportedInContext(ProfileItem? profile)
+        => ProfileUsesDecoy222(profile);
 
-    /// <summary>First translatable Decoy222 profile in a context (for TUN/admin checks), or null.</summary>
+    /// <summary>
+    /// First translatable Decoy222 profile in a context, or null. MainWindowViewModel
+    /// uses it for the last-line-of-defence check that a sing-box tls.spoof
+    /// context (WinDivert) never starts with TUN on or without administrator.
+    /// </summary>
     public static ProfileItem? FindSpoofableInContext(CoreConfigContext? context)
     {
         if (context == null || !OperatingSystem.IsWindows())

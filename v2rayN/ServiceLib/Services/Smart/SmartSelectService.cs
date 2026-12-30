@@ -83,8 +83,9 @@ public sealed class SmartSelectService
         try
         {
             var profiles = await ConfigDbQuery.ProfileItems(Config.SubIndexId) ?? [];
-            // SaeidP S28: Decoy222 configs cannot start on Windows;
-            // smart select / auto-fallback never pick or test them.
+            // SaeidP S28: Decoy222 configs a platform core refuses (macOS only
+            // since Sp5 — Xray v26.12.27 runs Decoy222 on Windows); smart
+            // select / auto-fallback never pick or test them.
             profiles = profiles.Where(t => !Decoy222Logic.IsUnsupportedHere(t)).ToList();
             if (profiles.Count == 0)
             {

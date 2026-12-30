@@ -694,7 +694,14 @@ public class CoreManager
 
         if (procService is null or { HasExited: true })
         {
-            throw new Exception(ResUI.FailedToRunCore);
+            // SaeidP Sp5: include the core's own concise error line (e.g. Xray
+            // refusing a dialMode: "Failed to start: ... works only on Linux,
+            // Android and Windows") so it reaches the wrapping snackbar; the
+            // message view still has the full output.
+            var detail = procService is null ? null : await procService.ReadFailureLineAsync();
+            throw new Exception(detail.IsNullOrEmpty()
+                ? ResUI.FailedToRunCore
+                : $"{ResUI.FailedToRunCore}: {detail}");
         }
 
         return procService;
