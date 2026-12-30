@@ -32,6 +32,8 @@ public class SimpleViewLocator : IViewLocator
         Register<CfDialModeViewModel, CfDialModeWindow>(); // SaeidP (SaeidPG layer)
         Register<CleanIpViewModel, CleanIpWindow>(); // SaeidP Sp2: clean IP scanner
         Register<PresetPickerViewModel, PresetPickerWindow>(); // SaeidP Sp2: ↻ live presets picker
+        Register<SaeidPgPasswordViewModel, SaeidPgPasswordWindow>(); // SaeidP Sp6: password-protected SaeidPG backup
+        Register<SaeidPgImportViewModel, SaeidPgImportWindow>(); // SaeidP Sp6: import from SaeidPG (Android) preview
         Register<DiagnosticsViewModel, DiagnosticsWindow>(); // SaeidP S7
         Register<ProfilesSelectViewModel, ProfilesSelectWindow>();
         Register<ProfilesViewModel, ProfilesView>();

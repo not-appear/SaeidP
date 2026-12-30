@@ -1,0 +1,197 @@
+﻿<base:WindowBase
+    x:Class="v2rayN.Views.SaeidPgImportWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:v2rayN.Base"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    Title="Import from SaeidPG (Android)"
+    Width="780"
+    MinWidth="660"
+    SizeToContent="Height"
+    ResizeMode="NoResize"
+    x:TypeArguments="vms:SaeidPgImportViewModel"
+    ShowInTaskbar="False"
+    Style="{StaticResource WindowGlobal}"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+    <Window.Resources>
+        <Style x:Key="CfCard" TargetType="Border">
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="Background" Value="#111820" />
+            <Setter Property="BorderBrush" Value="#1E293B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style x:Key="CfRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="CfCheck" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style x:Key="CfPrimaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="MinWidth" Value="130" />
+            <Setter Property="Background" Value="#10B981" />
+            <Setter Property="Foreground" Value="#04231A" />
+            <Setter Property="BorderBrush" Value="#10B981" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="CfSecondaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="MinWidth" Value="100" />
+            <Setter Property="Background" Value="#111820" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#334155" />
+        </Style>
+        <Style x:Key="CfSectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock
+                x:Name="txtTitle"
+                Margin="0,0,0,4"
+                FontSize="18"
+                FontWeight="SemiBold"
+                Foreground="#F1F5F9"
+                TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="txtSubtitle"
+                Foreground="#94A3B8"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock
+                x:Name="txtError"
+                Margin="0,6,0,4"
+                Foreground="#F87171"
+                TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="txtStatus"
+                Margin="0,0,0,4"
+                Foreground="#FBBF24"
+                TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="txtSafetyNote"
+                Margin="0,0,0,10"
+                Foreground="#94A3B8"
+                TextWrapping="Wrap" />
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button
+                    x:Name="btnImport"
+                    Margin="0,0,10,0"
+                    Content="Import"
+                    IsDefault="True"
+                    Style="{StaticResource CfPrimaryButton}" />
+                <Button
+                    x:Name="btnCancel"
+                    Content="{x:Static resx:ResUI.TbCancel}"
+                    IsCancel="True"
+                    Style="{StaticResource CfSecondaryButton}" />
+            </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer
+            MaxHeight="540"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!--  What the backup holds  -->
+                <Border Margin="0,0,0,10" Style="{StaticResource CfCard}">
+                    <TextBlock
+                        x:Name="txtSummary"
+                        Foreground="#E2E8F0"
+                        TextWrapping="Wrap" />
+                </Border>
+
+                <!--  Scope  -->
+                <Border Margin="0,0,0,10" Style="{StaticResource CfCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CfSectionTitle}" Text="Scope" />
+                        <ComboBox
+                            x:Name="cmbScope"
+                            DisplayMemberPath="Label"
+                            HorizontalAlignment="Stretch"
+                            Style="{StaticResource DefComboBox}" />
+                        <TextBlock
+                            x:Name="txtScopeHint"
+                            Margin="0,6,0,0"
+                            Foreground="#94A3B8"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!--  Mode  -->
+                <Border Margin="0,0,0,10" Style="{StaticResource CfCard}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CfSectionTitle}" Text="Mode" />
+                        <RadioButton
+                            x:Name="rbMerge"
+                            GroupName="importMode"
+                            Style="{StaticResource CfRadio}">
+                            <TextBlock
+                                x:Name="txtMerge"
+                                Foreground="#F1F5F9"
+                                TextWrapping="Wrap" />
+                        </RadioButton>
+                        <RadioButton
+                            x:Name="rbReplace"
+                            GroupName="importMode"
+                            Style="{StaticResource CfRadio}">
+                            <TextBlock
+                                x:Name="txtReplace"
+                                Foreground="#F1F5F9"
+                                TextWrapping="Wrap" />
+                        </RadioButton>
+                    </StackPanel>
+                </Border>
+
+                <!--  Sections  -->
+                <Border Margin="0,0,0,10" Style="{StaticResource CfCard}">
+                    <StackPanel>
+                        <TextBlock
+                            x:Name="txtSectionsTitle"
+                            Style="{StaticResource CfSectionTitle}" />
+                        <CheckBox
+                            x:Name="chkProfiles"
+                            Style="{StaticResource CfCheck}">
+                            <TextBlock
+                                x:Name="txtProfilesLabel"
+                                Foreground="#F1F5F9"
+                                TextWrapping="Wrap" />
+                        </CheckBox>
+                        <CheckBox
+                            x:Name="chkRules"
+                            Style="{StaticResource CfCheck}">
+                            <TextBlock
+                                x:Name="txtRulesLabel"
+                                Foreground="#F1F5F9"
+                                TextWrapping="Wrap" />
+                        </CheckBox>
+                        <CheckBox
+                            x:Name="chkIran"
+                            Margin="0"
+                            Style="{StaticResource CfCheck}">
+                            <TextBlock
+                                x:Name="txtIranLabel"
+                                Foreground="#F1F5F9"
+                                TextWrapping="Wrap" />
+                        </CheckBox>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</base:WindowBase>

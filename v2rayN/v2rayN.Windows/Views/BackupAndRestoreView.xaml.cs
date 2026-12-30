@@ -7,6 +7,18 @@ public partial class BackupAndRestoreView
         InitializeComponent();
         menuLocalBackup.Click += MenuLocalBackup_Click;
         menuLocalRestore.Click += MenuLocalRestore_Click;
+        // SaeidP Sp6: import a SaeidPG Android backup (preview first, then safety backup + import)
+        menuImportSaeidPg.Click += async (_, _) =>
+        {
+            if (UI.OpenFileDialog(out var fileName, "SaeidPG backup (SaeidPG_*.zip)|*.zip|Zip|*.zip|All|*.*") != true)
+            {
+                return;
+            }
+            if (ViewModel != null)
+            {
+                await ViewModel.ImportFromSaeidPgAsync(fileName);
+            }
+        };
 
         this.WhenActivated(disposables =>
         {

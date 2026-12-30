@@ -154,7 +154,10 @@ public class AppXamlThemeTests
         var rowXml = row!.ToString();
         await rowXml.Contains("#1F10B981").Should().BeTrue();   // active band
         await rowXml.Contains("#2A10B981").Should().BeTrue();   // active + selected
-        await rowXml.Contains("#1B3A31").Should().BeTrue();     // selected only
+        await rowXml.Contains("#16232D").Should().BeTrue();     // selected only: calm slate tint (Sp6)
+        await rowXml.Contains("#2D4A5E").Should().BeTrue();     // selected only: quiet steel hairline (Sp6)
+        await rowXml.Contains("#131D27").Should().BeTrue();     // calm plain-row hover (Sp6)
+        await rowXml.Contains("#1B3A31").Should().BeFalse();    // the old bright green selected band is gone
         await rowXml.Contains("0,1,0,1").Should().BeTrue();     // top & bottom hairline only
         await rowXml.Contains("#4010B981").Should().BeTrue();   // subtle emerald hairline on active
 
@@ -164,6 +167,14 @@ public class AppXamlThemeTests
         await headerXml.Contains("4,0,0,0").Should().BeTrue(); // 4px left accent bar
         await headerXml.Contains("#10B981").Should().BeTrue();
         await headerXml.Contains("Transparent").Should().BeTrue(); // sits on the row band
+
+        // Sp6: the column header keeps a crisp right divider plus the bottom hairline
+        var columnHeader = StyleOf("DataGridColumnHeader");
+        await (columnHeader != null).Should().BeTrue();
+        var columnHeaderSetters = columnHeader!.Elements().Where(e => e.Name.LocalName == "Setter")
+            .ToDictionary(e => e.Attribute("Property")!.Value, e => e.Attribute("Value")?.Value);
+        await columnHeaderSetters["BorderThickness"].Should().BeEqualTo("0,0,1,1");
+        await columnHeaderSetters["BorderBrush"].Should().BeEqualTo("#2A3A4E");
     }
 
     private static string AppXamlPath()

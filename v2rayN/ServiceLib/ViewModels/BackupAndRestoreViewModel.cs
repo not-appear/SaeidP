@@ -1,5 +1,7 @@
 namespace ServiceLib.ViewModels;
 
+using ServiceLib.Services.SaeidPgImport;
+
 public partial class BackupAndRestoreViewModel : MyReactiveObject
 {
     private readonly string _guiConfigs = "guiConfigs";
@@ -204,5 +206,77 @@ public partial class BackupAndRestoreViewModel : MyReactiveObject
         // no temporary copy, CompressionLevel.Optimal, keeps the
         // "guiConfigs/<file>" layout every SaeidP/PattN backup has.
         return await BackupArchive.CreateAsync(Utils.GetConfigPath(), fileName);
+    }
+
+    /// <summary>
+    /// SaeidP Sp6: "Import from SaeidPG (Android)" — reads a SaeidPG_*.zip backup (plain or
+    /// password-protected), asks for the password when it is encrypted, shows the preview dialog
+    /// (counts, scope, Merge/Replace, sections) and only then writes to guiNDB.db, after a safety
+    /// backup. Parsing failures leave the database untouched and show the reason in the snackbar.
+    /// </summary>
+    public async Task ImportFromSaeidPgAsync(string fileName)
+    {
+        DisplayOperationMsg();
+        if (fileName.IsNullOrEmpty() || !File.Exists(fileName))
+        {
+            return;
+        }
+        var displayName = Path.GetFileName(fileName);
+        try
+        {
+            DisplayOperationMsg("Reading the SaeidPG backup…");
+            var bytes = await File.ReadAllBytesAsync(fileName);
+            if (bytes.Length == 0)
+            {
+                ShowImportError("The backup file is empty — nothing was imported.");
+                return;
+            }
+
+            var open = SaeidPgBackupReader.Open(bytes, displayName);
+            while (open.Status is SaeidPgOpenStatus.NeedsPassword or SaeidPgOpenStatus.WrongPassword)
+            {
+                var passwordVm = new SaeidPgPasswordViewModel(displayName, open.ErrorMessage);
+                await AppManager.Instance.WindowDialog.ShowDialogAsync(passwordVm);
+                if (!passwordVm.Confirmed)
+                {
+                    DisplayOperationMsg("Import cancelled.");
+                    return;
+                }
+                open = SaeidPgBackupReader.Open(bytes, displayName, passwordVm.Password);
+            }
+            if (open.Status != SaeidPgOpenStatus.Ok || open.Backup == null)
+            {
+                // Parsing failed (or wrong encryption header): zero DB writes, clear error in the snackbar.
+                ShowImportError(open.ErrorMessage ?? "This file could not be read as a SaeidPG backup.");
+                return;
+            }
+
+            var importVm = new SaeidPgImportViewModel(open.Backup);
+            await AppManager.Instance.WindowDialog.ShowDialogAsync(importVm);
+            if (importVm.Result == null)
+            {
+                DisplayOperationMsg("Import cancelled.");
+            }
+            else if (importVm.Result.Success)
+            {
+                DisplayOperationMsg(importVm.Result.Message);
+            }
+            else
+            {
+                DisplayOperationMsg(importVm.Result.Error ?? "Import failed.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog("ImportFromSaeidPg", ex);
+            ShowImportError($"Import failed: {ex.Message}");
+        }
+    }
+
+    private void ShowImportError(string message)
+    {
+        DisplayOperationMsg(message);
+        NoticeManager.Instance.SendMessageEx(message);
+        NoticeManager.Instance.Enqueue(message);
     }
 }

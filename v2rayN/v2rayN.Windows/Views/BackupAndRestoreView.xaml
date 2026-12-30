@@ -253,6 +253,51 @@
                         Style="{StaticResource DefButton}" />
                 </Grid>
             </materialDesign:Card>
+            <!--  SaeidP Sp6: import a SaeidPG Android backup (SaeidPG_*.zip) — preview first, safety backup, then Merge/Replace  -->
+            <materialDesign:Card Width="Auto" Margin="{StaticResource Margin8}">
+                <Grid Margin="{StaticResource Margin8}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition
+                            Width="Auto"
+                            MinWidth="300"
+                            SharedSizeGroup="BackupLabel" />
+                        <ColumnDefinition
+                            Width="Auto"
+                            MinWidth="200"
+                            SharedSizeGroup="BackupButton" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        Margin="{StaticResource Margin8}"
+                        Style="{StaticResource ModuleTitle}"
+                        Text="Import from SaeidPG (Android)" />
+                    <TextBlock
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        Margin="{StaticResource Margin8}"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource ToolbarTextBlock}"
+                        Text="Import a SaeidPG_*.zip backup from the Android phone: subscriptions &amp; server profiles (VLESS/VMess/Trojan/Shadowsocks/Hysteria2/WireGuard/SOCKS/HTTP/Custom/Aether), Own List &amp; routing rules and the Iran preset mode. You see a preview first (counts, All groups or one group, Merge or Replace, sections), a safety backup is made before any write, and Windows-only settings are never touched. Password-protected (SNGENC01) backups are supported."
+                        TextWrapping="Wrap" />
+                    <Button
+                        x:Name="menuImportSaeidPg"
+                        Grid.Row="2"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        Margin="{StaticResource Margin8}"
+                        HorizontalAlignment="Left"
+                        Content="Import from SaeidPG (Android)…"
+                        Style="{StaticResource DefButton}" />
+                </Grid>
+            </materialDesign:Card>
         </StackPanel>
     </DockPanel>
 </reactiveui:ReactiveUserControl>

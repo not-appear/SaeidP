@@ -657,9 +657,9 @@
                             </Setter.Value>
                         </Setter>
                         <Style.Triggers>
-                            <!--  hover on a plain row  -->
+                            <!--  hover on a plain row (calm slate, never competes with Active)  -->
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#15202B" />
+                                <Setter Property="Background" Value="#131D27" />
                             </Trigger>
                             <!--  active: one emerald tint band, emerald top/bottom hairline, bold  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
@@ -668,10 +668,23 @@
                                 <Setter Property="BorderThickness" Value="0,1,0,1" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
-                            <!--  selected only: solid emerald-ink band  -->
+                            <!--  SaeidP Sp6: selected only is a subtle slate tint (not emerald
+                                  ink) with a quiet steel hairline, so the emerald Active row
+                                  always stays the unmistakable hero  -->
                             <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True">
-                                <Setter Property="Background" Value="#1B3A31" />
+                                <Setter Property="Background" Value="#16232D" />
+                                <Setter Property="BorderBrush" Value="#2D4A5E" />
+                                <Setter Property="BorderThickness" Value="0,1,0,1" />
                             </DataTrigger>
+                            <!--  selected-only row hover lifts the slate tint a touch (keeps feedback)  -->
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
+                                    <Condition Binding="{Binding IsActive}" Value="False" />
+                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Background" Value="#1A2A36" />
+                            </MultiDataTrigger>
                             <!--  SaeidPG layer: a subtle amber (Mode 1) / cyan (Mode 2) row accent for the CF preset when not active  -->
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
@@ -729,10 +742,12 @@
                     </Style>
                     <Style BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}" TargetType="DataGridColumnHeader">
                         <EventSetter Event="Click" Handler="LstProfiles_ColumnHeader_Click" />
-                        <!--  SaeidP Sp5: GridLinesVisibility=None (no per-cell lines), so the
-                              header keeps its own hairline under the columns  -->
-                        <Setter Property="BorderBrush" Value="#1E293B" />
-                        <Setter Property="BorderThickness" Value="0,0,0,1" />
+                        <!--  SaeidP Sp5/Sp6: GridLinesVisibility=None (no per-cell lines), so the
+                              header draws its own hairlines: a subtle bottom line plus a crisp
+                              vertical right divider between column headers, so the resize
+                              boundary is visible without hovering  -->
+                        <Setter Property="BorderBrush" Value="#2A3A4E" />
+                        <Setter Property="BorderThickness" Value="0,0,1,1" />
                     </Style>
 
                     <!--  SaeidP Sp5: data cells never paint a box, fill or border of their
