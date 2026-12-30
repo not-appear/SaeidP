@@ -5,9 +5,10 @@ namespace ServiceLib.Common;
 /// Compose theme (Theme.kt) — pure values and state mapping so the WPF/Avalonia
 /// themes and the unit tests share one source of truth.
 ///
-/// Rules:
-///  - background #0B0F14, surface #131922, hairline border #1E2A38;
-///  - emerald #2DD4A0 is reserved strictly for LIVE / CONNECTED status
+/// Rules (SaeidP Sp3 — the same AMOLED Dark + Emerald Mint palette as the
+/// WPF App.xaml resources):
+///  - background #0B0F14, surface/card #111820, hairline border #1E293B;
+///  - emerald #10B981 is the UI accent AND is reserved for LIVE / CONNECTED status
 ///    (connected power circle + border, active pill);
 ///  - warm amber #F59E0B / #FBBF24 means CONNECTING (and the Mode 1 CF marker);
 ///  - muted cool gray #94A3B8 is for protocol/secondary labels.
@@ -15,13 +16,13 @@ namespace ServiceLib.Common;
 public static class SaeidPTheme
 {
     public const string BackgroundHex = "#0B0F14";
-    public const string SurfaceHex = "#131922";
-    public const string SurfaceBorderHex = "#1E2A38";
-    public const string SurfaceHighHex = "#18202B";
-    public const string DividerHex = "#1A2430";
+    public const string SurfaceHex = "#111820";
+    public const string SurfaceBorderHex = "#1E293B";
+    public const string SurfaceHighHex = "#1B2430";
+    public const string DividerHex = "#1E293B";
 
-    public const string EmeraldHex = "#2DD4A0";
-    public const string EmeraldDeepHex = "#0E9F77";
+    public const string EmeraldHex = "#10B981";
+    public const string EmeraldDeepHex = "#059669";
     public const string OnEmeraldHex = "#04231A";
 
     public const string ConnectAmberHex = "#F59E0B";

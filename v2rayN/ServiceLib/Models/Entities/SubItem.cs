@@ -163,6 +163,33 @@ public class SubItem : INotifyPropertyChanged
         set => CategoryCollapsed = !value;
     }
 
+    // SaeidP Sp3: thin colored accent per subscription group (the 8-colour
+    // palette SaeidPG 2.4.9-Spg10 uses for its group borders). Stable for a
+    // given subscription id; never stored, only painted.
+    private static readonly string[] GroupAccentPalette =
+        ["#10B981", "#38BDF8", "#F59E0B", "#A78BFA", "#F472B6", "#22D3EE", "#FB7185", "#818CF8"];
+
+    [Ignore]
+    [JsonIgnore]
+    public string GroupAccentHex
+    {
+        get
+        {
+            var key = Id ?? string.Empty;
+            if (key.Length == 0)
+            {
+                return GroupAccentPalette[0];
+            }
+            uint hash = 2166136261;
+            foreach (var ch in key)
+            {
+                hash ^= ch;
+                hash *= 16777619;
+            }
+            return GroupAccentPalette[(int)(hash % GroupAccentPalette.Length)];
+        }
+    }
+
     private int _categorySort = SubCategoryLogic.UncategorizedSort;
 
     [Ignore]

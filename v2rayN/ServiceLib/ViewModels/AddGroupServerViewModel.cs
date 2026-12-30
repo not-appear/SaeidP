@@ -227,6 +227,20 @@ public partial class AddGroupServerViewModel : MyReactiveObject, ICloseable
 
     private async Task SaveServerAsync()
     {
+        // SaeidP Sp3: a save error is reported, never thrown (see AddServerViewModel).
+        try
+        {
+            await SaveServerCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(AddGroupServerViewModel), ex);
+            NoticeManager.Instance.Enqueue($"Could not save the group: {ex.Message}");
+        }
+    }
+
+    private async Task SaveServerCoreAsync()
+    {
         var remarks = SelectedSource.Remarks;
         if (remarks.IsNullOrEmpty())
         {
@@ -238,7 +252,16 @@ public partial class AddGroupServerViewModel : MyReactiveObject, ICloseable
             NoticeManager.Instance.Enqueue(ResUI.PleaseAddAtLeastOneServer);
             return;
         }
-        SelectedSource.CoreType = CoreType.IsNullOrEmpty() ? ECoreType.Xray : Enum.Parse<ECoreType>(CoreType);
+        var core = ECoreType.Xray;
+        if (CoreType.IsNotEmpty())
+        {
+            if (!Enum.TryParse<ECoreType>(CoreType.Trim(), true, out core) || !Enum.IsDefined(core))
+            {
+                NoticeManager.Instance.Enqueue($"Unknown core type '{CoreType}'. Pick Xray or sing-box.");
+                return;
+            }
+        }
+        SelectedSource.CoreType = core;
         if (SelectedSource.CoreType is not (ECoreType.Xray or ECoreType.sing_box) ||
             SelectedSource.ConfigType is not (EConfigType.ProxyChain or EConfigType.PolicyGroup))
         {

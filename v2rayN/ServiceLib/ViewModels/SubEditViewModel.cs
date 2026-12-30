@@ -98,6 +98,21 @@ public partial class SubEditViewModel : MyReactiveObject, ICloseable
 
     private async Task SaveSubAsync()
     {
+        // SaeidP Sp3: a failing save reports its reason instead of throwing
+        // out of the dialog (see AddServerViewModel).
+        try
+        {
+            await SaveSubCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(SubEditViewModel), ex);
+            NoticeManager.Instance.Enqueue($"Could not save the subscription: {ex.Message}");
+        }
+    }
+
+    private async Task SaveSubCoreAsync()
+    {
         var remarks = SelectedSource.Remarks;
         if (remarks.IsNullOrEmpty())
         {

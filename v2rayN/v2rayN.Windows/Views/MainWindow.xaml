@@ -38,7 +38,13 @@
         Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
         <Grid>
             <DockPanel>
-                <ToolBarTray DockPanel.Dock="Top">
+                <!--  SaeidP Sp3: top toolbar on the AMOLED base with a hairline below  -->
+                <Border
+                    Background="#0B0F14"
+                    BorderBrush="#1E293B"
+                    BorderThickness="0,0,0,1"
+                    DockPanel.Dock="Top">
+                <ToolBarTray>
                     <ToolBar
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
@@ -355,6 +361,7 @@
                             Visibility="Hidden" />
                     </ToolBar>
                 </ToolBarTray>
+                </Border>
 
                 <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Bottom" />
 
@@ -367,14 +374,25 @@
                         </Grid.ColumnDefinitions>
                         <ContentControl x:Name="tabProfiles" Grid.Column="0" />
                         <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" />
+                        <!--  SaeidP Sp3: the right pane sits on a #111820 card with a hairline frame,
+                              matching the profile grid card and the bottom bar cards  -->
+                        <Border
+                            Grid.Column="2"
+                            Margin="0,4,6,0"
+                            Background="#111820"
+                            BorderBrush="#1E293B"
+                            BorderThickness="1"
+                            CornerRadius="12">
                         <TabControl
                             x:Name="tabMain"
-                            Grid.Column="2"
+                            Background="Transparent"
+                            BorderThickness="0"
                             HorizontalContentAlignment="Left">
                             <TabItem x:Name="tabMsgView" Header="{x:Static resx:ResUI.MsgInformationTitle}" />
                             <TabItem x:Name="tabClashProxies" Header="{x:Static resx:ResUI.TbProxies}" />
                             <TabItem x:Name="tabClashConnections" Header="{x:Static resx:ResUI.TbConnections}" />
                         </TabControl>
+                        </Border>
                     </Grid>
                     <Grid x:Name="gridMain1" Visibility="Collapsed">
                         <Grid.RowDefinitions>

@@ -124,7 +124,24 @@ public partial class SubSettingWindow
     {
         if (ViewModel?.IsModified == true)
         {
-            DialogResult = true;
+            TrySetDialogResult();
+        }
+    }
+
+    // SaeidP Sp3: setting DialogResult on a window that is not shown as a dialog
+    // any more (app shutdown, a second close) threw InvalidOperationException.
+    private void TrySetDialogResult()
+    {
+        try
+        {
+            if (IsVisible && DialogResult == null)
+            {
+                DialogResult = true;
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // already closing / not a dialog any more
         }
     }
 
@@ -161,7 +178,7 @@ public partial class SubSettingWindow
     {
         if (ViewModel?.IsModified == true)
         {
-            DialogResult = true;
+            TrySetDialogResult();
         }
         else
         {

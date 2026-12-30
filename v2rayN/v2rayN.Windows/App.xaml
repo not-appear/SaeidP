@@ -10,10 +10,87 @@
             <ResourceDictionary.MergedDictionaries>
                 <materialDesign:BundledTheme
                     BaseTheme="Dark"
-                    PrimaryColor="Blue"
-                    SecondaryColor="Lime" />
+                    PrimaryColor="Teal"
+                    SecondaryColor="Grey" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!--  SaeidP Sp3: AMOLED Dark + Emerald Mint desktop palette.
+                  One coherent set of brushes used by every view and dialog:
+                  base #0B0F14, cards #111820, hairlines #1E293B, emerald
+                  accent #10B981 (light #34D399, dark #059669), text #E6EDF3.
+                  They override MaterialDesign's own brushes (a local entry
+                  wins over the merged theme dictionary) so every control
+                  follows the same palette.  -->
+            <SolidColorBrush x:Key="SaeidBg" Color="#0B0F14" />
+            <SolidColorBrush x:Key="SaeidCard" Color="#111820" />
+            <SolidColorBrush x:Key="SaeidCardAlt" Color="#0E151D" />
+            <SolidColorBrush x:Key="SaeidHairline" Color="#1E293B" />
+            <SolidColorBrush x:Key="SaeidField" Color="#0D141C" />
+            <SolidColorBrush x:Key="SaeidEmerald" Color="#10B981" />
+            <SolidColorBrush x:Key="SaeidEmeraldLight" Color="#34D399" />
+            <SolidColorBrush x:Key="SaeidEmeraldDark" Color="#059669" />
+            <SolidColorBrush x:Key="SaeidOnEmerald" Color="#04231A" />
+            <SolidColorBrush x:Key="SaeidEmeraldTint" Color="#1F10B981" />
+            <SolidColorBrush x:Key="SaeidText" Color="#E6EDF3" />
+            <SolidColorBrush x:Key="SaeidTextMuted" Color="#94A3B8" />
+            <SolidColorBrush x:Key="SaeidAmber" Color="#F59E0B" />
+
+            <SolidColorBrush x:Key="MaterialDesignPaper" Color="#0B0F14" />
+            <SolidColorBrush x:Key="MaterialDesignBackground" Color="#0B0F14" />
+            <SolidColorBrush x:Key="MaterialDesignCardBackground" Color="#111820" />
+            <SolidColorBrush x:Key="MaterialDesignBody" Color="#E6EDF3" />
+            <SolidColorBrush x:Key="MaterialDesignBodyLight" Color="#A8B4C4" />
+            <SolidColorBrush x:Key="MaterialDesignColumnHeader" Color="#94A3B8" />
+            <SolidColorBrush x:Key="MaterialDesignDivider" Color="#1E293B" />
+            <SolidColorBrush x:Key="MaterialDesignToolBarBackground" Color="#0B0F14" />
+            <SolidColorBrush x:Key="MaterialDesignTextBoxBorder" Color="#243244" />
+            <SolidColorBrush x:Key="MaterialDesignTextAreaBorder" Color="#243244" />
+            <SolidColorBrush x:Key="MaterialDesignTextAreaInactiveBorder" Color="#1E293B" />
+            <SolidColorBrush x:Key="MaterialDesignCheckBoxOff" Color="#64748B" />
+            <SolidColorBrush x:Key="MaterialDesignCheckBoxDisabled" Color="#334155" />
+            <SolidColorBrush x:Key="MaterialDesignFlatButtonClick" Color="#18232F" />
+            <SolidColorBrush x:Key="MaterialDesignDataGridRowHoverBackground" Color="#15202B" />
+            <SolidColorBrush x:Key="MaterialDesignToolTipBackground" Color="#111820" />
+            <SolidColorBrush x:Key="MaterialDesignToolForeground" Color="#E6EDF3" />
+            <SolidColorBrush x:Key="MaterialDesignToolBackground" Color="#111820" />
+
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Primary" Color="#10B981" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Primary.Light" Color="#34D399" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Primary.Dark" Color="#059669" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Primary.Foreground" Color="#04231A" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Primary.Light.Foreground" Color="#04231A" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Primary.Dark.Foreground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Secondary" Color="#38BDF8" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Secondary.Light" Color="#7DD3FC" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Secondary.Dark" Color="#0284C7" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Secondary.Foreground" Color="#04231A" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Background" Color="#0B0F14" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Foreground" Color="#E6EDF3" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ForegroundLight" Color="#94A3B8" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Card.Background" Color="#111820" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Card.Border" Color="#1E293B" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ToolBar.Background" Color="#0B0F14" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ToolBar.Item.Background" Color="#0B0F14" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ToolBar.Item.Foreground" Color="#E6EDF3" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.StatusBar.Background" Color="#0B0F14" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.StatusBar.Foreground" Color="#E6EDF3" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.DataGrid.Selected" Color="#1B3A31" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.DataGrid.RowHoverBackground" Color="#15202B" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.DataGrid.Border" Color="#1E293B" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.DataGrid.ColumnHeaderForeground" Color="#94A3B8" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.DataGrid.ButtonPressed" Color="#1B3A31" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.TextBox.OutlineBorder" Color="#1E293B" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.TextBox.OutlineInactiveBorder" Color="#1E293B" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.TextBox.Border" Color="#243244" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.TextBox.FilledBackground" Color="#0E151D" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ComboBox.OutlineBorder" Color="#1E293B" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ComboBox.OutlineInactiveBorder" Color="#1E293B" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ComboBox.DropDown.Background" Color="#111820" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.SnackBar.Background" Color="#111820" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ToolTip.Background" Color="#111820" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ScrollBar.Foreground" Color="#334155" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.ScrollBar.ActiveBackground" Color="#1E293B" />
+            <SolidColorBrush x:Key="MaterialDesign.Brush.Separator.Background" Color="#1E293B" />
             <system:Double x:Key="MenuItemHeight">32</system:Double>
             <system:Double x:Key="StdFontSize">12</system:Double>
             <system:Double x:Key="StdFontSize1">13</system:Double>

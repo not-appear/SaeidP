@@ -36,8 +36,9 @@ public class SaeidPThemeTests
     public async Task Palette_MatchesSaeidPGConstantValues()
     {
         await SaeidPTheme.BackgroundHex.Should().BeEqualTo("#0B0F14");
-        await SaeidPTheme.SurfaceHex.Should().BeEqualTo("#131922");
-        await SaeidPTheme.EmeraldHex.Should().BeEqualTo("#2DD4A0");
+        await SaeidPTheme.SurfaceHex.Should().BeEqualTo("#111820");
+        await SaeidPTheme.SurfaceBorderHex.Should().BeEqualTo("#1E293B");
+        await SaeidPTheme.EmeraldHex.Should().BeEqualTo("#10B981");
         await SaeidPTheme.ConnectAmberHex.Should().BeEqualTo("#F59E0B");
         await SaeidPTheme.ConnectAmberTextHex.Should().BeEqualTo("#FBBF24");
         await SaeidPTheme.MutedGrayHex.Should().BeEqualTo("#94A3B8");

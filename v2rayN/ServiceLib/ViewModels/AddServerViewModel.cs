@@ -552,6 +552,22 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
 
     private async Task SaveServerAsync()
     {
+        // SaeidP Sp3: nothing in the save path may escape as an unhandled
+        // exception (an async void / command exception used to take the
+        // whole dialog — and with it the WPF process — down).
+        try
+        {
+            await SaveServerCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(AddServerViewModel), ex);
+            NoticeManager.Instance.Enqueue($"Could not save the config: {ex.Message}");
+        }
+    }
+
+    private async Task SaveServerCoreAsync()
+    {
         // PattN: what the preset fields hold, first, as the checks below read it; a blank field is the default, none
         SelectedSource.Finalmask = string.IsNullOrWhiteSpace(FinalmaskPreset.Text) ? string.Empty : FinalmaskPreset.Text;
         SelectedSource.CipherSuites = string.IsNullOrWhiteSpace(CipherSuitesPreset.Text) ? string.Empty : CipherSuitesPreset.Text;
@@ -622,13 +638,27 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
         // PattN: TLS settings the Xray-core fork would not apply, or with which it would not connect (PattNG TlsSettingsCheck);
         // the cipherSuites and curvePreferences rules only for a profile Xray runs (X1): the core chosen here, or the one the
         // settings give its type, as AppManager.GetCoreType finds it
-        var runCore = CoreType.IsNullOrEmpty()
+        // SaeidP Sp3: a core type that is not a known core name is refused
+        // with a message instead of letting Enum.Parse throw out of the save
+        // (the WPF dialog then never closed / the app died).
+        ECoreType? chosenCore = null;
+        if (CoreType.IsNotEmpty())
+        {
+            if (!Enum.TryParse<ECoreType>(CoreType.Trim(), true, out var parsedCore)
+                || !Enum.IsDefined(parsedCore))
+            {
+                NoticeManager.Instance.Enqueue($"Unknown core type '{CoreType}'. Pick a core from the list or leave it blank for the automatic choice.");
+                return;
+            }
+            chosenCore = parsedCore;
+        }
+        var runCore = chosenCore is null
             // SaeidP S10: the same auto protocol -> core resolution a connect
             // uses, from this editor's config (not the app-wide one)
             ? CoreRouting.Resolve(SelectedSource.CoreType,
                 _config.CoreTypeItem?.FirstOrDefault(it => it.ConfigType == SelectedSource.ConfigType)?.CoreType,
                 SelectedSource.ConfigType, SelectedSource.GetNetwork()).Core
-            : Enum.Parse<ECoreType>(CoreType);
+            : chosenCore.Value;
         var tlsError = TlsSettingsCheck.Validate(SelectedSource, _config.CoreBasicItem.DefFingerprint, runCore) switch
         {
             ETlsSettingsError.CipherSuitesNeedUnsafe => ResUI.MsgCipherSuitesNeedUnsafe,
@@ -641,7 +671,7 @@ public partial class AddServerViewModel : MyReactiveObject, ICloseable
             NoticeManager.Instance.Enqueue(tlsError);
             return;
         }
-        SelectedSource.CoreType = CoreType.IsNullOrEmpty() ? null : Enum.Parse<ECoreType>(CoreType);
+        SelectedSource.CoreType = chosenCore;
         SelectedSource.AllowInsecure = AllowInsecure ? Global.StringTrue : Global.StringFalse;
         SelectedSource.TargetStrategy = TargetStrategy ?? string.Empty;
         SelectedSource.TargetStrategy = SelectedSource.GetTargetStrategy() ?? string.Empty;

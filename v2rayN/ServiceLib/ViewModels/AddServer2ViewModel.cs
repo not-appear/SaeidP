@@ -51,6 +51,20 @@ public partial class AddServer2ViewModel : MyReactiveObject, ICloseable
 
     private async Task SaveServerAsync()
     {
+        // SaeidP Sp3: a save error is reported, never thrown (see AddServerViewModel).
+        try
+        {
+            await SaveServerCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(AddServer2ViewModel), ex);
+            NoticeManager.Instance.Enqueue($"Could not save the config: {ex.Message}");
+        }
+    }
+
+    private async Task SaveServerCoreAsync()
+    {
         var remarks = SelectedSource.Remarks;
         if (remarks.IsNullOrEmpty())
         {
@@ -63,7 +77,17 @@ public partial class AddServer2ViewModel : MyReactiveObject, ICloseable
             NoticeManager.Instance.Enqueue(ResUI.FillServerAddressCustom);
             return;
         }
-        SelectedSource.CoreType = CoreType.IsNullOrEmpty() ? null : Enum.Parse<ECoreType>(CoreType);
+        ECoreType? chosenCore = null;
+        if (CoreType.IsNotEmpty())
+        {
+            if (!Enum.TryParse<ECoreType>(CoreType.Trim(), true, out var parsedCore) || !Enum.IsDefined(parsedCore))
+            {
+                NoticeManager.Instance.Enqueue($"Unknown core type '{CoreType}'. Pick a core from the list or leave it blank.");
+                return;
+            }
+            chosenCore = parsedCore;
+        }
+        SelectedSource.CoreType = chosenCore;
         SelectedSource.SetProtocolExtra(SelectedSource?.GetProtocolExtra() with
         {
             IsSingboxEndpoint = IsSingboxEndpoint ? true : null,

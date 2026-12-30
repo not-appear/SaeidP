@@ -106,6 +106,21 @@ public partial class CfDialModeViewModel : MyReactiveObject, ICloseable
 
     public async Task SaveAsync()
     {
+        // SaeidP Sp3: a failing save shows its reason in the dialog; it
+        // never throws out of the Confirm button handler.
+        try
+        {
+            await SaveCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(CfDialModeViewModel), ex);
+            ErrorText = $"Could not save the preset: {ex.Message}";
+        }
+    }
+
+    private async Task SaveCoreAsync()
+    {
         ErrorText = string.Empty;
         var mode = IsMode2 ? CfDialModePreset.ModeIpv6Oob : CfDialModePreset.ModeIpv4Decoy;
         if (Enabled)

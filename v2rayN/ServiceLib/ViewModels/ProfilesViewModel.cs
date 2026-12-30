@@ -1112,26 +1112,39 @@ public partial class ProfilesViewModel : MyReactiveObject
         var eConfigType = item.ConfigType;
 
         bool? ret = false;
-        if (eConfigType is EConfigType.Custom or EConfigType.Outbound)
+        // SaeidP Sp3: a failure while opening an editor (a bad stored value,
+        // a binding/resource problem in the dialog) is reported as a message;
+        // before, the exception escaped the handler and the dialog never
+        // opened or the app went down with it.
+        try
         {
-            var addServer2ViewModel = new AddServer2ViewModel(item);
-            ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServer2ViewModel);
+            if (eConfigType is EConfigType.Custom or EConfigType.Outbound)
+            {
+                var addServer2ViewModel = new AddServer2ViewModel(item);
+                ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServer2ViewModel);
+            }
+            else if (eConfigType.IsGroupType())
+            {
+                var addGroupServerViewModel = new AddGroupServerViewModel(item);
+                ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addGroupServerViewModel);
+            }
+            // PattN: an Aether profile opens its own editor (design 3.1)
+            else if (eConfigType == EConfigType.Aether)
+            {
+                var addServerAetherViewModel = new AddServerAetherViewModel(item);
+                ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServerAetherViewModel);
+            }
+            else
+            {
+                var addServerViewModel = new AddServerViewModel(item);
+                ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServerViewModel);
+            }
         }
-        else if (eConfigType.IsGroupType())
+        catch (Exception ex)
         {
-            var addGroupServerViewModel = new AddGroupServerViewModel(item);
-            ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addGroupServerViewModel);
-        }
-        // PattN: an Aether profile opens its own editor (design 3.1)
-        else if (eConfigType == EConfigType.Aether)
-        {
-            var addServerAetherViewModel = new AddServerAetherViewModel(item);
-            ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServerAetherViewModel);
-        }
-        else
-        {
-            var addServerViewModel = new AddServerViewModel(item);
-            ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServerViewModel);
+            Logging.SaveLog(nameof(ProfilesViewModel), ex);
+            NoticeManager.Instance.Enqueue($"Could not open the editor for '{item.Remarks}': {ex.Message}");
+            return;
         }
         if (ret == true)
         {
@@ -1160,8 +1173,18 @@ public partial class ProfilesViewModel : MyReactiveObject
             NoticeManager.Instance.Enqueue(ResUI.PleaseSelectServer);
             return;
         }
-        var cfViewModel = new CfDialModeViewModel(item);
-        await AppManager.Instance.WindowDialog.ShowDialogAsync(cfViewModel);
+        CfDialModeViewModel cfViewModel;
+        try
+        {
+            cfViewModel = new CfDialModeViewModel(item);
+            await AppManager.Instance.WindowDialog.ShowDialogAsync(cfViewModel);
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(ProfilesViewModel), ex);
+            NoticeManager.Instance.Enqueue($"Could not open the Cloudflare preset dialog: {ex.Message}");
+            return;
+        }
         if (cfViewModel.IsModified)
         {
             await RefreshServers();
@@ -1190,8 +1213,18 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             return;
         }
-        var cfViewModel = new CfDialModeViewModel(subItem);
-        await AppManager.Instance.WindowDialog.ShowDialogAsync(cfViewModel);
+        CfDialModeViewModel cfViewModel;
+        try
+        {
+            cfViewModel = new CfDialModeViewModel(subItem);
+            await AppManager.Instance.WindowDialog.ShowDialogAsync(cfViewModel);
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(ProfilesViewModel), ex);
+            NoticeManager.Instance.Enqueue($"Could not open the Cloudflare preset dialog: {ex.Message}");
+            return;
+        }
         if (cfViewModel.IsModified)
         {
             await RefreshServers();

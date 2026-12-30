@@ -483,26 +483,37 @@ public partial class MainWindowViewModel : MyReactiveObject
         };
 
         bool? ret = false;
-        if (eConfigType is EConfigType.Custom or EConfigType.Outbound)
+        // SaeidP Sp3: opening an editor never takes the app down; a failure
+        // shows its reason (see ProfilesViewModel.EditServerAsync).
+        try
         {
-            var addServer2ViewModel = new AddServer2ViewModel(item);
-            ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServer2ViewModel);
+            if (eConfigType is EConfigType.Custom or EConfigType.Outbound)
+            {
+                var addServer2ViewModel = new AddServer2ViewModel(item);
+                ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServer2ViewModel);
+            }
+            else if (eConfigType.IsGroupType())
+            {
+                var addGroupServerViewModel = new AddGroupServerViewModel(item);
+                ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addGroupServerViewModel);
+            }
+            // PattN: an Aether profile has an editor of its own (design 3.1)
+            else if (eConfigType == EConfigType.Aether)
+            {
+                var addServerAetherViewModel = new AddServerAetherViewModel(item);
+                ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServerAetherViewModel);
+            }
+            else
+            {
+                var addServerViewModel = new AddServerViewModel(item);
+                ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServerViewModel);
+            }
         }
-        else if (eConfigType.IsGroupType())
+        catch (Exception ex)
         {
-            var addGroupServerViewModel = new AddGroupServerViewModel(item);
-            ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addGroupServerViewModel);
-        }
-        // PattN: an Aether profile has an editor of its own (design 3.1)
-        else if (eConfigType == EConfigType.Aether)
-        {
-            var addServerAetherViewModel = new AddServerAetherViewModel(item);
-            ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServerAetherViewModel);
-        }
-        else
-        {
-            var addServerViewModel = new AddServerViewModel(item);
-            ret = await AppManager.Instance.WindowDialog.ShowDialogAsync(addServerViewModel);
+            Logging.SaveLog(nameof(MainWindowViewModel), ex);
+            NoticeManager.Instance.Enqueue($"Could not open the editor: {ex.Message}");
+            return;
         }
         if (ret == true)
         {

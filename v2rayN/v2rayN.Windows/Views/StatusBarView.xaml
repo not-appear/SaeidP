@@ -14,19 +14,24 @@
     x:TypeArguments="vms:StatusBarViewModel"
     Style="{StaticResource ViewGlobal}"
     mc:Ignorable="d">
+    <!--
+        SaeidP Sp3: opaque AMOLED bottom status bar. Base #0B0F14 with a
+        single #1E293B hairline on top; every section is a calm #111820
+        card with a hairline border (emerald only for the connection
+        state, driven from code-behind); pill toggles and small buttons
+        share one outlined style, so nothing looks like a leftover blue
+        MaterialDesign control.
+    -->
     <UserControl.Resources>
-        <!-- SaeidP: pill toggle for the bottom bar options. Outlined like
-             MaterialDesignOutlinedButton (Smart select) when off, green
-             filled when on. Standalone style with its own template:
-             ToggleButton is not a Button subclass, so it cannot be
-             BasedOn MaterialDesignOutlinedButton. -->
+        <!--  SaeidP Sp3: pill toggle. Off = hairline outline, On = emerald tint + emerald border  -->
         <Style x:Key="StatusBarPillToggle" TargetType="ToggleButton">
-            <Setter Property="Height" Value="30" />
+            <Setter Property="Height" Value="28" />
             <Setter Property="Padding" Value="10,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="12" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+            <Setter Property="Foreground" Value="#CBD5E1" />
+            <Setter Property="BorderBrush" Value="#1E293B" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -37,7 +42,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="15">
+                            CornerRadius="14">
                             <ContentPresenter
                                 Margin="{TemplateBinding Padding}"
                                 HorizontalAlignment="Center"
@@ -49,401 +54,400 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                    <!--  SaeidP: neutral slate for an enabled pill so emerald stays for live/connected  -->
-                    <Setter Property="Background" Value="#334155" />
-                    <Setter Property="BorderBrush" Value="#64748B" />
+                    <Setter Property="Background" Value="#1F10B981" />
+                    <Setter Property="BorderBrush" Value="#10B981" />
                     <Setter Property="Foreground" Value="#E6EDF3" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
                 </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Opacity" Value="0.85" />
+                    <Setter Property="Background" Value="#16202B" />
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Opacity" Value="0.5" />
+                    <Setter Property="Opacity" Value="0.45" />
                     <Setter Property="Cursor" Value="Arrow" />
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <!--  SaeidP Sp3: small outlined action button on the dark bar  -->
+        <Style x:Key="StatusBarButton" TargetType="Button">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#E6EDF3" />
+            <Setter Property="BorderBrush" Value="#1E293B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="14">
+                            <ContentPresenter
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#16202B" />
+                    <Setter Property="BorderBrush" Value="#334155" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  SaeidP Sp3: the calm section card  -->
+        <Style x:Key="StatusBarCard" TargetType="Border">
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Margin" Value="3,0" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="#111820" />
+            <Setter Property="BorderBrush" Value="#1E293B" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
     </UserControl.Resources>
+
     <Grid>
-        <!-- SaeidP S12: bottom bar redesign. One coherent row of grouped
-             sections (connection / tools / options / status), uniform
-             pill controls and captions, narrower than the old mishmash
-             of switches, outlined buttons and floating combos. -->
-        <materialDesign:ColorZone Margin="{StaticResource Margin4}" Background="#131922" Mode="Standard">
-            <DockPanel Height="68" LastChildFill="True">
-                <!-- status: speed -->
-                <StackPanel
-                    Margin="8,0"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right">
+    <Border
+        Background="#0B0F14"
+        BorderBrush="#1E293B"
+        BorderThickness="0,1,0,0">
+        <DockPanel Height="60" LastChildFill="True">
+            <!--  status: proxy / direct speed, right aligned  -->
+            <StackPanel
+                Margin="10,0"
+                VerticalAlignment="Center"
+                DockPanel.Dock="Right">
+                <TextBlock
+                    x:Name="txtSpeedProxyDisplay"
+                    HorizontalAlignment="Right"
+                    Foreground="#E6EDF3"
+                    Style="{StaticResource StatusbarItem}" />
+                <TextBlock
+                    x:Name="txtSpeedDirectDisplay"
+                    HorizontalAlignment="Right"
+                    Foreground="#94A3B8"
+                    Style="{StaticResource StatusbarItem}" />
+            </StackPanel>
+
+            <!--  connection: power + TUN + Per-App (border colour follows the state from code-behind)  -->
+            <Border
+                x:Name="brdConnection"
+                Margin="8,0,3,0"
+                Padding="8,0"
+                DockPanel.Dock="Left"
+                Style="{StaticResource StatusBarCard}"
+                BorderBrush="#1E293B">
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <Button
+                        x:Name="btnPower"
+                        Width="34"
+                        Height="34"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Power">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="#1B2430" />
+                                <Setter Property="Foreground" Value="#E6EDF3" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid>
+                                                <Ellipse Fill="{TemplateBinding Background}" />
+                                                <materialDesign:PackIcon
+                                                    Width="20"
+                                                    Height="20"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Foreground="{TemplateBinding Foreground}"
+                                                    Kind="Power" />
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Opacity" Value="0.85" />
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Opacity" Value="0.85" />
+                                        <Setter Property="Cursor" Value="Wait" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                     <TextBlock
-                        x:Name="txtSpeedProxyDisplay"
-                        HorizontalAlignment="Right"
+                        x:Name="txtPower"
+                        Margin="8,0,10,0"
+                        VerticalAlignment="Center"
+                        FontWeight="SemiBold"
                         Style="{StaticResource StatusbarItem}" />
-                    <TextBlock
-                        x:Name="txtSpeedDirectDisplay"
-                        HorizontalAlignment="Right"
-                        Style="{StaticResource StatusbarItem}" />
-                </StackPanel>
-
-                <!-- connection: power + TUN + Per-App -->
-                <Border
-                    x:Name="brdConnection"
-                    Margin="3,4"
-                    Padding="10,6"
-                    Height="54"
-                    VerticalAlignment="Center"
-                    BorderBrush="{DynamicResource MaterialDesign.Brush.Primary}"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    DockPanel.Dock="Left">
-                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                        <Button
-                            x:Name="btnPower"
-                            Width="38"
-                            Height="38"
-                            VerticalAlignment="Center"
-                            AutomationProperties.Name="Power">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="#737373" />
-                                    <Setter Property="Foreground" Value="White" />
-                                    <Setter Property="Cursor" Value="Hand" />
-                                    <Setter Property="Template">
-                                        <Setter.Value>
-                                            <ControlTemplate TargetType="Button">
-                                                <Grid>
-                                                    <Ellipse Fill="{TemplateBinding Background}" />
-                                                    <materialDesign:PackIcon
-                                                        Width="22"
-                                                        Height="22"
-                                                        HorizontalAlignment="Center"
-                                                        VerticalAlignment="Center"
-                                                        Foreground="{TemplateBinding Foreground}"
-                                                        Kind="Power" />
-                                                </Grid>
-                                            </ControlTemplate>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Opacity" Value="0.85" />
-                                        </Trigger>
-                                        <Trigger Property="IsEnabled" Value="False">
-                                            <Setter Property="Opacity" Value="0.85" />
-                                            <Setter Property="Cursor" Value="Wait" />
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
-                        <TextBlock
-                            x:Name="txtPower"
-                            Margin="6,0,10,0"
-                            VerticalAlignment="Center"
-                            FontWeight="SemiBold"
-                            Style="{StaticResource StatusbarItem}" />
-                        <StackPanel
-                            x:Name="spEnableTun"
-                            VerticalAlignment="Center"
-                            Orientation="Horizontal">
-                            <ToggleButton
-                                x:Name="togEnableTun"
-                                Height="30"
-                                Margin="0,0,6,0"
-                                Padding="10,0"
-                                VerticalAlignment="Center"
-                                AutomationProperties.Name="{x:Static resx:ResUI.TbEnableTunAs}"
-                                Content="{x:Static resx:ResUI.TbEnableTunAs}"
-                                Style="{StaticResource StatusBarPillToggle}" />
-                        </StackPanel>
-                        <StackPanel
-                            x:Name="spEnablePerApp"
-                            VerticalAlignment="Center"
-                            Orientation="Horizontal">
-                            <ToggleButton
-                                x:Name="togEnablePerApp"
-                                Height="30"
-                                Margin="0,0,6,0"
-                                Padding="10,0"
-                                VerticalAlignment="Center"
-                                AutomationProperties.Name="Per-App"
-                                Content="Per-App"
-                                Style="{StaticResource StatusBarPillToggle}" />
-                            <Button
-                                x:Name="btnPerAppApps"
-                                Height="30"
-                                Padding="10,0"
-                                VerticalAlignment="Center"
-                                materialDesign:ButtonAssist.CornerRadius="15"
-                                AutomationProperties.Name="Per-App apps"
-                                Style="{StaticResource MaterialDesignOutlinedButton}"
-                                ToolTip="Choose which apps bypass the proxy" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
-
-                <!-- tools: diagnostics + smart select -->
-                <Border
-                    Margin="3,4"
-                    Padding="10,6"
-                    Height="54"
-                    VerticalAlignment="Center"
-                    BorderBrush="{DynamicResource MaterialDesign.Brush.Primary}"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    DockPanel.Dock="Left">
-                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                        <Button
-                            x:Name="btnDiagnostics"
-                            Height="30"
-                            Margin="0,0,6,0"
-                            Padding="10,0"
-                            VerticalAlignment="Center"
-                            materialDesign:ButtonAssist.CornerRadius="15"
-                            AutomationProperties.Name="{x:Static resx:ResUI.TbDiagnostics}"
-                            Content="{x:Static resx:ResUI.TbDiagnostics}"
-                            Style="{StaticResource MaterialDesignOutlinedButton}"
-                            ToolTip="{x:Static resx:ResUI.TbDiagnosticsHint}" />
-                        <Button
-                            x:Name="btnSmartSelect"
-                            Height="30"
-                            Padding="10,0"
-                            VerticalAlignment="Center"
-                            materialDesign:ButtonAssist.CornerRadius="15"
-                            AutomationProperties.Name="{x:Static resx:ResUI.TbSmartSelect}"
-                            Content="{x:Static resx:ResUI.TbSmartSelect}"
-                            Style="{StaticResource MaterialDesignOutlinedButton}"
-                            ToolTip="{x:Static resx:ResUI.TbSmartSelectHint}" />
-                        <!-- SaeidP S23: Own List pill toggle (green = on) + pencil to edit -->
+                    <StackPanel
+                        x:Name="spEnableTun"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
                         <ToggleButton
-                            x:Name="togOwnList"
-                            Height="30"
-                            Margin="6,0,0,0"
-                            Padding="10,0"
-                            VerticalAlignment="Center"
-                            AutomationProperties.Name="Own List"
-                            Style="{StaticResource StatusBarPillToggle}"
-                            ToolTip="سایت‌ها و آی‌پی‌هایی که مستقیم رد می‌شوند؛ کلیک یعنی روشن/خاموش، ویرایش با دکمه مداد" />
-                        <Button
-                            x:Name="btnOwnListEdit"
-                            Height="30"
-                            Margin="4,0,0,0"
-                            Padding="8,0"
-                            VerticalAlignment="Center"
-                            materialDesign:ButtonAssist.CornerRadius="15"
-                            AutomationProperties.Name="Edit Own List"
-                            Content="✎"
-                            Style="{StaticResource MaterialDesignOutlinedButton}"
-                            ToolTip="ویرایش لیست Own List" />
-                    </StackPanel>
-                </Border>
-
-                <!-- options: auto-fallback + Iran preset -->
-                <Border
-                    Margin="3,4"
-                    Padding="10,6"
-                    Height="54"
-                    VerticalAlignment="Center"
-                    BorderBrush="{DynamicResource MaterialDesign.Brush.Primary}"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    DockPanel.Dock="Left">
-                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                        <ToggleButton
-                            x:Name="togSmartAuto"
-                            Height="30"
+                            x:Name="togEnableTun"
                             Margin="0,0,6,0"
-                            Padding="10,0"
-                            VerticalAlignment="Center"
-                            AutomationProperties.Name="{x:Static resx:ResUI.TbSmartAuto}"
-                            Content="{x:Static resx:ResUI.TbSmartAuto}"
+                            AutomationProperties.Name="{x:Static resx:ResUI.TbEnableTunAs}"
+                            Content="{x:Static resx:ResUI.TbEnableTunAs}"
                             Style="{StaticResource StatusBarPillToggle}" />
+                    </StackPanel>
+                    <StackPanel
+                        x:Name="spEnablePerApp"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
                         <ToggleButton
-                            x:Name="togIranPreset"
-                            Height="30"
-                            Padding="10,0"
-                            VerticalAlignment="Center"
-                            AutomationProperties.Name="{x:Static resx:ResUI.TbIranPreset}"
-                            Content="{x:Static resx:ResUI.TbIranPreset}"
-                            Style="{StaticResource StatusBarPillToggle}"
-                            ToolTip="{x:Static resx:ResUI.TbIranPresetHint}" />
-                    </StackPanel>
-                </Border>
-
-                <!-- status: local port + system proxy + routing -->
-                <Border
-                    Margin="3,4"
-                    Padding="10,6"
-                    Height="54"
-                    VerticalAlignment="Center"
-                    BorderBrush="{DynamicResource MaterialDesign.Brush.Primary}"
-                    BorderThickness="1"
-                    CornerRadius="10"
-                    DockPanel.Dock="Left">
-                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                        <ComboBox
-                            x:Name="cmbSystemProxy"
-                            Width="140"
-                            Margin="0,0,8,0"
-                            VerticalAlignment="Center"
-                            materialDesign:HintAssist.Hint="{x:Static resx:ResUI.menuSystemproxy}"
-                            AutomationProperties.Name="{x:Static resx:ResUI.menuSystemproxy}"
-                            FontSize="{DynamicResource StdFontSize}"
-                            Style="{StaticResource MaterialDesignFloatingHintComboBox}">
-                            <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}" />
-                            <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxySet}" />
-                            <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyNothing}" />
-                            <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyPac}" />
-                        </ComboBox>
-                        <ComboBox
-                            x:Name="cmbRoutings2"
-                            Width="140"
-                            VerticalAlignment="Center"
-                            materialDesign:HintAssist.Hint="{x:Static resx:ResUI.menuRouting}"
-                            AutomationProperties.Name="{x:Static resx:ResUI.menuRouting}"
-                            DisplayMemberPath="DisplayRemarks"
-                            FontSize="{DynamicResource StdFontSize}"
-                            Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
-                    </StackPanel>
-                </Border>
-
-                <!-- status: active config, framed like the other sections -->
-                <Border
-                    x:Name="brdRunningInfo"
-                    Margin="3,4"
-                    Padding="10,6"
-                    Height="54"
-                    VerticalAlignment="Center"
-                    BorderBrush="{DynamicResource MaterialDesign.Brush.Primary}"
-                    BorderThickness="1"
-                    CornerRadius="10">
-                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                        <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="txtInboundDisplay" Style="{StaticResource StatusbarItem}" />
-                            <TextBlock x:Name="txtInboundLanDisplay" Style="{StaticResource StatusbarItem}" />
-                        </StackPanel>
-                        <StackPanel VerticalAlignment="Center">
-                            <!-- SaeidP S21: always-visible active config + its subscription -->
-                            <TextBlock
-                                x:Name="txtActiveConfig"
-                                FontWeight="SemiBold"
-                                Style="{StaticResource StatusbarItem}"
-                                TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="txtRunningInfoDisplay" Style="{StaticResource StatusbarItem}" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
+                            x:Name="togEnablePerApp"
+                            Margin="0,0,6,0"
+                            AutomationProperties.Name="Per-App"
+                            Content="Per-App"
+                            Style="{StaticResource StatusBarPillToggle}" />
                         <Button
-                            x:Name="btnGoToActive"
-                            Height="30"
-                            Margin="10,0,0,0"
-                            Padding="10,0"
-                            VerticalAlignment="Center"
-                            materialDesign:ButtonAssist.CornerRadius="15"
-                            AutomationProperties.Name="برو به کانفیگ فعال"
-                            Content="برو به کانفیگ فعال"
-                            Style="{StaticResource MaterialDesignOutlinedButton}"
-                            ToolTip="به اشتراک کانفیگ فعال می‌رود و ردیفش را نشان می‌دهد" />
+                            x:Name="btnPerAppApps"
+                            AutomationProperties.Name="Per-App apps"
+                            Style="{StaticResource StatusBarButton}"
+                            ToolTip="Choose which apps bypass the proxy" />
                     </StackPanel>
-                </Border>
-            </DockPanel>
-        </materialDesign:ColorZone>
+                </StackPanel>
+            </Border>
 
-        <tb:TaskbarIcon
-            x:Name="tbNotify"
-            IconSource="/Resources/v2rayN.ico"
-            NoLeftClickDelay="True"
-            ToolTipText="SaeidP">
-            <tb:TaskbarIcon.ContextMenu>
-                <ContextMenu Style="{StaticResource DefContextMenu}">
-                    <MenuItem
-                        x:Name="menuSystemProxyClear"
-                        Height="{StaticResource MenuItemHeight}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyClear}">
-                        <MenuItem.Header>
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="menuSystemProxyClear2"
-                                    Margin="{StaticResource MarginRight8}"
-                                    VerticalAlignment="Center"
-                                    Kind="Check" />
-                                <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyClear}" />
-                            </StackPanel>
-                        </MenuItem.Header>
-                    </MenuItem>
-                    <MenuItem
-                        x:Name="menuSystemProxySet"
-                        Height="{StaticResource MenuItemHeight}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxySet}">
-                        <MenuItem.Header>
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="menuSystemProxySet2"
-                                    Margin="{StaticResource MarginRight8}"
-                                    VerticalAlignment="Center"
-                                    Kind="Check" />
-                                <TextBlock Text="{x:Static resx:ResUI.menuSystemProxySet}" />
-                            </StackPanel>
-                        </MenuItem.Header>
-                    </MenuItem>
-                    <MenuItem
-                        x:Name="menuSystemProxyNothing"
-                        Height="{StaticResource MenuItemHeight}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyNothing}">
-                        <MenuItem.Header>
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="menuSystemProxyNothing2"
-                                    Margin="{StaticResource MarginRight8}"
-                                    VerticalAlignment="Center"
-                                    Kind="Check" />
-                                <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyNothing}" />
-                            </StackPanel>
-                        </MenuItem.Header>
-                    </MenuItem>
-                    <MenuItem
-                        x:Name="menuSystemProxyPac"
-                        Height="{StaticResource MenuItemHeight}"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyPac}">
-                        <MenuItem.Header>
-                            <StackPanel Orientation="Horizontal">
-                                <materialDesign:PackIcon
-                                    x:Name="menuSystemProxyPac2"
-                                    Margin="{StaticResource MarginRight8}"
-                                    VerticalAlignment="Center"
-                                    Kind="Check" />
-                                <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyPac}" />
-                            </StackPanel>
-                        </MenuItem.Header>
-                    </MenuItem>
-                    <Separator />
-                    <MenuItem
-                        x:Name="menuAddServerViaClipboard2"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuAddServerViaClipboard}" />
-                    <MenuItem
-                        x:Name="menuAddServerViaScan2"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuAddServerViaScan}" />
-                    <MenuItem
-                        x:Name="menuSubUpdate2"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuSubUpdate}" />
-                    <MenuItem
-                        x:Name="menuSubUpdateViaProxy2"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuSubUpdateViaProxy}" />
-                    <Separator />
-                    <MenuItem
-                        x:Name="menuCopyProxyCmdToClipboard"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuCopyProxyCmdToClipboard}" />
-                    <Separator />
-                    <MenuItem
-                        x:Name="menuExit"
-                        Height="{StaticResource MenuItemHeight}"
-                        Header="{x:Static resx:ResUI.menuExit}" />
-                </ContextMenu>
-            </tb:TaskbarIcon.ContextMenu>
-        </tb:TaskbarIcon>
+            <!--  tools: diagnostics + smart select + Own List  -->
+            <Border DockPanel.Dock="Left" Style="{StaticResource StatusBarCard}">
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <Button
+                        x:Name="btnDiagnostics"
+                        Margin="0,0,6,0"
+                        AutomationProperties.Name="{x:Static resx:ResUI.TbDiagnostics}"
+                        Content="{x:Static resx:ResUI.TbDiagnostics}"
+                        Style="{StaticResource StatusBarButton}"
+                        ToolTip="{x:Static resx:ResUI.TbDiagnosticsHint}" />
+                    <Button
+                        x:Name="btnSmartSelect"
+                        AutomationProperties.Name="{x:Static resx:ResUI.TbSmartSelect}"
+                        Content="{x:Static resx:ResUI.TbSmartSelect}"
+                        Style="{StaticResource StatusBarButton}"
+                        ToolTip="{x:Static resx:ResUI.TbSmartSelectHint}" />
+                    <ToggleButton
+                        x:Name="togOwnList"
+                        Margin="6,0,0,0"
+                        AutomationProperties.Name="Own List"
+                        Style="{StaticResource StatusBarPillToggle}"
+                        ToolTip="سایت‌ها و آی‌پی‌هایی که مستقیم رد می‌شوند؛ کلیک یعنی روشن/خاموش، ویرایش با دکمه مداد" />
+                    <Button
+                        x:Name="btnOwnListEdit"
+                        Margin="4,0,0,0"
+                        Padding="7,0"
+                        AutomationProperties.Name="Edit Own List"
+                        Content="✎"
+                        Style="{StaticResource StatusBarButton}"
+                        ToolTip="ویرایش لیست Own List" />
+                </StackPanel>
+            </Border>
+
+            <!--  options: auto-fallback + Iran preset  -->
+            <Border DockPanel.Dock="Left" Style="{StaticResource StatusBarCard}">
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <ToggleButton
+                        x:Name="togSmartAuto"
+                        Margin="0,0,6,0"
+                        AutomationProperties.Name="{x:Static resx:ResUI.TbSmartAuto}"
+                        Content="{x:Static resx:ResUI.TbSmartAuto}"
+                        Style="{StaticResource StatusBarPillToggle}" />
+                    <ToggleButton
+                        x:Name="togIranPreset"
+                        AutomationProperties.Name="{x:Static resx:ResUI.TbIranPreset}"
+                        Content="{x:Static resx:ResUI.TbIranPreset}"
+                        Style="{StaticResource StatusBarPillToggle}"
+                        ToolTip="{x:Static resx:ResUI.TbIranPresetHint}" />
+                </StackPanel>
+            </Border>
+
+            <!--  status: system proxy + routing  -->
+            <Border DockPanel.Dock="Left" Style="{StaticResource StatusBarCard}">
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <ComboBox
+                        x:Name="cmbSystemProxy"
+                        Width="140"
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.menuSystemproxy}"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuSystemproxy}"
+                        FontSize="{DynamicResource StdFontSize}"
+                        Style="{StaticResource MaterialDesignFloatingHintComboBox}">
+                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyClear}" />
+                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxySet}" />
+                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyNothing}" />
+                        <ComboBoxItem Content="{x:Static resx:ResUI.menuSystemProxyPac}" />
+                    </ComboBox>
+                    <ComboBox
+                        x:Name="cmbRoutings2"
+                        Width="140"
+                        VerticalAlignment="Center"
+                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.menuRouting}"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuRouting}"
+                        DisplayMemberPath="DisplayRemarks"
+                        FontSize="{DynamicResource StdFontSize}"
+                        Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
+                </StackPanel>
+            </Border>
+
+            <!--  active config, framed like the other cards  -->
+            <Border
+                x:Name="brdRunningInfo"
+                Margin="3,0,8,0"
+                Style="{StaticResource StatusBarCard}">
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
+                    <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock
+                            x:Name="txtInboundDisplay"
+                            Foreground="#E6EDF3"
+                            Style="{StaticResource StatusbarItem}" />
+                        <TextBlock
+                            x:Name="txtInboundLanDisplay"
+                            Foreground="#94A3B8"
+                            Style="{StaticResource StatusbarItem}" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock
+                            x:Name="txtActiveConfig"
+                            FontWeight="SemiBold"
+                            Foreground="#E6EDF3"
+                            Style="{StaticResource StatusbarItem}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            x:Name="txtRunningInfoDisplay"
+                            Foreground="#94A3B8"
+                            Style="{StaticResource StatusbarItem}"
+                            TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button
+                        x:Name="btnGoToActive"
+                        Margin="10,0,0,0"
+                        AutomationProperties.Name="برو به کانفیگ فعال"
+                        Content="برو به کانفیگ فعال"
+                        Style="{StaticResource StatusBarButton}"
+                        ToolTip="به اشتراک کانفیگ فعال می‌رود و ردیفش را نشان می‌دهد" />
+                </StackPanel>
+            </Border>
+        </DockPanel>
+    </Border>
+
+    <tb:TaskbarIcon
+        x:Name="tbNotify"
+        IconSource="/Resources/v2rayN.ico"
+        NoLeftClickDelay="True"
+        ToolTipText="SaeidP">
+        <tb:TaskbarIcon.ContextMenu>
+            <ContextMenu Style="{StaticResource DefContextMenu}">
+                <MenuItem
+                    x:Name="menuSystemProxyClear"
+                    Height="{StaticResource MenuItemHeight}"
+                    AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyClear}">
+                    <MenuItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                x:Name="menuSystemProxyClear2"
+                                Margin="{StaticResource MarginRight8}"
+                                VerticalAlignment="Center"
+                                Kind="Check" />
+                            <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyClear}" />
+                        </StackPanel>
+                    </MenuItem.Header>
+                </MenuItem>
+                <MenuItem
+                    x:Name="menuSystemProxySet"
+                    Height="{StaticResource MenuItemHeight}"
+                    AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxySet}">
+                    <MenuItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                x:Name="menuSystemProxySet2"
+                                Margin="{StaticResource MarginRight8}"
+                                VerticalAlignment="Center"
+                                Kind="Check" />
+                            <TextBlock Text="{x:Static resx:ResUI.menuSystemProxySet}" />
+                        </StackPanel>
+                    </MenuItem.Header>
+                </MenuItem>
+                <MenuItem
+                    x:Name="menuSystemProxyNothing"
+                    Height="{StaticResource MenuItemHeight}"
+                    AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyNothing}">
+                    <MenuItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                x:Name="menuSystemProxyNothing2"
+                                Margin="{StaticResource MarginRight8}"
+                                VerticalAlignment="Center"
+                                Kind="Check" />
+                            <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyNothing}" />
+                        </StackPanel>
+                    </MenuItem.Header>
+                </MenuItem>
+                <MenuItem
+                    x:Name="menuSystemProxyPac"
+                    Height="{StaticResource MenuItemHeight}"
+                    AutomationProperties.Name="{x:Static resx:ResUI.menuSystemProxyPac}">
+                    <MenuItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon
+                                x:Name="menuSystemProxyPac2"
+                                Margin="{StaticResource MarginRight8}"
+                                VerticalAlignment="Center"
+                                Kind="Check" />
+                            <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyPac}" />
+                        </StackPanel>
+                    </MenuItem.Header>
+                </MenuItem>
+                <Separator />
+                <MenuItem
+                    x:Name="menuAddServerViaClipboard2"
+                    Height="{StaticResource MenuItemHeight}"
+                    Header="{x:Static resx:ResUI.menuAddServerViaClipboard}" />
+                <MenuItem
+                    x:Name="menuAddServerViaScan2"
+                    Height="{StaticResource MenuItemHeight}"
+                    Header="{x:Static resx:ResUI.menuAddServerViaScan}" />
+                <MenuItem
+                    x:Name="menuSubUpdate2"
+                    Height="{StaticResource MenuItemHeight}"
+                    Header="{x:Static resx:ResUI.menuSubUpdate}" />
+                <MenuItem
+                    x:Name="menuSubUpdateViaProxy2"
+                    Height="{StaticResource MenuItemHeight}"
+                    Header="{x:Static resx:ResUI.menuSubUpdateViaProxy}" />
+                <Separator />
+                <MenuItem
+                    x:Name="menuCopyProxyCmdToClipboard"
+                    Height="{StaticResource MenuItemHeight}"
+                    Header="{x:Static resx:ResUI.menuCopyProxyCmdToClipboard}" />
+                <Separator />
+                <MenuItem
+                    x:Name="menuExit"
+                    Height="{StaticResource MenuItemHeight}"
+                    Header="{x:Static resx:ResUI.menuExit}" />
+            </ContextMenu>
+        </tb:TaskbarIcon.ContextMenu>
+    </tb:TaskbarIcon>
     </Grid>
 </reactiveui:ReactiveUserControl>

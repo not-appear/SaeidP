@@ -18,13 +18,13 @@
     mc:Ignorable="d">
     <Window.Resources>
         <Style x:Key="CfPrimaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
-            <Setter Property="Background" Value="#2DD4A0" />
+            <Setter Property="Background" Value="#10B981" />
             <Setter Property="Foreground" Value="#04231A" />
-            <Setter Property="BorderBrush" Value="#2DD4A0" />
+            <Setter Property="BorderBrush" Value="#10B981" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style x:Key="CfSecondaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
-            <Setter Property="Background" Value="#131922" />
+            <Setter Property="Background" Value="#111820" />
             <Setter Property="Foreground" Value="#E2E8F0" />
             <Setter Property="BorderBrush" Value="#334155" />
         </Style>
@@ -83,7 +83,7 @@
             x:Name="lstOptions"
             Margin="0,0,0,4"
             Background="#0B0F14"
-            BorderBrush="#2A384A"
+            BorderBrush="#243244"
             Foreground="#F1F5F9"
             MouseDoubleClick="LstOptions_MouseDoubleClick" />
     </DockPanel>

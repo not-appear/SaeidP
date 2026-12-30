@@ -617,6 +617,21 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
     /// </summary>
     public async Task SaveAsync()
     {
+        // SaeidP Sp3: a failing save reports its reason; it never throws out
+        // of the WPF save button.
+        try
+        {
+            await SaveCoreAsync();
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(AddServerAetherViewModel), ex);
+            NoticeManager.Instance.Enqueue($"Could not save the Aether config: {ex.Message}");
+        }
+    }
+
+    private async Task SaveCoreAsync()
+    {
         if (_saved)
         {
             return;

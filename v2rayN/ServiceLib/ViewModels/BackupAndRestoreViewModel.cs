@@ -137,6 +137,15 @@ public partial class BackupAndRestoreViewModel : MyReactiveObject
             return;
         }
 
+        // SaeidP Sp3: the restore runs off the UI thread with progress text
+        // and timing logs. The old path copied the whole config folder into
+        // guiTemps, zipped it with CompressionLevel.SmallestSize and
+        // extracted synchronously, freezing the window for the whole restore.
+        var total = Stopwatch.StartNew();
+        var backupMs = 0L;
+        var exitMs = 0L;
+        var extractMs = 0L;
+
         //backup first (unique name if one for this minute exists already)
         var now = DateTime.Now;
         var fileBackup = Utils.GetBackupPath(BackupFileNameAt(now));
@@ -144,14 +153,26 @@ public partial class BackupAndRestoreViewModel : MyReactiveObject
         {
             fileBackup = Utils.GetBackupPath(BackupFileNameAt(now, collision));
         }
+        DisplayOperationMsg("Backing up the current settings first…");
+        var backupWatch = Stopwatch.StartNew();
         var result = await CreateZipFileFromDirectory(fileBackup);
+        backupMs = backupWatch.ElapsedMilliseconds;
         if (result)
         {
+            DisplayOperationMsg("Stopping the core and saving state…");
+            var exitWatch = Stopwatch.StartNew();
             await AppManager.Instance.AppExitAsync(false);
             await SQLiteHelper.Instance.DisposeDbConnectionAsync();
+            exitMs = exitWatch.ElapsedMilliseconds;
 
+            DisplayOperationMsg("Restoring the backup…");
+            var extractWatch = Stopwatch.StartNew();
             var toPath = Utils.GetConfigPath();
-            FileUtils.ZipExtractToFile(fileName, toPath, "");
+            var report = await BackupArchive.ExtractAsync(fileName, toPath);
+            extractMs = extractWatch.ElapsedMilliseconds;
+            Logging.SaveLog(
+                $"LocalRestore: files={report.Extracted} skipped={report.Skipped} bytes={report.Bytes} " +
+                $"backupMs={backupMs} exitMs={exitMs} extractMs={extractMs} totalMs={total.ElapsedMilliseconds}");
 
             if (Utils.IsWindows())
             {
@@ -179,13 +200,9 @@ public partial class BackupAndRestoreViewModel : MyReactiveObject
             return false;
         }
 
-        var configDir = Utils.GetConfigPath();
-        var configDirZipTemp = Utils.GetTempPath($"v2rayN_{DateTime.Now:yyyyMMddHHmmss}");
-        var configDirTemp = Path.Combine(configDirZipTemp, _guiConfigs);
-
-        FileUtils.CopyDirectory(configDir, configDirTemp, false, true, "");
-        var ret = FileUtils.CreateFromDirectory(configDirZipTemp, fileName);
-        Directory.Delete(configDirZipTemp, true);
-        return await Task.FromResult(ret);
+        // SaeidP Sp3: stream guiConfigs straight into the zip (BackupArchive);
+        // no temporary copy, CompressionLevel.Optimal, keeps the
+        // "guiConfigs/<file>" layout every SaeidP/PattN backup has.
+        return await BackupArchive.CreateAsync(Utils.GetConfigPath(), fileName);
     }
 }

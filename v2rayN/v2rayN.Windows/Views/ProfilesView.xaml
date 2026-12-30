@@ -34,7 +34,16 @@
     </UserControl.Resources>
     <Grid>
         <DockPanel>
-            <Grid Height="48" Margin="{StaticResource Margin4}" DockPanel.Dock="Top">
+            <!--  SaeidP Sp3: the toolbar row sits on its own #111820 card with a hairline border  -->
+            <Border
+                Margin="6,6,6,2"
+                Padding="6,2"
+                Background="#111820"
+                BorderBrush="#1E293B"
+                BorderThickness="1"
+                CornerRadius="12"
+                DockPanel.Dock="Top">
+            <Grid Height="44">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -61,6 +70,14 @@
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
                             <DockPanel MinWidth="240">
+                                <!--  SaeidP Sp3: thin coloured bar per subscription group (Spg10 palette)  -->
+                                <Border
+                                    Width="3"
+                                    Height="16"
+                                    Margin="0,0,8,0"
+                                    VerticalAlignment="Center"
+                                    Background="{Binding GroupAccentHex}"
+                                    CornerRadius="1.5" />
                                 <TextBlock
                                     Margin="8,0,0,0"
                                     VerticalAlignment="Center"
@@ -147,8 +164,8 @@
                                     <Setter Property="Background" Value="#26808080" />
                                 </Trigger>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                    <Setter Property="Foreground" Value="Black" />
+                                    <Setter Property="Background" Value="#1B3A31" />
+                                    <Setter Property="Foreground" Value="#E6EDF3" />
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -233,15 +250,19 @@
                                     ToolTip="{Binding Remarks}">
                                     <Button.Style>
                                         <Style BasedOn="{StaticResource MaterialDesignOutlinedButton}" TargetType="Button">
+                                            <!--  SaeidP Sp3: thin coloured border per subscription group  -->
+                                            <Setter Property="BorderBrush" Value="{Binding GroupAccentHex}" />
+                                            <Setter Property="BorderThickness" Value="1.5" />
+                                            <Setter Property="Background" Value="#0E151D" />
                                             <Style.Triggers>
                                                 <!--  SaeidP S32: pinned chip carries its category's section shade; the active (green) trigger below still wins  -->
                                                 <DataTrigger Binding="{Binding CategoryShadeAlt}" Value="True">
                                                     <Setter Property="Background" Value="#14808080" />
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding IsPinnedActive}" Value="True">
-                                                    <Setter Property="Background" Value="#2DD4A0" />
+                                                    <Setter Property="Background" Value="#10B981" />
                                                     <Setter Property="Foreground" Value="#04231A" />
-                                                    <Setter Property="BorderBrush" Value="#2DD4A0" />
+                                                    <Setter Property="BorderBrush" Value="#10B981" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -374,6 +395,13 @@
                 </Button>
                 </StackPanel>
             </Grid>
+            </Border>
+            <Border
+                Margin="6,2,6,6"
+                Background="#111820"
+                BorderBrush="#1E293B"
+                BorderThickness="1"
+                CornerRadius="12">
             <Grid>
             <DataGrid
                 x:Name="lstProfiles"
@@ -585,8 +613,8 @@
                         <Style.Triggers>
                             <!--  S33: active = green fill + green border + bold  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#262DD4A0" />
-                                <Setter Property="BorderBrush" Value="#2DD4A0" />
+                                <Setter Property="Background" Value="#2610B981" />
+                                <Setter Property="BorderBrush" Value="#10B981" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
                             <!--  Selected + active: green fill stays, neutral
@@ -596,7 +624,7 @@
                                     <Condition Binding="{Binding IsActive}" Value="True" />
                                     <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
                                 </MultiDataTrigger.Conditions>
-                                <Setter Property="Background" Value="#262DD4A0" />
+                                <Setter Property="Background" Value="#2610B981" />
                                 <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignBody}" />
                             </MultiDataTrigger>
                             <!--  SaeidPG layer: a subtle amber (Mode 1) / cyan (Mode 2) row accent for the CF preset when not active  -->
@@ -626,18 +654,18 @@
                         <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesignDivider}" />
                         <Style.Triggers>
                             <Trigger Property="IsRowSelected" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                <Setter Property="Foreground" Value="Black" />
-                                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                <Setter Property="Background" Value="#1B3A31" />
+                                <Setter Property="Foreground" Value="#E6EDF3" />
+                                <Setter Property="BorderBrush" Value="#10B981" />
                             </Trigger>
                             <!--  S19: green left bar + green number mark the active
                                   profile; listed after IsRowSelected so the bar and
                                   number stay green on the blue selected row too  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#262DD4A0" />
-                                <Setter Property="BorderBrush" Value="#2DD4A0" />
+                                <Setter Property="Background" Value="#2610B981" />
+                                <Setter Property="BorderBrush" Value="#10B981" />
                                 <Setter Property="BorderThickness" Value="5,0,0,0" />
-                                <Setter Property="Foreground" Value="#2DD4A0" />
+                                <Setter Property="Foreground" Value="#10B981" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -653,20 +681,20 @@
                                   selection alone is the blue fill; both together
                                   keep green (row border turns neutral)  -->
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="#262DD4A0" />
+                                <Setter Property="Background" Value="#2610B981" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </DataTrigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                <Setter Property="Foreground" Value="Black" />
-                                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                <Setter Property="Background" Value="#1B3A31" />
+                                <Setter Property="Foreground" Value="#E6EDF3" />
+                                <Setter Property="BorderBrush" Value="#10B981" />
                             </Trigger>
                             <MultiDataTrigger>
                                 <MultiDataTrigger.Conditions>
                                     <Condition Binding="{Binding IsActive}" Value="True" />
                                     <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True" />
                                 </MultiDataTrigger.Conditions>
-                                <Setter Property="Background" Value="#332DD4A0" />
+                                <Setter Property="Background" Value="#3310B981" />
                                 <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}" />
                                 <Setter Property="FontWeight" Value="Bold" />
                             </MultiDataTrigger>
@@ -733,7 +761,7 @@
                                     Padding="6,1"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    Background="#2DD4A0"
+                                    Background="#10B981"
                                     CornerRadius="8"
                                     Visibility="{Binding IsActive, Converter={StaticResource BoolToVisConverter}}">
                                     <TextBlock
@@ -825,7 +853,7 @@
                                         <Setter Property="FontWeight" Value="Bold" />
                                     </DataTrigger>
                                     <DataTrigger Binding="{Binding IsSpoofable}" Value="True">
-                                        <Setter Property="Foreground" Value="#2DD4A0" />
+                                        <Setter Property="Foreground" Value="#10B981" />
                                         <Setter Property="FontWeight" Value="Bold" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -966,6 +994,7 @@
                 TextWrapping="Wrap"
                 Visibility="Collapsed" />
             </Grid>
+            </Border>
         </DockPanel>
     </Grid>
 </reactiveui:ReactiveUserControl>
