@@ -8,10 +8,16 @@
     <Application.Resources>
         <ResourceDictionary xmlns:system="clr-namespace:System;assembly=mscorlib">
             <ResourceDictionary.MergedDictionaries>
+                <!--  SaeidP Sp4: SecondaryColor must be a MaterialDesignColors.SecondaryColor
+                      member (Inherit, Red, Pink, Purple, DeepPurple, Indigo, Blue, LightBlue,
+                      Cyan, Teal, Green, LightGreen, Lime, Yellow, Amber, Orange, DeepOrange).
+                      Grey/Brown/BlueGrey exist only in PrimaryColor - "Grey" here crashed
+                      Application.InitializeComponent() in 8.0.6-Sp3 before any log existed.
+                      Cyan matches the #38BDF8 secondary accent below.  -->
                 <materialDesign:BundledTheme
                     BaseTheme="Dark"
                     PrimaryColor="Teal"
-                    SecondaryColor="Grey" />
+                    SecondaryColor="Cyan" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <!--  SaeidP Sp3: AMOLED Dark + Emerald Mint desktop palette.

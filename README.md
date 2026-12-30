@@ -12,7 +12,8 @@
    - **DNS / IPv6 leak guard** — TUN DNS hijack rule enforced ahead of catch-all rules, DNS module queries proxied, IPv6 status verified.
    - **In-app updater** pointed to `not-appear/SaeidP/releases/latest` (asset digest SHA-256 verified).
    - **Sp3 stability & speed**: editor save paths hardened (no unhandled exceptions from config editors, invalid core names refused with a message), streaming backup archive (no temp folder copy, `CompressionLevel.Optimal`, sub-folders preserved on restore, stage timings logged).
+   - **Sp4 startup hotfix**: the MaterialDesign `BundledTheme` secondary colour is now a real `SecondaryColor` member (`Cyan` — `Grey` only exists in `PrimaryColor` and crashed `App.InitializeComponent()` in Sp3), unhandled exceptions before the normal log is ready are appended to `startup-error.log` next to `SaeidP.exe`, and a reflection test guards the `App.xaml` theme colours against the MaterialDesignColors enums.
 
-- Version: **8.0.6-Sp3**
+- Version: **8.0.6-Sp4**
 - Upstream base: `patterniha/PattN` `8.0.6-P56` (`928e7b9b`)
 - Repository: https://github.com/not-appear/SaeidP
