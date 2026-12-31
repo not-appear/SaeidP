@@ -11,8 +11,9 @@ namespace ServiceLib.Tests.Services.SaeidPgImport;
 /// files, Own List + routing rules, the Iran preset mode, skipped counts and the safety backup.
 /// </summary>
 // Same constraint as the other tests that swap the global AppManager config (ConfigState.Instance.Current)
-// and touch guiNDB.db: never run alongside them.
-[NotInParallel("AppManager config")]
+// and touch guiNDB.db: never run alongside the others. SaeidP Sp7: exclusive — plain [NotInParallel], since a keyed
+// group still overlaps tests that carry no key and swap the config or the test database.
+[NotInParallel]
 public class SaeidPgImportServiceTests
 {
     private static Config Setup()

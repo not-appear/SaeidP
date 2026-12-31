@@ -1,3 +1,5 @@
+using System.Windows.Controls;
+
 namespace v2rayN.Views;
 
 /// <summary>
@@ -10,20 +12,26 @@ public partial class AddServerAetherWindow
     {
         InitializeComponent();
 
-        // SaeidP Sp2: ↻ beside the MASQUE SNI — live presets picker.
-        btnPickMasqueSni.Click += async (_, _) =>
-        {
-            if (ViewModel == null)
-            {
-                return;
-            }
-            var picker = new PresetPickerViewModel("sni", ViewModel.MasqueSni);
-            await AppManager.Instance.WindowDialog.ShowDialogAsync(picker);
-            if (picker.ChosenValue.IsNotEmpty())
-            {
-                ViewModel.MasqueSni = picker.ChosenValue!;
-            }
-        };
+        // SaeidP Sp7: the ▾ preset menus beside the fields — ready-made values (bundled + live presets), with
+        // "Auto / Off" first so nothing changes unless a value is picked.
+        btnPresetMasqueSni.Click += (_, _) =>
+            ShowPresetMenu(btnPresetMasqueSni, AetherPresetCatalog.Sni, vm => vm.MasqueSni, (vm, value) => vm.MasqueSni = value, "sni");
+        btnPresetCdnIps.Click += (_, _) =>
+            ShowPresetMenu(btnPresetCdnIps, AetherPresetCatalog.CdnIps, vm => vm.PsiphonCdnIps, (vm, value) => vm.PsiphonCdnIps = value);
+        btnPresetCdnSni.Click += (_, _) =>
+            ShowPresetMenu(btnPresetCdnSni, AetherPresetCatalog.Sni, vm => vm.PsiphonCdnSni, (vm, value) => vm.PsiphonCdnSni = value, "sni");
+        btnPresetFragmentSize.Click += (_, _) =>
+            ShowPresetMenu(btnPresetFragmentSize, AetherPresetCatalog.FragmentSize, vm => vm.FragmentSize, (vm, value) => vm.FragmentSize = value);
+        btnPresetFragmentDelay.Click += (_, _) =>
+            ShowPresetMenu(btnPresetFragmentDelay, AetherPresetCatalog.FragmentDelay, vm => vm.FragmentDelay, (vm, value) => vm.FragmentDelay = value);
+        btnPresetWiwOuter.Click += (_, _) =>
+            ShowPresetMenu(btnPresetWiwOuter, AetherPresetCatalog.Endpoint, vm => vm.WiwOuter, (vm, value) => vm.WiwOuter = value);
+        btnPresetWiwInner.Click += (_, _) =>
+            ShowPresetMenu(btnPresetWiwInner, AetherPresetCatalog.Endpoint, vm => vm.WiwInner, (vm, value) => vm.WiwInner = value);
+        btnPresetDns.Click += (_, _) =>
+            ShowPresetMenu(btnPresetDns, AetherPresetCatalog.Dns, vm => vm.Dns, (vm, value) => vm.Dns = value);
+        btnPresetExitLoc.Click += (_, _) =>
+            ShowPresetMenu(btnPresetExitLoc, AetherPresetCatalog.ExitLoc, vm => vm.ExitLoc, (vm, value) => vm.ExitLoc = value);
 
         Loaded += Window_Loaded;
         Closed += (_, _) => ViewModel?.OnClosed();
@@ -208,6 +216,36 @@ public partial class AddServerAetherWindow
     private static Visibility Shown(bool shown)
     {
         return shown ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// SaeidP Sp7: opens the ▾ menu of <paramref name="kind" /> for the field <paramref name="current" /> reads;
+    /// <paramref name="liveKind" /> adds "More from GitHub presets…", the live picker of that list.
+    /// </summary>
+    private void ShowPresetMenu(Button anchor, string kind,
+        Func<AddServerAetherViewModel, string> current,
+        Action<AddServerAetherViewModel, string> apply,
+        string? liveKind = null)
+    {
+        var vm = ViewModel;
+        if (vm == null)
+        {
+            return;
+        }
+        PresetDropDown.Show(
+            anchor,
+            AetherPresetCatalog.PicksFor(kind),
+            current(vm),
+            value => apply(vm, value),
+            liveKind == null ? null : async () =>
+            {
+                var picker = new PresetPickerViewModel(liveKind, current(vm));
+                await AppManager.Instance.WindowDialog.ShowDialogAsync(picker);
+                if (picker.ChosenValue.IsNotEmpty())
+                {
+                    apply(vm, picker.ChosenValue!);
+                }
+            });
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)

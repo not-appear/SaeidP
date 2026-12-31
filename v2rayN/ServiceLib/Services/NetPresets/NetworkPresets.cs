@@ -79,6 +79,11 @@ public static class NetworkPresets
         "speedtest.net",
         "github.com",
         "grok.com",
+        // SaeidP Sp7: the Dec 2026 watch named these as working SNI names (shared with SaeidPG's presets JSON)
+        "speed.cloudflare.com",
+        "ws.chatgpt.com",
+        "tcr9i.chat.openai.com",
+        "npmjs.com",
     ];
 
     public static readonly string[] DefaultDecoyDomains =
@@ -90,6 +95,11 @@ public static class NetworkPresets
         "speedtest.net",
         "github.com",
         "grok.com",
+        // SaeidP Sp7: the same Dec 2026 verified names as decoy domains
+        "speed.cloudflare.com",
+        "ws.chatgpt.com",
+        "tcr9i.chat.openai.com",
+        "npmjs.com",
     ];
 
     public static string CachePath => Utils.GetConfigPath(CacheFileName);

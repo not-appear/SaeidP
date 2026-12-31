@@ -3012,4 +3012,94 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="MsgDelayTestProgress" xml:space="preserve">
     <value>Delay test: {0}/{1}</value>
   </data>
+  <data name="TbClosed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="MsgGroupChainDuplicateNodeWarning" xml:space="preserve">
+    <value>Proxy Chain {0} contains a repeated non-adjacent node {1}. Consider reviewing the configuration.</value>
+  </data>
+  <data name="MsgFilterSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="TbPresetAuto" xml:space="preserve">
+    <value>Auto / Off — leave blank</value>
+  </data>
+  <data name="TbPresetChooseTip" xml:space="preserve">
+    <value>Ready-made values (default: Auto / Off)</value>
+  </data>
+  <data name="TbPresetMore" xml:space="preserve">
+    <value>More from GitHub presets…</value>
+  </data>
+  <data name="TbPresetCdn188" xml:space="preserve">
+    <value>188.114.99.0 — Cloudflare clean IPv4 (default)</value>
+  </data>
+  <data name="TbPresetCdn104" xml:space="preserve">
+    <value>104.16.0.1 — Cloudflare CDN edge</value>
+  </data>
+  <data name="TbPresetCdn162" xml:space="preserve">
+    <value>162.159.0.1 — Cloudflare CDN edge</value>
+  </data>
+  <data name="TbPresetCdnMix" xml:space="preserve">
+    <value>Mix: 188.114.99.0, 104.16.0.1, 162.159.0.1</value>
+  </data>
+  <data name="TbPresetCdnPresetDefault" xml:space="preserve">
+    <value>Cloudflare clean IPv4 (presets default)</value>
+  </data>
+  <data name="TbPresetDnsCloudflare" xml:space="preserve">
+    <value>Cloudflare — 1.1.1.1, 1.0.0.1</value>
+  </data>
+  <data name="TbPresetDnsGoogle" xml:space="preserve">
+    <value>Google — 8.8.8.8, 8.8.4.4</value>
+  </data>
+  <data name="TbPresetDnsQuad9" xml:space="preserve">
+    <value>Quad9 — 9.9.9.9, 149.112.112.112</value>
+  </data>
+  <data name="TbPresetDnsAdGuard" xml:space="preserve">
+    <value>AdGuard — 94.140.14.14, 94.140.15.15</value>
+  </data>
+  <data name="TbPresetDnsOpenDns" xml:space="preserve">
+    <value>OpenDNS — 208.67.222.222, 208.67.220.220</value>
+  </data>
+  <data name="TbPresetExitDeSe" xml:space="preserve">
+    <value>DE, SE — Germany &amp; Sweden</value>
+  </data>
+  <data name="TbPresetExitNlDe" xml:space="preserve">
+    <value>NL, DE — Netherlands &amp; Germany</value>
+  </data>
+  <data name="TbPresetExitUs" xml:space="preserve">
+    <value>US — United States</value>
+  </data>
+  <data name="TbPresetExitNotIrRu" xml:space="preserve">
+    <value>!IR, RU — anywhere except Iran &amp; Russia</value>
+  </data>
+  <data name="TbPresetExitNotIr" xml:space="preserve">
+    <value>!IR — anywhere except Iran</value>
+  </data>
+  <data name="TbPresetFragSizeDefault" xml:space="preserve">
+    <value>8-16 — default</value>
+  </data>
+  <data name="TbPresetFragSizeTiny" xml:space="preserve">
+    <value>1-3 — tiny</value>
+  </data>
+  <data name="TbPresetFragSizeMedium" xml:space="preserve">
+    <value>20-40 — medium</value>
+  </data>
+  <data name="TbPresetFragSizeLarge" xml:space="preserve">
+    <value>64-100 — large</value>
+  </data>
+  <data name="TbPresetFragDelayDefault" xml:space="preserve">
+    <value>2-10 ms — default</value>
+  </data>
+  <data name="TbPresetFragDelayFast" xml:space="preserve">
+    <value>1-3 ms — fast</value>
+  </data>
+  <data name="TbPresetFragDelaySlow" xml:space="preserve">
+    <value>10-30 ms — slow</value>
+  </data>
+  <data name="TbPresetEndpointMasque" xml:space="preserve">
+    <value>MASQUE HTTP/3 gateway</value>
+  </data>
+  <data name="TbPresetEndpointWg" xml:space="preserve">
+    <value>WARP WireGuard peer</value>
+  </data>
 </root>

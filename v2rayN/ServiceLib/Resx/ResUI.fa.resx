@@ -1116,8 +1116,14 @@
   <data name="TbSettingsMux4RayConcurrency" xml:space="preserve">
     <value>همزمانی Mux در Xray</value>
   </data>
+  <data name="TbSettingsMux4RayMaxReuseTimes" xml:space="preserve">
+    <value>حداکثر دفعات استفاده‌ی مجدد Mux در Xray</value>
+  </data>
   <data name="TbSettingsMux4RayXudpConcurrency" xml:space="preserve">
     <value>همزمانی XUDP در Mux برای Xray</value>
+  </data>
+  <data name="TbSettingsMux4RayXudpMaxReuseTimes" xml:space="preserve">
+    <value>حداکثر دفعات استفاده‌ی مجدد XUDP در Mux برای Xray</value>
   </data>
   <data name="TbSettingsMux4RayXudpProxyUDP443" xml:space="preserve">
     <value>پروکسی UDP443 در XUDP برای Mux در Xray</value>
@@ -2969,5 +2975,122 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="MsgDelayTestProgress" xml:space="preserve">
     <value>تست تأخیر: {0} از {1}</value>
+  </data>
+  <data name="TbRuleFieldAll" xml:space="preserve">
+    <value>همه</value>
+  </data>
+  <data name="TbSettingsMux4Sbox" xml:space="preserve">
+    <value>تنظیمات Mux در sing-box</value>
+  </data>
+  <data name="TbSettingsMux4SboxMaxConnections" xml:space="preserve">
+    <value>حداکثر اتصالات</value>
+  </data>
+  <data name="TbSettingsMux4SboxMinStreams" xml:space="preserve">
+    <value>حداقل استریم‌ها</value>
+  </data>
+  <data name="TbSettingsMux4SboxMaxStreams" xml:space="preserve">
+    <value>حداکثر استریم‌ها</value>
+  </data>
+  <data name="TbSettingsMux4SboxPadding" xml:space="preserve">
+    <value>Padding</value>
+  </data>
+  <data name="MsgMuxNotSupport4Ray" xml:space="preserve">
+    <value>{0} از MUX در Xray پشتیبانی نمی‌کند. از اتصالات معمولی استفاده می‌شود.</value>
+  </data>
+  <data name="MsgMuxNotSupport4Sbox" xml:space="preserve">
+    <value>{0} از MUX در sing-box پشتیبانی نمی‌کند. از اتصالات معمولی استفاده می‌شود.</value>
+  </data>
+  <data name="MsgMuxMaxStreamsIgnored" xml:space="preserve">
+    <value>MUX در حالت «حداکثر اتصالات» است. مقدار «حداکثر استریم‌ها» ({0}) نادیده گرفته می‌شود.</value>
+  </data>
+  <data name="MsgMuxMinStreamsRequiresMaxConnections" xml:space="preserve">
+    <value>در MUX، «حداقل استریم‌ها» ({0}) فقط وقتی کار می‌کند که «حداکثر اتصالات» بیشتر از 0 باشد. این مقدار نادیده گرفته می‌شود.</value>
+  </data>
+  <data name="MsgMuxMinStreamsIgnored" xml:space="preserve">
+    <value>MUX در حالت «حداکثر استریم‌ها» است. مقدار «حداقل استریم‌ها» ({0}) نادیده گرفته می‌شود.</value>
+  </data>
+  <data name="TbBridge" xml:space="preserve">
+    <value>Bridge</value>
+  </data>
+  <data name="TbPresetAuto" xml:space="preserve">
+    <value>خودکار / خاموش — خالی</value>
+  </data>
+  <data name="TbPresetChooseTip" xml:space="preserve">
+    <value>مقدارهای آماده (پیش‌فرض: خودکار / خاموش)</value>
+  </data>
+  <data name="TbPresetMore" xml:space="preserve">
+    <value>پیش‌های بیشتر از گیت‌هاب…</value>
+  </data>
+  <data name="TbPresetCdn188" xml:space="preserve">
+    <value>188.114.99.0 — آی‌پی تمیز کلادفلر (پیش‌فرض)</value>
+  </data>
+  <data name="TbPresetCdn104" xml:space="preserve">
+    <value>104.16.0.1 — لبه‌ی CDN کلادفلر</value>
+  </data>
+  <data name="TbPresetCdn162" xml:space="preserve">
+    <value>162.159.0.1 — لبه‌ی CDN کلادفلر</value>
+  </data>
+  <data name="TbPresetCdnMix" xml:space="preserve">
+    <value>میکس: 188.114.99.0، 104.16.0.1، 162.159.0.1</value>
+  </data>
+  <data name="TbPresetCdnPresetDefault" xml:space="preserve">
+    <value>آی‌پی تمیز کلادفلر (پیش‌فرض پریست)</value>
+  </data>
+  <data name="TbPresetDnsCloudflare" xml:space="preserve">
+    <value>کلادفلر — 1.1.1.1، 1.0.0.1</value>
+  </data>
+  <data name="TbPresetDnsGoogle" xml:space="preserve">
+    <value>گوگل — 8.8.8.8، 8.8.4.4</value>
+  </data>
+  <data name="TbPresetDnsQuad9" xml:space="preserve">
+    <value>کواد۹ — 9.9.9.9، 149.112.112.112</value>
+  </data>
+  <data name="TbPresetDnsAdGuard" xml:space="preserve">
+    <value>ادگارد — 94.140.14.14، 94.140.15.15</value>
+  </data>
+  <data name="TbPresetDnsOpenDns" xml:space="preserve">
+    <value>اوپن‌دی‌ان‌اس — 208.67.222.222، 208.67.220.220</value>
+  </data>
+  <data name="TbPresetExitDeSe" xml:space="preserve">
+    <value>آلمان و سوئد (DE, SE)</value>
+  </data>
+  <data name="TbPresetExitNlDe" xml:space="preserve">
+    <value>هلند و آلمان (NL, DE)</value>
+  </data>
+  <data name="TbPresetExitUs" xml:space="preserve">
+    <value>آمریکا (US)</value>
+  </data>
+  <data name="TbPresetExitNotIrRu" xml:space="preserve">
+    <value>هر جا جز ایران و روسیه (!IR, RU)</value>
+  </data>
+  <data name="TbPresetExitNotIr" xml:space="preserve">
+    <value>هر جا جز ایران (!IR)</value>
+  </data>
+  <data name="TbPresetFragSizeDefault" xml:space="preserve">
+    <value>8-16 — پیش‌فرض</value>
+  </data>
+  <data name="TbPresetFragSizeTiny" xml:space="preserve">
+    <value>1-3 — ریز</value>
+  </data>
+  <data name="TbPresetFragSizeMedium" xml:space="preserve">
+    <value>20-40 — متوسط</value>
+  </data>
+  <data name="TbPresetFragSizeLarge" xml:space="preserve">
+    <value>64-100 — بزرگ</value>
+  </data>
+  <data name="TbPresetFragDelayDefault" xml:space="preserve">
+    <value>2-10 میلی‌ثانیه — پیش‌فرض</value>
+  </data>
+  <data name="TbPresetFragDelayFast" xml:space="preserve">
+    <value>1-3 میلی‌ثانیه — تند</value>
+  </data>
+  <data name="TbPresetFragDelaySlow" xml:space="preserve">
+    <value>10-30 میلی‌ثانیه — آهسته</value>
+  </data>
+  <data name="TbPresetEndpointMasque" xml:space="preserve">
+    <value>درگاه MASQUE HTTP/3</value>
+  </data>
+  <data name="TbPresetEndpointWg" xml:space="preserve">
+    <value>پیر WireGuard وارپ</value>
   </data>
 </root>

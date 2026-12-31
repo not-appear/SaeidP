@@ -165,18 +165,18 @@
                         Width="360"
                         Margin="{StaticResource Margin4}"
                         Style="{StaticResource DefTextBox}" />
-                    <!--  SaeidP Sp2: ↻ live Aether SNI presets from GitHub (shared with SaeidPG)  -->
+                    <!--  SaeidP Sp7: ▾ ready-made SNI names (live presets, bundled fallback); Auto / Off leaves the field blank  -->
                     <Button
-                        x:Name="btnPickMasqueSni"
+                        x:Name="btnPresetMasqueSni"
                         Grid.Column="2"
                         Width="34"
                         Height="34"
                         Margin="{StaticResource MarginLeftRight4}"
                         VerticalAlignment="Center"
-                        FontSize="15"
-                        ToolTip="Refresh from GitHub and pick a live Aether SNI name"
-                        Content="↻"
-                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronDown" />
+                    </Button>
                     <TextBlock
                         Grid.Row="1"
                         Grid.Column="1"
@@ -215,6 +215,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock
                         Grid.Column="0"
@@ -231,12 +232,25 @@
                         HorizontalAlignment="Left"
                         materialDesign:HintAssist.Hint="8-16"
                         Style="{StaticResource DefTextBox}" />
+                    <!--  SaeidP Sp7: ▾ ready-made fragment sizes; Auto / Off leaves the field blank  -->
+                    <Button
+                        x:Name="btnPresetFragmentSize"
+                        Grid.Column="2"
+                        Width="34"
+                        Height="34"
+                        Margin="{StaticResource MarginLeftRight4}"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronDown" />
+                    </Button>
                 </Grid>
 
                 <!--  8. Fragment delay  -->
                 <Grid x:Name="rowFragmentDelay">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock
@@ -254,6 +268,18 @@
                         HorizontalAlignment="Left"
                         materialDesign:HintAssist.Hint="2-10"
                         Style="{StaticResource DefTextBox}" />
+                    <!--  SaeidP Sp7: ▾ ready-made fragment delays; Auto / Off leaves the field blank  -->
+                    <Button
+                        x:Name="btnPresetFragmentDelay"
+                        Grid.Column="2"
+                        Width="34"
+                        Height="34"
+                        Margin="{StaticResource MarginLeftRight4}"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronDown" />
+                    </Button>
                 </Grid>
 
                 <!--  9. Encrypted Client Hello  -->
@@ -614,6 +640,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock
                         Grid.Column="0"
@@ -629,12 +656,25 @@
                         Margin="{StaticResource Margin4}"
                         materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbAetherPsiphonListHint}"
                         Style="{StaticResource DefTextBox}" />
+                    <!--  SaeidP Sp7: ▾ ready-made Cloudflare edge / clean IPs; Auto / Off (blank) = Psiphon's built-in list  -->
+                    <Button
+                        x:Name="btnPresetCdnIps"
+                        Grid.Column="2"
+                        Width="34"
+                        Height="34"
+                        Margin="{StaticResource MarginLeftRight4}"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronDown" />
+                    </Button>
                 </Grid>
 
                 <!--  22. CDN fronting server names, beside IPs of one's own  -->
                 <Grid x:Name="rowPsiphonCdnSni">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock
@@ -651,6 +691,18 @@
                         Margin="{StaticResource Margin4}"
                         materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbAetherPsiphonListHint}"
                         Style="{StaticResource DefTextBox}" />
+                    <!--  SaeidP Sp7: ▾ ready-made SNI names for those CDN edges; Auto / Off leaves the field blank  -->
+                    <Button
+                        x:Name="btnPresetCdnSni"
+                        Grid.Column="2"
+                        Width="34"
+                        Height="34"
+                        Margin="{StaticResource MarginLeftRight4}"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronDown" />
+                    </Button>
                 </Grid>
 
                 <!--  23. CDN edge lists to scan, folded behind a line that names the choice  -->
@@ -885,6 +937,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock
                         Grid.Column="0"
@@ -900,10 +953,23 @@
                         Margin="{StaticResource Margin4}"
                         materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbAetherEndpointHint}"
                         Style="{StaticResource DefTextBox}" />
+                    <!--  SaeidP Sp7: ▾ ready-made WARP endpoints; Auto / Off (blank) = scan  -->
+                    <Button
+                        x:Name="btnPresetWiwOuter"
+                        Grid.Column="2"
+                        Width="34"
+                        Height="34"
+                        Margin="{StaticResource MarginLeftRight4}"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronDown" />
+                    </Button>
                 </Grid>
                 <Grid x:Name="rowInnerHop">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock
@@ -919,6 +985,18 @@
                         Width="400"
                         Margin="{StaticResource Margin4}"
                         Style="{StaticResource DefTextBox}" />
+                    <!--  SaeidP Sp7: ▾ ready-made WARP endpoints; Auto / Off (blank) = the one WARP assigns  -->
+                    <Button
+                        x:Name="btnPresetWiwInner"
+                        Grid.Column="2"
+                        Width="34"
+                        Height="34"
+                        Margin="{StaticResource MarginLeftRight4}"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}">
+                        <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronDown" />
+                    </Button>
                 </Grid>
 
                 <!--  33a. How WireGuard over MASQUE reaches that endpoint: blank, through a public NAT64, whose country the tunnel  -->
@@ -1036,6 +1114,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="296" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock
                                 Grid.Column="0"
@@ -1051,10 +1130,23 @@
                                 Margin="{StaticResource Margin4}"
                                 materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbAetherDnsHint}"
                                 Style="{StaticResource DefTextBox}" />
+                            <!--  SaeidP Sp7: ▾ ready-made resolver lists; Auto / Off (blank) = the core's own resolvers  -->
+                            <Button
+                                x:Name="btnPresetDns"
+                                Grid.Column="2"
+                                Width="34"
+                                Height="34"
+                                Margin="{StaticResource MarginLeftRight4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}">
+                                <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronDown" />
+                            </Button>
                         </Grid>
                         <Grid x:Name="rowExitLoc">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="296" />
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock
@@ -1071,6 +1163,18 @@
                                 Margin="{StaticResource Margin4}"
                                 materialDesign:HintAssist.Hint="{x:Static resx:ResUI.TbAetherExitLocHint}"
                                 Style="{StaticResource DefTextBox}" />
+                            <!--  SaeidP Sp7: ▾ ready-made exit-country rules; Auto / Off (blank) = any country  -->
+                            <Button
+                                x:Name="btnPresetExitLoc"
+                                Grid.Column="2"
+                                Width="34"
+                                Height="34"
+                                Margin="{StaticResource MarginLeftRight4}"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}">
+                                <materialDesign:PackIcon Width="18" Height="18" Kind="ChevronDown" />
+                            </Button>
                         </Grid>
                         <!--  The tcpUserTimeout of the freedom exit-node, only where the core connects out over TCP  -->
                         <Grid x:Name="rowTcpUserTimeout">

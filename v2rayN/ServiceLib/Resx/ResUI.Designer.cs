@@ -3148,6 +3148,15 @@ namespace ServiceLib.Resx {
         }
         
         /// <summary>
+        ///   查找类似 Search 的本地化字符串。
+        /// </summary>
+        public static string MsgFilterSearch {
+            get {
+                return ResourceManager.GetString("MsgFilterSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 Filter, supports regular expressions 的本地化字符串。
         /// </summary>
         public static string MsgFilterTitle {
@@ -3198,6 +3207,15 @@ namespace ServiceLib.Resx {
         public static string MsgGetSubscriptionSuccessfully {
             get {
                 return ResourceManager.GetString("MsgGetSubscriptionSuccessfully", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Proxy Chain {0} contains a repeated non-adjacent node {1}. Consider reviewing the configuration. 的本地化字符串。
+        /// </summary>
+        public static string MsgGroupChainDuplicateNodeWarning {
+            get {
+                return ResourceManager.GetString("MsgGroupChainDuplicateNodeWarning", resourceCulture);
             }
         }
         
@@ -5370,6 +5388,15 @@ namespace ServiceLib.Resx {
         public static string TbClearSystemProxy {
             get {
                 return ResourceManager.GetString("TbClearSystemProxy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   查找类似 Closed 的本地化字符串。
+        /// </summary>
+        public static string TbClosed {
+            get {
+                return ResourceManager.GetString("TbClosed", resourceCulture);
             }
         }
         
@@ -8735,6 +8762,249 @@ namespace ServiceLib.Resx {
         public static string MsgDelayTestProgress {
             get {
                 return ResourceManager.GetString("MsgDelayTestProgress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetAuto {
+            get {
+                return ResourceManager.GetString("TbPresetAuto", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetChooseTip {
+            get {
+                return ResourceManager.GetString("TbPresetChooseTip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetMore {
+            get {
+                return ResourceManager.GetString("TbPresetMore", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetCdn188 {
+            get {
+                return ResourceManager.GetString("TbPresetCdn188", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetCdn104 {
+            get {
+                return ResourceManager.GetString("TbPresetCdn104", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetCdn162 {
+            get {
+                return ResourceManager.GetString("TbPresetCdn162", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetCdnMix {
+            get {
+                return ResourceManager.GetString("TbPresetCdnMix", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetCdnPresetDefault {
+            get {
+                return ResourceManager.GetString("TbPresetCdnPresetDefault", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetDnsCloudflare {
+            get {
+                return ResourceManager.GetString("TbPresetDnsCloudflare", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetDnsGoogle {
+            get {
+                return ResourceManager.GetString("TbPresetDnsGoogle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetDnsQuad9 {
+            get {
+                return ResourceManager.GetString("TbPresetDnsQuad9", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetDnsAdGuard {
+            get {
+                return ResourceManager.GetString("TbPresetDnsAdGuard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetDnsOpenDns {
+            get {
+                return ResourceManager.GetString("TbPresetDnsOpenDns", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetExitDeSe {
+            get {
+                return ResourceManager.GetString("TbPresetExitDeSe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetExitNlDe {
+            get {
+                return ResourceManager.GetString("TbPresetExitNlDe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetExitUs {
+            get {
+                return ResourceManager.GetString("TbPresetExitUs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetExitNotIrRu {
+            get {
+                return ResourceManager.GetString("TbPresetExitNotIrRu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetExitNotIr {
+            get {
+                return ResourceManager.GetString("TbPresetExitNotIr", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetFragSizeDefault {
+            get {
+                return ResourceManager.GetString("TbPresetFragSizeDefault", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetFragSizeTiny {
+            get {
+                return ResourceManager.GetString("TbPresetFragSizeTiny", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetFragSizeMedium {
+            get {
+                return ResourceManager.GetString("TbPresetFragSizeMedium", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetFragSizeLarge {
+            get {
+                return ResourceManager.GetString("TbPresetFragSizeLarge", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetFragDelayDefault {
+            get {
+                return ResourceManager.GetString("TbPresetFragDelayDefault", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetFragDelayFast {
+            get {
+                return ResourceManager.GetString("TbPresetFragDelayFast", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetFragDelaySlow {
+            get {
+                return ResourceManager.GetString("TbPresetFragDelaySlow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetEndpointMasque {
+            get {
+                return ResourceManager.GetString("TbPresetEndpointMasque", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   SaeidP Sp7 string.
+        /// </summary>
+        public static string TbPresetEndpointWg {
+            get {
+                return ResourceManager.GetString("TbPresetEndpointWg", resourceCulture);
             }
         }
 

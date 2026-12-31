@@ -148,7 +148,8 @@ public static class CoreConfigHandler
         var unresolved = new HashSet<ServerTestItem>(ReferenceEqualityComparer.Instance);
         foreach (var testItem in selecteds)
         {
-            var node = testItem.Profile;
+            // PattN: a group in a copy of its own, as each further try of the test resolves it again (CopyOfGroup)
+            var node = CoreConfigContextBuilder.CopyOfGroup(testItem.Profile);
             var (actNode, resolved) = await CoreConfigContextBuilder.ResolveNodeAsync(context, node, true);
             // PattN: a profile that cannot be resolved is not tested, as when upstream finds no outbound of it: a chain its
             // subscription names a hop of that no profile has, or several have, is refused (N1), and the profile, which
@@ -221,7 +222,7 @@ public static class CoreConfigHandler
     public static async Task<RetResult> GenerateClientSpeedtestConfig(Config config, CoreConfigContext context, ServerTestItem testItem, string fileName)
     {
         var result = new RetResult();
-        var initPort = AppManager.Instance.GetLocalPort(EInboundProtocol.speedtest);
+        var initPort = ConfigTextHandler.GetLocalPort(EInboundProtocol.speedtest);
         var port = Utils.GetFreePort(initPort + testItem.QueueNum);
         // PattN: never a port the Aether core may take: the session's or a latency test's core may need it (design 2.12)
         port = AetherPorts.Unreserved(port, AetherPorts.ListenPortOf(config.CoreBasicItem.AetherListenPort));

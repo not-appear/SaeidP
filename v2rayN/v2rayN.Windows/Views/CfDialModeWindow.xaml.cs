@@ -46,19 +46,28 @@ public partial class CfDialModeWindow
         WindowsUtils.SetDarkBorder(this, ConfigTextHandler.Config.UiItem.CurrentTheme);
     }
 
-    // SaeidP Sp2: ↻ beside Decoy domain — the shared live presets picker.
+    // SaeidP Sp7: ▾ beside Decoy domain — ready-made decoy domains (bundled + live presets), Auto / Off first.
     private async Task PickDecoyDomainAsync()
     {
-        if (ViewModel == null)
+        var vm = ViewModel;
+        if (vm == null)
         {
             return;
         }
-        var picker = new PresetPickerViewModel("decoy", ViewModel.DecoyDomain);
-        await AppManager.Instance.WindowDialog.ShowDialogAsync(picker);
-        if (picker.ChosenValue.IsNotEmpty())
-        {
-            ViewModel.DecoyDomain = picker.ChosenValue!;
-        }
+        PresetDropDown.Show(
+            btnPickDomain,
+            AetherPresetCatalog.PicksFor(AetherPresetCatalog.Decoy),
+            vm.DecoyDomain,
+            value => vm.DecoyDomain = value,
+            async () =>
+            {
+                var picker = new PresetPickerViewModel("decoy", vm.DecoyDomain);
+                await AppManager.Instance.WindowDialog.ShowDialogAsync(picker);
+                if (picker.ChosenValue.IsNotEmpty())
+                {
+                    vm.DecoyDomain = picker.ChosenValue!;
+                }
+            });
     }
 
     // SaeidP Sp2: run the shared clean IP scanner and put the chosen IP in the IPv4 box.

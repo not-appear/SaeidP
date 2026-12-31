@@ -212,16 +212,16 @@
                             MinWidth="0"
                             Margin="6,0,0,6"
                             Padding="0"
-                            Content="↻"
+                            Content="▾"
                             FontSize="15"
                             Style="{StaticResource CfSecondaryButton}"
-                            ToolTip="Refresh from GitHub and pick a live Decoy domain" />
+                            ToolTip="{x:Static resx:ResUI.TbPresetChooseTip}" />
                         <TextBlock
                             Grid.Row="2"
                             Grid.Column="0"
                             Grid.ColumnSpan="3"
                             Foreground="#94A3B8"
-                            Text="IPv4 and Decoy domain are pre-filled with the effective values; edit them freely or click ↻ for the live domain list."
+                            Text="IPv4 and Decoy domain are pre-filled with the effective values; edit them freely or pick a ready-made domain with ▾."
                             TextWrapping="Wrap" />
                     </Grid>
                 </StackPanel>
