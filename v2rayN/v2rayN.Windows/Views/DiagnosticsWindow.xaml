@@ -8,8 +8,8 @@
     xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
     Title="{x:Static resx:ResUI.TbDiagnosticsTitle}"
-    Width="760"
-    Height="680"
+    Width="780"
+    Height="780"
     x:TypeArguments="vms:DiagnosticsViewModel"
     ShowInTaskbar="False"
     Style="{StaticResource WindowGlobal}"
@@ -27,6 +27,64 @@
             DockPanel.Dock="Top"
             FontWeight="SemiBold"
             TextWrapping="Wrap" />
+        <!--  SaeidP Sp8: the live network radar — runs only on the user's click; minimal probes to public test endpoints  -->
+        <Border
+            Margin="4,4,4,4"
+            Padding="10"
+            Background="#111820"
+            BorderBrush="#1E293B"
+            BorderThickness="1"
+            CornerRadius="10"
+            DockPanel.Dock="Top">
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel
+                        DockPanel.Dock="Right"
+                        Orientation="Horizontal">
+                        <Button
+                            x:Name="btnRadarRun"
+                            MinWidth="112"
+                            Content="اندازه‌گیری رادار"
+                            Style="{StaticResource DefButton}"
+                            ToolTip="TCP 443، UDP (DNS 53 + STUN 3478) و IPv6 را هم‌زمان و فقط با همین کلیک می‌سنجد" />
+                        <Button
+                            x:Name="btnRadarCopy"
+                            MinWidth="86"
+                            Margin="{StaticResource MarginLeftRight8}"
+                            Content="کپی وضعیت"
+                            Style="{StaticResource DefButton}"
+                            ToolTip="یک خط کوتاه از وضعیت رادار در کلیپ‌بورد می‌گذارد" />
+                        <Button
+                            x:Name="btnSurvivalPack"
+                            MinWidth="124"
+                            Margin="{StaticResource MarginLeftRight8}"
+                            Content="بستهٔ بقای آفلاین"
+                            Style="{StaticResource DefButton}"
+                            ToolTip="نردبان، SNI، DoH، پورت‌های آزمایشی، تونل‌های DNS و آدرس‌های Unbar — حتی آفلاین" />
+                    </StackPanel>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontWeight="SemiBold"
+                        Text="رادار زندهٔ شبکه" />
+                </DockPanel>
+                <TextBlock
+                    x:Name="txtRadarSignals"
+                    Margin="0,6,0,0"
+                    Foreground="#A7F3D0"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="txtRadarVerdict"
+                    Margin="0,4,0,0"
+                    Foreground="#E2E8F0"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="txtRadarStatus"
+                    Margin="0,4,0,0"
+                    FontSize="11.5"
+                    Foreground="#94A3B8"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
         <StackPanel
             Margin="{StaticResource Margin4}"
             HorizontalAlignment="Center"

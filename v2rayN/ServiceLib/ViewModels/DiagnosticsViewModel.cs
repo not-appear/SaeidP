@@ -40,22 +40,46 @@ public partial class DiagnosticsViewModel : MyReactiveObject, ICloseable
     [Reactive]
     public partial string StatusLineText { get; set; }
 
+    // SaeidP Sp8: the live network radar card (runs only on the user's click — never on open).
+    [Reactive]
+    public partial bool IsRadarRunning { get; set; }
+
+    [Reactive]
+    public partial string RadarSignalsText { get; set; }
+
+    [Reactive]
+    public partial string RadarVerdictText { get; set; }
+
+    [Reactive]
+    public partial string RadarStatusText { get; set; }
+
     public ReactiveCommand<RxVoid, RxVoid> RunCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> CancelCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> CopyCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> CloseCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> RunRadarCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> CopyRadarCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> OpenSurvivalPackCmd { get; }
 
     private CancellationTokenSource? _cts;
     private readonly List<DiagCheckResult> _results = [];
+    private RadarResult? _radarResult;
 
     public DiagnosticsViewModel()
     {
         _config = ConfigTextHandler.Config;
         SummaryText = string.Empty;
         StatusLineText = ResUI.TbDiagnosticsHint;
+        RadarSignalsText = "هنوز اندازه‌گیری نشده — دکمهٔ «اندازه‌گیری رادار» را بزن (فقط با کلیک تو کار می‌کند).";
+        RadarVerdictText = string.Empty;
+        RadarStatusText = string.Empty;
         RunCmd = ReactiveCommand.CreateFromTask(RunAsync, this.WhenAnyValue(x => x.IsIdle));
         CancelCmd = ReactiveCommand.Create(Cancel, this.WhenAnyValue(x => x.IsRunning));
         CopyCmd = ReactiveCommand.CreateFromTask(CopyReportAsync);
+        // SaeidP Sp8: the radar and the offline survival pack of the Diagnostics window.
+        RunRadarCmd = ReactiveCommand.CreateFromTask(RunRadarAsync, this.WhenAnyValue(x => x.IsRadarRunning, running => !running));
+        CopyRadarCmd = ReactiveCommand.CreateFromTask(CopyRadarAsync);
+        OpenSurvivalPackCmd = ReactiveCommand.CreateFromTask(OpenSurvivalPackAsync);
         CloseCmd = ReactiveCommand.Create(() =>
         {
             Cancel();
@@ -156,8 +180,7 @@ public partial class DiagnosticsViewModel : MyReactiveObject, ICloseable
     }
 
     private async Task CopyReportAsync()
-    {
-        var sb = new StringBuilder();
+    {        var sb = new StringBuilder();
         sb.AppendLine($"SaeidP diagnostics — {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         foreach (var group in _results.GroupBy(r => r.Group))
         {
@@ -177,5 +200,56 @@ public partial class DiagnosticsViewModel : MyReactiveObject, ICloseable
             sb.AppendLine(SummaryText);
         }
         await SetClipboardDataInteraction.HandleSafe(sb.ToString());
+    }
+
+    // ------------------------------------------------------------------ SaeidP Sp8: live network radar
+
+    /// <summary>
+    /// Measures TCP 443, UDP (DNS 53 + STUN 3478) and IPv6 in parallel with ~2.5 s timeouts and writes the short
+    /// verdict and the suggested ladder. Only runs when the user presses the button; sends minimal probe packets to
+    /// public test endpoints only (1.1.1.1, 8.8.8.8, stun.cloudflare.com, Cloudflare's IPv6 test address).
+    /// </summary>
+    public async Task RunRadarAsync()
+    {
+        if (IsRadarRunning)
+        {
+            return;
+        }
+        IsRadarRunning = true;
+        RadarStatusText = "در حال اندازه‌گیری TCP 443، UDP (DNS 53 + STUN 3478) و IPv6…";
+        try
+        {
+            var result = await Task.Run(() => NetworkRadar.ProbeAsync()).ConfigureAwait(true);
+            _radarResult = result;
+            RadarSignalsText = NetworkRadarText.SignalsFa(result);
+            RadarVerdictText = $"{NetworkRadarText.BranchFa(result.Branch)} — {NetworkRadarText.SummaryLineFa(result.Branch)}" + Environment.NewLine
+                + $"ترتیب پیشنهادی: {NetworkRadarText.LadderFa(result.Branch)}";
+            RadarStatusText = $"اندازه‌گیری تمام شد — {DateTime.Now:HH:mm}";
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(DiagnosticsViewModel), ex);
+            RadarStatusText = "اندازه‌گیری رادار ناموفق بود: " + ex.Message;
+        }
+        finally
+        {
+            IsRadarRunning = false;
+        }
+    }
+
+    private async Task CopyRadarAsync()
+    {
+        if (_radarResult == null)
+        {
+            RadarStatusText = "اول «اندازه‌گیری رادار» را بزن.";
+            return;
+        }
+        await SetClipboardDataInteraction.HandleSafe(NetworkRadarText.CopyText(_radarResult, DateTime.Now));
+        RadarStatusText = "وضعیت کوتاه رادار کپی شد ✓";
+    }
+
+    private async Task OpenSurvivalPackAsync()
+    {
+        await AppManager.Instance.WindowDialog.ShowDialogAsync(new SurvivalPackViewModel());
     }
 }

@@ -38,6 +38,7 @@ global using ServiceLib.Services.SubCategories;
 global using ServiceLib.Services.CleanIp; // SaeidP Sp2
 global using ServiceLib.Services.CfDialMode; // SaeidP: reversible Cloudflare dialMode preset
 global using ServiceLib.Services.NetPresets; // SaeidP Sp2
+global using ServiceLib.Services.Rescue; // SaeidP Sp8: Rescue Tools, survival bundle, offline guide
 global using ServiceLib.Services.Favorites; // SaeidP S28 // SaeidP S25
 global using ServiceLib.ViewModels;
 global using v2rayN.Common;

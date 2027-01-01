@@ -289,6 +289,16 @@
                                         <TextBlock Text="{x:Static resx:ResUI.menuHelp}" />
                                     </StackPanel>
                                 </MenuItem.Header>
+                                <!--  SaeidP Sp8: Rescue Tools + the offline Windows guide (Sp8 edition)  -->
+                                <MenuItem
+                                    x:Name="menuRescueTools"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="ابزارهای نجات (Rescue Tools)…" />
+                                <MenuItem
+                                    x:Name="menuOfflineGuide"
+                                    Height="{StaticResource MenuItemHeight}"
+                                    Header="آموزش کامل آفلاین (راهنمای ویندوز)…" />
+                                <Separator Margin="-40,5" />
                                 <MenuItem x:Name="menuCheckUpdate" Header="{x:Static resx:ResUI.menuCheckUpdate}" />
                                 <Separator Margin="-40,5" />
                             </MenuItem>

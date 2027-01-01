@@ -35,6 +35,9 @@ public class SimpleViewLocator : IViewLocator
         Register<SaeidPgPasswordViewModel, SaeidPgPasswordWindow>(); // SaeidP Sp6: password-protected SaeidPG backup
         Register<SaeidPgImportViewModel, SaeidPgImportWindow>(); // SaeidP Sp6: import from SaeidPG (Android) preview
         Register<DiagnosticsViewModel, DiagnosticsWindow>(); // SaeidP S7
+        Register<RescueToolsViewModel, RescueToolsWindow>(); // SaeidP Sp8: Rescue Tools (offline + dynamic survival bundle)
+        Register<SurvivalPackViewModel, SurvivalPackWindow>(); // SaeidP Sp8: offline survival pack dialog
+        Register<NetworkHistoryViewModel, NetworkHistoryWindow>(); // SaeidP Sp8: network history (last worked)
         Register<ProfilesSelectViewModel, ProfilesSelectWindow>();
         Register<ProfilesViewModel, ProfilesView>();
         Register<RoutingRuleDetailsViewModel, RoutingRuleDetailsWindow>();

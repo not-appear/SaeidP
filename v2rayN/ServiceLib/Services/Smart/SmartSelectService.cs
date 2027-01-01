@@ -39,7 +39,11 @@ public sealed class SmartSelectService
 
     // ---------- Network fingerprint (runtime gathering) ----------
 
-    public static string? CurrentNetworkFingerprint()
+    /// <summary>
+    /// SaeidP Sp8: the current network's fingerprint plus the kind of adapter it was seen on (wifi / ethernet /
+    /// other) so the history window can filter by connection type.
+    /// </summary>
+    public static (string? Fingerprint, string Kind) CurrentNetworkInfo()
     {
         try
         {
@@ -55,7 +59,7 @@ public sealed class SmartSelectService
                     // SSID is not reliably available cross-platform without
                     // extra APIs; gateway+DNS identify home/office/mobile
                     // hotspot networks well enough.
-                    return SmartLogic.NetworkFingerprint(gateway, dns, null, null);
+                    return (SmartLogic.NetworkFingerprint(gateway, dns, null, null), SmartLogic.NetworkKindFrom(nic.NetworkInterfaceType));
                 }
             }
         }
@@ -63,8 +67,10 @@ public sealed class SmartSelectService
         {
             Logging.SaveLog("SmartSelect fingerprint", ex);
         }
-        return null;
+        return (null, SmartLogic.NetworkKindOther);
     }
+
+    public static string? CurrentNetworkFingerprint() => CurrentNetworkInfo().Fingerprint;
 
     // ---------- Smart select ----------
 
@@ -95,7 +101,7 @@ public sealed class SmartSelectService
             var storedDelays = (await ProfileExManager.Instance.GetProfileExs())
                 .GroupBy(t => t.IndexId)
                 .ToDictionary(g => g.Key, g => g.First().Delay);
-            var fingerprint = CurrentNetworkFingerprint();
+            var (fingerprint, networkKind) = CurrentNetworkInfo();
             var candidates = SmartLogic.RankCandidates(
                 profiles, storedDelays, Smart, DateTime.UtcNow, fingerprint,
                 excludeIndexId: excludeCurrent ? Config.IndexId : null);
@@ -141,7 +147,7 @@ public sealed class SmartSelectService
             var winner = byId[winnerId];
             if (fingerprint.IsNotEmpty())
             {
-                SmartLogic.RememberNetwork(Smart, fingerprint, winnerId, winner.ConfigType, now);
+                SmartLogic.RememberNetwork(Smart, fingerprint, winnerId, winner.ConfigType, now, networkKind);
             }
             await ConfigTextHandler.SetDefaultServerIndex(winnerId);
             await ConfigTextHandler.SaveConfig();

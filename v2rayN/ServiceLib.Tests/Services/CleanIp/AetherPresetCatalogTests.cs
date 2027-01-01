@@ -140,4 +140,33 @@ public class AetherPresetCatalogTests
             await fallback.DecoyDomains.Should().Contain(name);
         }
     }
+
+    /// <summary>
+    /// SaeidP Sp8: the six experimental open-port WARP picks (the set SaeidPG 2.4.9-Spg14 offers) are appended after
+    /// the standard endpoints, each a valid ip:port and clearly labelled آزمایشی. The menu's leading Auto / Off item
+    /// is still added by the menu itself, so the default stays blank.
+    /// </summary>
+    [Test]
+    public async Task Endpoint_OffersTheSixExperimentalOpenPortsAfterTheStandardOnes()
+    {
+        var picks = Picks(AetherPresetCatalog.Endpoint);
+        var values = picks.Select(pick => pick.Value).ToList();
+        var ports = new[] { 27015, 27000, 8443, 2096, 53, 123 };
+        await AetherPresetCatalog.ExperimentalPorts.SequenceEqual(ports).Should().BeTrue();
+        foreach (var port in ports)
+        {
+            var expected = $"162.159.198.1:{port}";
+            await values.Should().Contain(expected);
+            await AetherPresetCatalog.IsValidEndpoint(expected).Should().BeTrue();
+        }
+        // The experimental picks come after every standard endpoint.
+        var lastStandard = values.IndexOf("162.159.193.10:2408");
+        await lastStandard.Should().BeGreaterThan(-1);
+        await values.IndexOf("162.159.198.1:27015").Should().BeGreaterThan(lastStandard);
+        await values.IndexOf("162.159.198.1:123").Should().BeGreaterThan(lastStandard);
+        foreach (var pick in picks.Where(pick => ports.Any(port => pick.Value == $"162.159.198.1:{port}")))
+        {
+            await pick.Label.Should().Contain("آزمایشی");
+        }
+    }
 }

@@ -247,6 +247,13 @@
                         Content="{x:Static resx:ResUI.TbSmartSelect}"
                         Style="{StaticResource StatusBarButton}"
                         ToolTip="{x:Static resx:ResUI.TbSmartSelectHint}" />
+                    <Button
+                        x:Name="btnNetHistory"
+                        Margin="6,0,0,0"
+                        AutomationProperties.Name="تاریخچهٔ شبکه"
+                        Content="تاریخچهٔ شبکه"
+                        Style="{StaticResource StatusBarButton}"
+                        ToolTip="آخرین کانفیگ سالم در هر شبکه — تا ۵۰ رکورد، فیلتر وای‌فای/اترنت/سایر و پاک کردن با تأیید" />
                     <ToggleButton
                         x:Name="togOwnList"
                         Margin="6,0,0,0"

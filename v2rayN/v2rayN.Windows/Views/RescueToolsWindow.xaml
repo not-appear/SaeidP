@@ -1,0 +1,393 @@
+<base:WindowBase
+    x:Class="v2rayN.Views.RescueToolsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:v2rayN.Base"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    Title="ابزارهای نجات (Rescue Tools)"
+    Width="980"
+    Height="740"
+    MinWidth="760"
+    MinHeight="540"
+    x:TypeArguments="vms:RescueToolsViewModel"
+    ShowInTaskbar="False"
+    Style="{StaticResource WindowGlobal}"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <Style x:Key="RtPrimaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="MinWidth" Value="88" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Background" Value="#10B981" />
+            <Setter Property="Foreground" Value="#04231A" />
+            <Setter Property="BorderBrush" Value="#10B981" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="RtSecondaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="MinWidth" Value="88" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Background" Value="#111820" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#334155" />
+        </Style>
+        <Style x:Key="RtCopyButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="MinWidth" Value="64" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Background" Value="#10B981" />
+            <Setter Property="Foreground" Value="#04231A" />
+            <Setter Property="BorderBrush" Value="#10B981" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="RtField" TargetType="TextBox">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="#0B0F14" />
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="CaretBrush" Value="#10B981" />
+            <Setter Property="BorderBrush" Value="#243244" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="RtPassBox" TargetType="PasswordBox">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="#0B0F14" />
+            <Setter Property="Foreground" Value="#F1F5F9" />
+            <Setter Property="CaretBrush" Value="#10B981" />
+            <Setter Property="BorderBrush" Value="#243244" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="14">
+        <!--  header: title + actions  -->
+        <DockPanel Margin="0,0,0,8" DockPanel.Dock="Top">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="btnRefresh" Content="⟳ به‌روزرسانی" Style="{StaticResource RtPrimaryButton}" ToolTip="نردبان سه‌لایه: GitHub ← Altare ← آینهٔ سفارشی (فقط https)" />
+                <Button x:Name="btnSettings" Content="تنظیمات بسته" Style="{StaticResource RtSecondaryButton}" ToolTip="رمز بسته و آینهٔ سفارشی اختیاری — با DPAPI ویندوز قفل می‌شوند" />
+                <Button x:Name="btnExport" Content="خروجی آفلاین HTML" Style="{StaticResource RtSecondaryButton}" ToolTip="ذخیرهٔ همین صفحه به‌صورت یک فایل مستقل، بدون هیچ رمز یا آدرس آینه" />
+                <Button x:Name="btnGuide" Content="آموزش کامل" Style="{StaticResource RtSecondaryButton}" ToolTip="راهنمای کامل آفلاین ویندوز (Sp8) در مرورگر پیش‌فرض" />
+                <Button x:Name="btnClose" Content="بستن" Style="{StaticResource RtSecondaryButton}" IsCancel="True" />
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock
+                    FontSize="18"
+                    FontWeight="SemiBold"
+                    Foreground="#F1F5F9"
+                    Text="ابزارهای نجات (آفلاین + پویا)" />
+                <TextBlock
+                    Foreground="#94A3B8"
+                    FontSize="12"
+                    Text="همه‌چیز فقط کپی یا ذخیره می‌شود؛ هیچ اتصال یا اسکن خودکاری انجام نمی‌شود." />
+            </StackPanel>
+        </DockPanel>
+
+        <!--  source / freshness badge  -->
+        <Border
+            Margin="0,0,0,8"
+            Padding="10,7"
+            Background="#111820"
+            BorderBrush="#1E293B"
+            BorderThickness="1"
+            CornerRadius="8"
+            DockPanel.Dock="Top">
+            <TextBlock x:Name="txtBadge" FontWeight="SemiBold" Foreground="#34D399" TextWrapping="Wrap" />
+        </Border>
+
+        <!--  status line  -->
+        <TextBlock
+            x:Name="txtStatus"
+            Margin="0,0,0,8"
+            DockPanel.Dock="Top"
+            Foreground="#CBD5E1"
+            TextWrapping="Wrap" />
+
+        <!--  survival bundle settings: passphrase + optional custom mirror  -->
+        <Border
+            x:Name="pnlSettings"
+            Margin="0,0,0,8"
+            Padding="12"
+            Background="#111820"
+            BorderBrush="#1E293B"
+            BorderThickness="1"
+            CornerRadius="10"
+            DockPanel.Dock="Top"
+            Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock
+                    FontWeight="SemiBold"
+                    Foreground="#F1F5F9"
+                    Text="بستهٔ بقای رمزدار (survival.enc — SPGENC01 · AES-256-GCM · PBKDF2 ۲۰۰٬۰۰۰ دور)" />
+                <TextBlock
+                    x:Name="txtSettingsNote"
+                    Margin="0,4,0,8"
+                    Foreground="#94A3B8"
+                    FontSize="12"
+                    TextWrapping="Wrap" />
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Foreground="#CBD5E1"
+                        Text="رمز بسته (passphrase)" />
+                    <PasswordBox
+                        x:Name="txtPassphrase"
+                        Grid.Column="1"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource RtPassBox}"
+                        ToolTip="رمز مشترک بسته را وارد کن؛ فقط برای ذخیره روی همین ویندوز استفاده می‌شود" />
+                    <Button
+                        x:Name="btnSavePassphrase"
+                        Grid.Column="2"
+                        Content="ذخیرهٔ رمز"
+                        Style="{StaticResource RtPrimaryButton}" />
+                    <Button
+                        x:Name="btnClearPassphrase"
+                        Grid.Column="3"
+                        Content="پاک کردن رمز"
+                        Style="{StaticResource RtSecondaryButton}" />
+                </Grid>
+                <TextBlock
+                    x:Name="txtPassphraseState"
+                    Margin="0,0,0,10"
+                    Foreground="#34D399"
+                    FontSize="12"
+                    TextWrapping="Wrap" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="170" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Foreground="#CBD5E1"
+                        Text="آینهٔ سفارشی (لایهٔ ۳)" />
+                    <TextBox
+                        x:Name="txtMirror"
+                        Grid.Column="1"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource RtField}"
+                        ToolTip="فقط https://…/survival.enc — خالی بگذاری مقدار قبلی پاک نمی‌شود" />
+                    <Button
+                        x:Name="btnSaveMirror"
+                        Grid.Column="2"
+                        Content="ذخیرهٔ آینه"
+                        Style="{StaticResource RtPrimaryButton}" />
+                    <Button
+                        x:Name="btnClearMirror"
+                        Grid.Column="3"
+                        Content="پاک کردن آینه"
+                        Style="{StaticResource RtSecondaryButton}" />
+                </Grid>
+                <TextBlock
+                    x:Name="txtMirrorState"
+                    Margin="0,6,0,6"
+                    Foreground="#34D399"
+                    FontSize="12"
+                    TextWrapping="Wrap" />
+                <Button
+                    x:Name="btnResetCache"
+                    HorizontalAlignment="Right"
+                    Content="بازنشانی بستهٔ کش"
+                    Style="{StaticResource RtSecondaryButton}"
+                    ToolTip="بستهٔ کش‌شده و شمارهٔ نسخه پاک می‌شود؛ رمز و آینهٔ سفارشی دست‌نخورده می‌مانند" />
+            </StackPanel>
+        </Border>
+
+        <!--  the rescue sections  -->
+        <ScrollViewer
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="lstSections" Margin="0,0,6,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border
+                            Margin="0,0,0,12"
+                            Padding="14,12,14,10"
+                            Background="#111820"
+                            BorderBrush="#1E293B"
+                            BorderThickness="1"
+                            CornerRadius="12">
+                            <StackPanel>
+                                <TextBlock
+                                    FontSize="16.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="#F1F5F9"
+                                    Text="{Binding Title}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Margin="0,4,0,0"
+                                    Foreground="#94A3B8"
+                                    FontSize="12.5"
+                                    Text="{Binding Note}"
+                                    TextWrapping="Wrap"
+                                    Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}" />
+                                <Border
+                                    Margin="0,6,0,0"
+                                    Padding="9,6"
+                                    Background="#3A2A12"
+                                    BorderBrush="#F59E0B"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Visibility="{Binding HasWarn, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock
+                                        Foreground="#FDE68A"
+                                        FontSize="12.5"
+                                        Text="{Binding Warn}"
+                                        TextWrapping="Wrap" />
+                                </Border>
+                                <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border
+                                                Margin="0,6,0,0"
+                                                Padding="10,8"
+                                                Background="#0E141B"
+                                                BorderBrush="#1E293B"
+                                                BorderThickness="1"
+                                                CornerRadius="10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock
+                                                                VerticalAlignment="Center"
+                                                                FontSize="13"
+                                                                FontWeight="SemiBold"
+                                                                Foreground="#CBD5E1"
+                                                                Text="{Binding LabelText}"
+                                                                TextWrapping="Wrap" />
+                                                            <Border
+                                                                Margin="8,0,0,0"
+                                                                Padding="7,1"
+                                                                VerticalAlignment="Center"
+                                                                Background="#0B0F14"
+                                                                BorderBrush="#2A3A4E"
+                                                                BorderThickness="1"
+                                                                CornerRadius="10"
+                                                                Visibility="{Binding HasKindBadge, Converter={StaticResource BoolToVis}}">
+                                                                <TextBlock
+                                                                    FontSize="11"
+                                                                    Foreground="#34D399"
+                                                                    Text="{Binding KindBadge}" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <TextBlock
+                                                            Margin="0,4,0,0"
+                                                            FontFamily="Consolas"
+                                                            FontSize="12.5"
+                                                            Foreground="#A7F3D0"
+                                                            Text="{Binding DisplayValue}"
+                                                            TextWrapping="Wrap" />
+                                                        <TextBlock
+                                                            Margin="0,4,0,0"
+                                                            FontSize="12"
+                                                            Foreground="#94A3B8"
+                                                            Text="{Binding Note}"
+                                                            TextWrapping="Wrap"
+                                                            Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}" />
+                                                    </StackPanel>
+                                                    <Button
+                                                        Grid.Column="1"
+                                                        Margin="10,0,0,0"
+                                                        VerticalAlignment="Top"
+                                                        Click="Copy_Click"
+                                                        Content="کپی"
+                                                        Style="{StaticResource RtCopyButton}"
+                                                        Tag="{Binding Value}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Expander
+                                    Margin="0,8,0,0"
+                                    Foreground="#34D399"
+                                    Header="{Binding HistoryHeader}"
+                                    IsExpanded="{Binding IsHistoryOpen, Mode=TwoWay}"
+                                    Visibility="{Binding HasHistory, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding History}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border
+                                                    Margin="0,4,0,0"
+                                                    Padding="10,8"
+                                                    Background="#0E141B"
+                                                    BorderBrush="#1E293B"
+                                                    BorderThickness="1"
+                                                    CornerRadius="10"
+                                                    Opacity="0.9">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel Grid.Column="0">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock
+                                                                    VerticalAlignment="Center"
+                                                                    FontSize="12.5"
+                                                                    FontWeight="SemiBold"
+                                                                    Foreground="#CBD5E1"
+                                                                    Text="{Binding LabelText}"
+                                                                    TextWrapping="Wrap" />
+                                                                <TextBlock
+                                                                    Margin="8,0,0,0"
+                                                                    VerticalAlignment="Center"
+                                                                    FontSize="11.5"
+                                                                    Foreground="#94A3B8"
+                                                                    Text="{Binding When}"
+                                                                    Visibility="{Binding HasWhen, Converter={StaticResource BoolToVis}}" />
+                                                            </StackPanel>
+                                                            <TextBlock
+                                                                Margin="0,4,0,0"
+                                                                FontFamily="Consolas"
+                                                                FontSize="12"
+                                                                Foreground="#A7F3D0"
+                                                                Text="{Binding DisplayValue}"
+                                                                TextWrapping="Wrap" />
+                                                            <TextBlock
+                                                                Margin="0,4,0,0"
+                                                                FontSize="12"
+                                                                Foreground="#94A3B8"
+                                                                Text="{Binding Note}"
+                                                                TextWrapping="Wrap"
+                                                                Visibility="{Binding HasNote, Converter={StaticResource BoolToVis}}" />
+                                                        </StackPanel>
+                                                        <Button
+                                                            Grid.Column="1"
+                                                            Margin="10,0,0,0"
+                                                            VerticalAlignment="Top"
+                                                            Click="Copy_Click"
+                                                            Content="کپی"
+                                                            Style="{StaticResource RtCopyButton}"
+                                                            Tag="{Binding Value}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Expander>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</base:WindowBase>

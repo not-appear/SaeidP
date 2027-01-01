@@ -1,0 +1,160 @@
+<base:WindowBase
+    x:Class="v2rayN.Views.NetworkHistoryWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:base="clr-namespace:v2rayN.Base"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
+    Title="تاریخچهٔ شبکه (Last worked)"
+    Width="760"
+    Height="600"
+    MinWidth="620"
+    MinHeight="440"
+    x:TypeArguments="vms:NetworkHistoryViewModel"
+    ShowInTaskbar="False"
+    Style="{StaticResource WindowGlobal}"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <Style x:Key="NhSecondaryButton" TargetType="Button" BasedOn="{StaticResource DefButton}">
+            <Setter Property="MinWidth" Value="96" />
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Background" Value="#111820" />
+            <Setter Property="Foreground" Value="#E2E8F0" />
+            <Setter Property="BorderBrush" Value="#334155" />
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="14">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock
+                FontSize="18"
+                FontWeight="SemiBold"
+                Foreground="#F1F5F9"
+                Text="تاریخچهٔ شبکه — آخرین کانفیگ سالم" />
+            <TextBlock
+                Margin="0,4,0,8"
+                FontSize="12"
+                Foreground="#94A3B8"
+                Text="SaeidP برای هر شبکه‌ای که روی آن موفق به اتصال شده یک رکورد نگه می‌دارد (تا ۵۰ رکورد). کلیک روی هر رکورد فقط همان کانفیگ را انتخاب می‌کند؛ VPN خودکار وصل یا قطع نمی‌شود."
+                TextWrapping="Wrap" />
+            <Border
+                Margin="0,0,0,8"
+                Padding="10,8"
+                Background="#111820"
+                BorderBrush="#1E293B"
+                BorderThickness="1"
+                CornerRadius="8">
+                <TextBlock x:Name="txtCurrent" Foreground="#34D399" TextWrapping="Wrap" />
+            </Border>
+            <StackPanel
+                Margin="0,0,0,8"
+                Orientation="Horizontal">
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Foreground="#94A3B8"
+                    Text="فیلتر:" />
+                <ComboBox
+                    x:Name="cmbFilter"
+                    Width="150"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center" />
+                <TextBlock
+                    x:Name="txtCount"
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="#94A3B8" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom">
+            <TextBlock
+                x:Name="txtStatus"
+                Margin="0,8,0,8"
+                Foreground="#CBD5E1"
+                TextWrapping="Wrap" />
+            <StackPanel
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+                <Button x:Name="btnClear" Content="پاک کردن تاریخچه" Style="{StaticResource NhSecondaryButton}" ToolTip="با تأیید — فقط همین تاریخچه پاک می‌شود" />
+                <Button x:Name="btnClose" Content="بستن" IsCancel="True" Style="{StaticResource NhSecondaryButton}" />
+            </StackPanel>
+        </StackPanel>
+
+        <Grid>
+            <TextBlock
+                x:Name="txtEmpty"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Foreground="#94A3B8"
+                Text="برای این فیلتر رکوردی نیست."
+                Visibility="Collapsed" />
+            <ListBox
+                x:Name="lstRows"
+                Background="Transparent"
+                BorderThickness="0"
+                HorizontalContentAlignment="Stretch"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                SelectionChanged="Rows_SelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border
+                            Margin="0,3"
+                            Padding="10,8"
+                            Background="#111820"
+                            BorderBrush="#1E293B"
+                            BorderThickness="1"
+                            CornerRadius="10">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsMissing}" Value="True">
+                                            <Setter Property="Opacity" Value="0.5" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontWeight="SemiBold"
+                                            Foreground="#E2E8F0"
+                                            Text="{Binding ConfigName}"
+                                            TextWrapping="Wrap" />
+                                        <Border
+                                            Margin="8,0,0,0"
+                                            Padding="7,1"
+                                            VerticalAlignment="Center"
+                                            Background="#0B0F14"
+                                            BorderBrush="#2A3A4E"
+                                            BorderThickness="1"
+                                            CornerRadius="8">
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="#34D399"
+                                                Text="{Binding KindLabel}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock
+                                        Margin="0,4,0,0"
+                                        FontSize="12"
+                                        Foreground="#94A3B8"
+                                        TextWrapping="Wrap">
+                                        <Run Text="{Binding Protocol, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding FingerprintShort, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding WhenText, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </DockPanel>
+</base:WindowBase>

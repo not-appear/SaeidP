@@ -28,6 +28,9 @@ public partial class MainWindow
         menuCleanIps.Click += MenuCleanIps_Click;
         menuClose.Click += MenuClose_Click;
         menuCheckUpdate.Click += MenuCheckUpdate_Click;
+        // SaeidP Sp8: the Rescue Tools window and the full offline Windows guide (Sp8 edition).
+        menuRescueTools.Click += MenuRescueTools_Click;
+        menuOfflineGuide.Click += MenuOfflineGuide_Click;
         btnNewUpdate.Click += MenuCheckUpdate_Click;
         menuBackupAndRestore.Click += MenuBackupAndRestore_Click;
         menuSubscriptionWorkflow.Click += MenuSubscriptionWorkflow_Click;
@@ -470,6 +473,28 @@ public partial class MainWindow
         }
 
         RestoreUI();
+    }
+
+    // SaeidP Sp8: Rescue Tools (offline + dynamic survival bundle) from the Help menu.
+    private async void MenuRescueTools_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await AppManager.Instance.WindowDialog.ShowDialogAsync(new RescueToolsViewModel());
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(nameof(MainWindow), ex);
+        }
+    }
+
+    // SaeidP Sp8: the full offline Windows guide in the default browser (no network needed).
+    private void MenuOfflineGuide_Click(object sender, RoutedEventArgs e)
+    {
+        if (!RescueGuide.OpenInBrowser())
+        {
+            UI.Show("فایل آموزش آفلاین آماده نشد.");
+        }
     }
 
     private void AddHelpMenuItem()

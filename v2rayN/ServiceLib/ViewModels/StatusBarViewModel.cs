@@ -133,6 +133,9 @@ public partial class StatusBarViewModel : MyReactiveObject
 
     public ReactiveCommand<RxVoid, RxVoid> SmartSelectCmd { get; }
 
+    // SaeidP Sp8: the network history window (last worked config per network)
+    public ReactiveCommand<RxVoid, RxVoid> NetworkHistoryCmd { get; }
+
     // SaeidP: the circular Enable/Disable power button, like SaeidPG's.
     // IsCoreRunning mirrors the actual core process (polled), never just
     // the last click, so a failed start stays grey.
@@ -232,6 +235,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         {
             await SmartSelectService.Instance.RunSmartSelectAsync();
         });
+        NetworkHistoryCmd = ReactiveCommand.CreateFromTask(OpenNetworkHistoryAsync);
         EnableSmartAuto = _config.SmartItem.Enabled;
         this.WhenAnyValue(x => x.EnableSmartAuto)
             .SubscribeAsync(async _ => await DoEnableSmartAuto());
@@ -757,6 +761,12 @@ public partial class StatusBarViewModel : MyReactiveObject
     private async Task OpenDiagnosticsAsync()
     {
         await AppManager.Instance.WindowDialog.ShowDialogAsync(new DiagnosticsViewModel());
+    }
+
+    // SaeidP Sp8: open the network history window (last worked config per network)
+    private async Task OpenNetworkHistoryAsync()
+    {
+        await AppManager.Instance.WindowDialog.ShowDialogAsync(new NetworkHistoryViewModel());
     }
 
     // SaeidP S17: save the per-app bypass switch and apply it without a

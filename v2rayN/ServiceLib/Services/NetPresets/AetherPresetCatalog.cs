@@ -117,6 +117,30 @@ public static class AetherPresetCatalog
     ];
 
     /// <summary>
+    /// SaeidP Sp8: the WARP anycast address the experimental port presets point at (the same gateway as
+    /// 162.159.198.1:443). These are the six unusual ports SaeidPG 2.4.9-Spg14 offers — ports that stayed open on
+    /// some Iranian carriers during the December 2026 UDP disruption. Experimental test values only; the editor's
+    /// default stays blank (Auto / Off).
+    /// </summary>
+    public const string ExperimentalEndpointHost = "162.159.198.1";
+
+    /// <summary>The six experimental WARP ports, in menu order.</summary>
+    public static readonly IReadOnlyList<int> ExperimentalPorts = [27015, 27000, 8443, 2096, 53, 123];
+
+    private static readonly (int Port, string Label)[] ExperimentalEndpointChoices =
+    [
+        (27015, "آزمایشی · 162.159.198.1:27015 (گیم/پیشگامان)"),
+        (27000, "آزمایشی · 162.159.198.1:27000 (استیم — آسیاتک)"),
+        (8443, "آزمایشی · 162.159.198.1:8443"),
+        (2096, "آزمایشی · 162.159.198.1:2096"),
+        (53, "آزمایشی · 162.159.198.1:53"),
+        (123, "آزمایشی · 162.159.198.1:123"),
+    ];
+
+    /// <summary>The ip:port value of an experimental port preset.</summary>
+    public static string ExperimentalEndpointValue(int port) => $"{ExperimentalEndpointHost}:{port}";
+
+    /// <summary>
     /// The picks for <paramref name="kind" />, in menu order, without the leading "Auto / Off" item the menu adds.
     /// The SNI and Decoy lists take the live presets document when one is given (its entries first, then any curated
     /// name it lacks); the others are bundled. A document of its own is for the offline cache the app already has, and
@@ -161,10 +185,17 @@ public static class AetherPresetCatalog
             case FragmentDelay:
                 return Labeled(FragmentDelayChoices);
             case Endpoint:
-                return EndpointChoices
+            {
+                var picks = EndpointChoices
                     .Select(choice => new AetherPresetPick(
                         $"{choice.Value} — {(choice.Masque ? ResUI.TbPresetEndpointMasque : ResUI.TbPresetEndpointWg)}", choice.Value))
                     .ToList();
+                // SaeidP Sp8: the six experimental open-port WARP picks come after the standard ones; the menu's
+                // leading "Auto / Off" item still leaves the field blank unless one is chosen.
+                picks.AddRange(ExperimentalEndpointChoices.Select(choice => new AetherPresetPick(
+                    choice.Label, ExperimentalEndpointValue(choice.Port), "پورت آزمایشی — فقط برای تست کوتاه")));
+                return picks;
+            }
             default:
                 return [];
         }

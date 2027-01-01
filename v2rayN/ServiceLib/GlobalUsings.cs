@@ -60,3 +60,4 @@ global using ServiceLib.Services.SelfUpdate; // SaeidP S33: in-app self-update
 global using SaeidP.SelfUpdate; // SaeidP S33: shared with AmazTool
 global using SQLite;
 global using ServiceLib.Services.NetPresets; // SaeidP Sp2: live network presets
+global using ServiceLib.Services.Rescue; // SaeidP Sp8: Rescue Tools, encrypted survival bundle, network radar pack

@@ -28,6 +28,12 @@ public class NetworkMemoryItem
     public string IndexId { get; set; } = string.Empty;
     public string Protocol { get; set; } = string.Empty;
     public DateTime UpdatedUtc { get; set; }
+
+    /// <summary>
+    /// SaeidP Sp8: the kind of adapter the network was seen on (wifi / ethernet / other). Empty on records written
+    /// before Sp8 — the history window shows those under «سایر» and under «همه».
+    /// </summary>
+    public string Kind { get; set; } = string.Empty;
 }
 
 /// <summary>SaeidP S8 settings, persisted in the config JSON. All default off.</summary>
@@ -75,7 +81,14 @@ public static class SmartLogic
 
     /// <summary>Health history is capped so the config JSON cannot grow with 10k+ profiles.</summary>
     public const int MaxHealthRecords = 2000;
-    public const int MaxNetworkRecords = 32;
+
+    /// <summary>SaeidP Sp8: the network history keeps at most this many records (was 32 before Sp8).</summary>
+    public const int MaxNetworkRecords = 50;
+
+    public const string NetworkKindWifi = "wifi";
+    public const string NetworkKindEthernet = "ethernet";
+    public const string NetworkKindOther = "other";
+    public const string NetworkFilterAll = "all";
 
     // ---------- Health recording ----------
 
@@ -119,7 +132,7 @@ public static class SmartLogic
             .ToList();
     }
 
-    public static void RememberNetwork(SmartItem smart, string fingerprint, string indexId, EConfigType type, DateTime nowUtc)
+    public static void RememberNetwork(SmartItem smart, string fingerprint, string indexId, EConfigType type, DateTime nowUtc, string? kind = null)
     {
         if (fingerprint.IsNullOrEmpty() || indexId.IsNullOrEmpty())
         {
@@ -135,11 +148,60 @@ public static class SmartLogic
         item.IndexId = indexId;
         item.Protocol = type.ToString();
         item.UpdatedUtc = nowUtc;
+        if (kind.IsNotEmpty())
+        {
+            item.Kind = NormalizeNetworkKind(kind);
+        }
         if (smart.Networks.Count > MaxNetworkRecords)
         {
             smart.Networks = smart.Networks.OrderByDescending(t => t.UpdatedUtc).Take(MaxNetworkRecords).ToList();
         }
     }
+
+    // ---------- Network history (SaeidP Sp8) ----------
+
+    /// <summary>Maps a Windows adapter type to the three kinds the history window filters by.</summary>
+    public static string NetworkKindFrom(NetworkInterfaceType type) => type switch
+    {
+        NetworkInterfaceType.Wireless80211 => NetworkKindWifi,
+        NetworkInterfaceType.Ethernet or NetworkInterfaceType.GigabitEthernet or NetworkInterfaceType.FastEthernetT or NetworkInterfaceType.FastEthernetFx => NetworkKindEthernet,
+        _ => NetworkKindOther,
+    };
+
+    /// <summary>Anything unknown (including an empty legacy value) reads as «other».</summary>
+    public static string NormalizeNetworkKind(string? kind)
+    {
+        var text = kind?.Trim().ToLowerInvariant() ?? string.Empty;
+        return text switch
+        {
+            NetworkKindWifi => NetworkKindWifi,
+            NetworkKindEthernet => NetworkKindEthernet,
+            _ => NetworkKindOther,
+        };
+    }
+
+    public static string NetworkKindLabel(string? kind) => NormalizeNetworkKind(kind) switch
+    {
+        NetworkKindWifi => "وای‌فای",
+        NetworkKindEthernet => "اترنت",
+        _ => "سایر",
+    };
+
+    /// <summary>The remembered networks, newest first, optionally filtered to one kind (all / wifi / ethernet / other).</summary>
+    public static List<NetworkMemoryItem> NetworkHistory(SmartItem smart, string? filter = null)
+    {
+        var wanted = filter?.Trim().ToLowerInvariant() ?? NetworkFilterAll;
+        var items = (smart.Networks ?? []).AsEnumerable();
+        if (wanted is NetworkKindWifi or NetworkKindEthernet or NetworkKindOther)
+        {
+            items = items.Where(t => NormalizeNetworkKind(t.Kind) == wanted);
+        }
+        return items.OrderByDescending(t => t.UpdatedUtc).ToList();
+    }
+
+    /// <summary>The record of one network (the current one, by its fingerprint), if this PC remembers it.</summary>
+    public static NetworkMemoryItem? NetworkForFingerprint(SmartItem smart, string? fingerprint)
+        => fingerprint.IsNullOrEmpty() ? null : (smart.Networks ?? []).FirstOrDefault(t => t.Fingerprint == fingerprint);
 
     // ---------- Scoring / ranking ----------
 
@@ -348,6 +410,8 @@ public static class SmartLogic
     /// </summary>
     public static string? NetworkFingerprint(string? gateway, string? dns, string? ssid, string? publicIp)
     {
+        // SaeidP Sp8 note: the same fingerprint the SaeidN layer wrote before; a record written before Sp8 keeps
+        // matching (its Kind stays empty and reads as «other»).
         var parts = new[] { gateway, dns, ssid }
             .Where(t => t.IsNotEmpty())
             .Select(t => t!.Trim().ToLowerInvariant())
